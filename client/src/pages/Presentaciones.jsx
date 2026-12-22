@@ -1,0 +1,187 @@
+import { useCallback, useEffect, useState } from 'react';
+import { get, post, put, del } from '../lib/api.js';
+import Selector from '../components/Selector.jsx';
+import SelectorFecha from '../components/SelectorFecha.jsx';
+import { confirmar, pedirTexto } from '../components/Dialogos.jsx';
+
+const enlaceDe = (p) => `${window.location.origin}/p/${p.token}`;
+const fechaCorta = (ms) => new Date(ms).toLocaleString('es-CL', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+const aInputLocal = (ms) => {
+  if (!ms) return '';
+  const d = new Date(ms - new Date(ms).getTimezoneOffset() * 60000);
+  return d.toISOString().slice(0, 16);
+};
+const ETIQUETA = { activa: 'etiqueta-ok', vencida: 'etiqueta-aviso', desactivada: 'etiqueta-gris' };
+
+export default function Presentaciones() {
+  const [lista, setLista] = useState(null);
+  const [paneles, setPaneles] = useState([]);
+  const [error, setError] = useState('');
+  const [form, setForm] = useState(null); // null | {} (nueva) | presentación
+  const [copiado, setCopiado] = useState(null);
+
+  const cargar = useCallback(() => { get('/presentaciones').then((r) => setLista(r.presentaciones)).catch((e) => setError(e.message)); }, []);
+  useEffect(() => {
+    cargar();
+    get('/paneles').then((r) => setPaneles(r.paneles)).catch(() => {});
+  }, [cargar]);
+
+  async function copiar(p) {
+    try { await navigator.clipboard.writeText(enlaceDe(p)); setCopiado(p.id); setTimeout(() => setCopiado(null), 2000); } catch { await pedirTexto({ titulo: 'Copia el enlace', mensaje: 'Tu navegador no permitió copiarlo solo: selecciónalo y cópialo con Ctrl+C.', valor: enlaceDe(p), soloLectura: true, textoOk: 'Listo' }); }
+  }
+  async function accion(promesa) { setError(''); try { await promesa; cargar(); } catch (e) { setError(e.message); } }
+  const alternar = (p) => accion(put(`/presentaciones/${p.id}`, {
+    nombre: p.nombre, paneles: p.paneles.map((x) => x.id), segundos: p.segundos, expira: p.expira, activo: !p.activo,
+  }));
+  const renovar = async (p) => {
+    if (await confirmar({ titulo: 'Renovar enlace', mensaje: `El enlace actual de «${p.nombre}» dejará de funcionar y se creará uno nuevo. ¿Continuar?`, textoOk: 'Renovar' })) accion(post(`/presentaciones/${p.id}/renovar`));
+  };
+  const eliminar = async (p) => {
+    if (await confirmar({ titulo: 'Eliminar presentación', mensaje: `¿Eliminar la presentación «${p.nombre}»? Su enlace dejará de funcionar para siempre.`, peligro: true })) accion(del(`/presentaciones/${p.id}`));
+  };
+
+  return (
+    <div>
+      <div className="encabezado">
+        <div>
+          <h1>Presentaciones públicas</h1>
+          <p className="ayuda">Un enlace que muestra uno o varios paneles en rotación, sin iniciar sesión: pensado para pantallas de sala o para compartir. Quien tenga el enlace ve los datos de esos paneles.</p>
+        </div>
+        <button className="btn btn-primario" disabled={!paneles.length} onClick={() => setForm({})}>+ Nueva presentación</button>
+      </div>
+      {!paneles.length && lista && <div className="aviso">Crea primero algún panel para poder publicarlo.</div>}
+      {error && <div className="error" role="alert">{error}</div>}
+      <div className="tabla-caja">
+        <table className="tabla">
+          <thead><tr><th>Nombre</th><th>Paneles</th><th>Rotación</th><th>Acceso</th><th>Estado</th><th>Vistas</th><th></th></tr></thead>
+          <tbody>
+            {lista?.map((p) => (
+              <tr key={p.id}>
+                <td><strong>{p.nombre}</strong><br /><small>{p.expira ? `Vence ${fechaCorta(p.expira)}` : 'Sin vencimiento'}</small></td>
+                <td title={p.paneles.map((x) => x.nombre ?? '(eliminado)').join(', ')}>
+                  {p.paneles.length}{p.paneles.some((x) => x.nombre === null) && <small> · alguno eliminado</small>}
+                </td>
+                <td>{p.paneles.length > 1 ? `${p.segundos} s` : '—'}</td>
+                <td>{p.tiene_clave ? '🔒 Con contraseña' : 'Solo el enlace'}{p.listada && <><br /><small>En la lista pública</small></>}</td>
+                <td><span className={`etiqueta ${ETIQUETA[p.estado]}`}>{p.estado}</span></td>
+                <td>{p.vistas}{p.ultima_vista && <><br /><small>última {fechaCorta(new Date(`${p.ultima_vista.replace(' ', 'T')}Z`))}</small></>}</td>
+                <td className="acciones-fila">
+                  <button className="btn btn-secundario btn-chico" onClick={() => copiar(p)}>{copiado === p.id ? '✓ Copiado' : 'Copiar enlace'}</button>
+                  <a className="btn btn-secundario btn-chico" href={enlaceDe(p)} target="_blank" rel="noreferrer">Abrir</a>
+                  <button className="btn btn-secundario btn-chico" onClick={() => setForm(p)}>Editar</button>
+                  <button className="btn btn-secundario btn-chico" onClick={() => alternar(p)}>{p.activo ? 'Desactivar' : 'Activar'}</button>
+                  <button className="btn btn-secundario btn-chico" onClick={() => renovar(p)} title="Genera un enlace nuevo; el anterior deja de servir">Renovar enlace</button>
+                  <button className="btn btn-peligro btn-chico" onClick={() => eliminar(p)}>Eliminar</button>
+                </td>
+              </tr>
+            ))}
+            {lista?.length === 0 && <tr><td colSpan={7} className="vacio-celda">Todavía no hay presentaciones públicas.</td></tr>}
+          </tbody>
+        </table>
+      </div>
+      {form && <PresentacionForm inicial={form} paneles={paneles} onCerrar={() => setForm(null)} onGuardado={() => { setForm(null); cargar(); }} />}
+    </div>
+  );
+}
+
+function PresentacionForm({ inicial, paneles, onCerrar, onGuardado }) {
+  const editando = !!inicial.id;
+  const [nombre, setNombre] = useState(inicial.nombre || '');
+  const [elegidos, setElegidos] = useState((inicial.paneles || []).filter((p) => p.nombre !== null).map((p) => p.id));
+  const [segundos, setSegundos] = useState(inicial.segundos || 20);
+  const [expira, setExpira] = useState(aInputLocal(inicial.expira));
+  const [clave, setClave] = useState('');
+  const [quitarClave, setQuitarClave] = useState(false);
+  const [listada, setListada] = useState(!!inicial.listada);
+  const [error, setError] = useState('');
+  const [ocupado, setOcupado] = useState(false);
+  const nombreDe = (id) => paneles.find((p) => p.id === id)?.nombre ?? '?';
+  const libres = paneles.filter((p) => !elegidos.includes(p.id));
+
+  const mover = (i, paso) => {
+    const l = [...elegidos];
+    [l[i], l[i + paso]] = [l[i + paso], l[i]];
+    setElegidos(l);
+  };
+
+  async function guardar(e) {
+    e.preventDefault();
+    setError('');
+    if (!elegidos.length) { setError('Elige al menos un panel.'); return; }
+    setOcupado(true);
+    const datos = {
+      nombre, paneles: elegidos, segundos: Number(segundos), expira: expira ? new Date(expira).getTime() : null,
+      listada, ...(clave ? { clave } : {}), ...(quitarClave ? { quitar_clave: true } : {}),
+    };
+    try {
+      if (editando) await put(`/presentaciones/${inicial.id}`, datos); else await post('/presentaciones', datos);
+      onGuardado();
+    } catch (err) { setError(err.message); setOcupado(false); }
+  }
+
+  return (
+    <div className="modal-fondo">
+      <form className="modal" onSubmit={guardar}>
+        <h2>{editando ? 'Editar presentación' : 'Nueva presentación pública'}</h2>
+        {error && <div className="error" role="alert">{error}</div>}
+        <div className="cuadricula-form">
+          <label className="ancho-completo">Nombre
+            <input value={nombre} onChange={(e) => setNombre(e.target.value)} maxLength={80} placeholder="Indicadores de planta" required autoFocus />
+          </label>
+
+          <fieldset className="ancho-completo">
+            <legend>Paneles en el orden en que rotan</legend>
+            {elegidos.length === 0 && <p className="ayuda">Agrega paneles desde la lista de abajo.</p>}
+            {elegidos.map((id, i) => (
+              <div key={id} className="item-orden">
+                <span>{i + 1}. {nombreDe(id)}</span>
+                <span className="tarjeta-acciones">
+                  <button type="button" className="icono" title="Subir" disabled={i === 0} onClick={() => mover(i, -1)}>↑</button>
+                  <button type="button" className="icono" title="Bajar" disabled={i === elegidos.length - 1} onClick={() => mover(i, 1)}>↓</button>
+                  <button type="button" className="icono peligro" title="Quitar" onClick={() => setElegidos(elegidos.filter((x) => x !== id))}>✕</button>
+                </span>
+              </div>
+            ))}
+            {libres.length > 0 && (
+              <Selector value="" onChange={(e) => { if (e.target.value) setElegidos([...elegidos, Number(e.target.value)]); }} aria-label="Agregar panel">
+                <option value="">+ Agregar un panel…</option>
+                {libres.map((p) => <option key={p.id} value={p.id}>{p.nombre}</option>)}
+              </Selector>
+            )}
+          </fieldset>
+
+          <label>Segundos por panel
+            <input type="number" min={5} max={600} value={segundos} onChange={(e) => setSegundos(e.target.value)} disabled={elegidos.length < 2} />
+            <span className="ayuda">{elegidos.length < 2 ? 'Solo aplica con 2 o más paneles.' : 'Entre 5 y 600.'}</span>
+          </label>
+          <label>Vence el (opcional)
+            <SelectorFecha value={expira} onChange={(e) => setExpira(e.target.value)} />
+            <span className="ayuda">Después de esta fecha el enlace deja de funcionar.</span>
+          </label>
+
+          <label className="ancho-completo">
+            {editando && inicial.tiene_clave ? 'Cambiar la contraseña (opcional)' : 'Contraseña (opcional)'}
+            <input type="password" value={clave} onChange={(e) => { setClave(e.target.value); setQuitarClave(false); }} autoComplete="new-password" minLength={6}
+              placeholder={editando && inicial.tiene_clave ? 'Sin cambios' : 'Vacío: cualquiera con el enlace puede verla'} />
+          </label>
+          {editando && inicial.tiene_clave && (
+            <label className="casilla ancho-completo">
+              <input type="checkbox" checked={quitarClave} onChange={(e) => { setQuitarClave(e.target.checked); if (e.target.checked) setClave(''); }} /> Quitar la contraseña
+            </label>
+          )}
+          <label className="casilla ancho-completo">
+            <input type="checkbox" checked={listada} onChange={(e) => setListada(e.target.checked)} /> Mostrarla en la lista pública (pantalla de inicio de pantallas)
+          </label>
+          {listada && <p className="ayuda ancho-completo">Cualquiera que abra la dirección <strong>/p</strong> verá el nombre de esta presentación y podrá abrirla{clave || (editando && inicial.tiene_clave && !quitarClave) ? ' (le pedirá la contraseña)' : ' sin contraseña'}.</p>}
+        </div>
+        <p className="ayuda" style={{ marginTop: 12 }}>
+          El enlace público muestra los gráficos y sus datos, no las consultas ni las conexiones. Para verlo desde otros equipos, el servidor debe ser accesible por la red (ver «Acceso desde la red» en el README).
+        </p>
+        <div className="modal-pie">
+          <button type="button" className="btn btn-secundario" onClick={onCerrar}>Cancelar</button>
+          <button className="btn btn-primario" disabled={ocupado}>{editando ? 'Guardar' : 'Crear presentación'}</button>
+        </div>
+      </form>
+    </div>
+  );
+}

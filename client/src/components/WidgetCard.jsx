@@ -1,0 +1,139 @@
+import { useMemo } from 'react';
+import Grafico from './Grafico.jsx';
+import TablaWidget from './TablaWidget.jsx';
+import Texto from './Texto.jsx';
+import ImagenWidget from './ImagenWidget.jsx';
+import { opcionGrafico, opcionTendencia, dibujaConECharts, datosKpi, datosIndicador, datosKpis, datosEstado, escalaLetra, formatear } from '../lib/graficos.js';
+import { useTema } from '../lib/tema.js';
+import { useApariencia } from '../lib/apariencia.js';
+
+const hora = (ms) => new Date(ms).toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+function Variacion({ pct, color }) {
+  if (pct === null || pct === undefined) return null;
+  return <span className="delta" style={color ? { color } : undefined}>{pct > 0 ? '▲' : pct < 0 ? '▼' : '■'} {Math.abs(pct).toLocaleString('es-CL', { maximumFractionDigits: 1 })}%</span>;
+}
+
+function Kpi({ widget, datos, tendencia }) {
+  const k = datosKpi(widget, datos);
+  const modo = widget.config?.color_modo || 'valor';
+  const estilo = { '--k': escalaLetra(widget.config), ...(k.color && modo === 'fondo' ? { background: `${k.color}26`, '--kc': k.color } : k.color && modo === 'valor' ? { '--kc': k.color } : {}) };
+  return (
+    <div className={`kpi${tendencia ? ' kpi-tendencia' : ''}`} style={estilo}>
+      {tendencia && <div className="kpi-fondo"><Grafico opcion={tendencia} /></div>}
+      <div className="kpi-texto">
+        <div className="kpi-valor" style={modo !== 'ninguno' && k.color ? { color: k.color } : undefined}>{k.texto}</div>
+        <div className="kpi-columna">{k.columna} <Variacion pct={k.delta} color={k.colorDelta} /></div>
+      </div>
+    </div>
+  );
+}
+
+function Indicador({ widget, datos }) {
+  const k = datosIndicador(widget, datos);
+  const ancho = k.pct === null ? 0 : Math.min(100, Math.max(0, k.pct));
+  return (
+    <div className="indicador" style={{ '--k': escalaLetra(widget.config), '--kc': k.color || 'var(--primario)' }}>
+      <div className="kpi-columna">{k.columna}</div>
+      <div className="kpi-valor" style={{ color: k.color || undefined }}>{k.texto}</div>
+      <div className="indicador-barra" role="progressbar" aria-valuenow={Math.round(ancho)} aria-valuemin={0} aria-valuemax={100}><i style={{ width: `${ancho}%` }} /></div>
+      <div className="indicador-pie">
+        {k.meta !== null ? <span>Meta <strong>{k.metaTexto}</strong> · <strong>{k.pct?.toLocaleString('es-CL', { maximumFractionDigits: 1 })}%</strong> logrado</span> : <span className="ayuda">Define la meta en el editor</span>}
+        <Variacion pct={k.delta} color={k.colorDelta} />
+      </div>
+    </div>
+  );
+}
+
+function PanelKpis({ widget, datos }) {
+  const lista = datosKpis(widget, datos);
+  return (
+    <div className="kpis" style={{ '--k': escalaLetra(widget.config) }}>
+      {lista.map((k) => (
+        <div key={k.nombre} className="kpis-celda" style={k.color ? { '--kc': k.color } : undefined}>
+          <div className="kpi-columna">{k.nombre}</div>
+          <div className="kpi-valor" style={k.color ? { color: k.color } : undefined}>{k.texto}</div>
+          <Variacion pct={k.delta} color={k.colorDelta} />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function Estados({ widget, datos }) {
+  const lista = datosEstado(widget, datos);
+  return (
+    <div className="estados" style={{ '--k': escalaLetra(widget.config) }}>
+      {lista.map((e, i) => (
+        <div key={i} className="estado-celda" style={e.color ? { background: `${e.color}2e`, borderColor: `${e.color}99`, '--kc': e.color } : undefined} title={`${e.nombre}: ${e.texto}`}>
+          <span className="estado-punto" style={e.color ? { background: e.color } : undefined} />
+          <span className="estado-nombre">{e.nombre}</span>
+          <strong style={e.color ? { color: e.color } : undefined}>{e.texto}</strong>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// El contenido de un widget según su tipo. Lo usan la tarjeta del panel, la vista previa del editor y la vista ampliada.
+export function CuerpoWidget({ widget, datos }) {
+  const [tema] = useTema();
+  const apariencia = useApariencia(); // al cambiar paleta o fuente se vuelve a dibujar
+  const tipo = widget.tipo;
+  const dibuja = datos?.ok !== false && datos && datos.filas?.length;
+  const opcion = useMemo(
+    () => (dibuja && dibujaConECharts(tipo) ? opcionGrafico(widget, datos, tema) : null),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [dibuja, tipo, widget, datos, tema, apariencia],
+  );
+  const tendencia = useMemo(
+    () => (dibuja && tipo === 'kpi' && widget.config?.tendencia ? opcionTendencia(widget, datos, tema) : null),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [dibuja, tipo, widget, datos, tema, apariencia],
+  );
+
+  if (tipo === 'texto') return <Texto contenido={widget.config?.contenido} tam={escalaLetra(widget.config)} />;
+  if (tipo === 'imagen') return <ImagenWidget config={widget.config} />;
+  if (!datos) return <div className="widget-estado">Cargando…</div>;
+  if (datos.ok === false) return <div className="widget-estado error">{datos.error}</div>;
+  if (!datos.filas.length) return <div className="widget-estado">La consulta no devolvió filas.</div>;
+
+  if (tipo === 'tabla') return <TablaWidget widget={widget} datos={datos} />;
+  if (tipo === 'kpi') return <Kpi widget={widget} datos={datos} tendencia={tendencia} />;
+  if (tipo === 'indicador') return <Indicador widget={widget} datos={datos} />;
+  if (tipo === 'kpis') return <PanelKpis widget={widget} datos={datos} />;
+  if (tipo === 'estado') return <Estados widget={widget} datos={datos} />;
+
+  if (!opcion) return <div className="widget-estado">Elige las columnas en el editor.</div>;
+  return (
+    <>
+      <Grafico opcion={opcion} />
+      {datos.truncado && <div className="aviso-truncado" title="La consulta devolvió más filas que el máximo">Datos recortados</div>}
+    </>
+  );
+}
+
+export default function WidgetCard({ widget, datos, minuto, editando, onEditar, onEliminar, onDuplicar, onAmpliar }) {
+  const cfg = widget.config || {};
+  return (
+    <section className={`tarjeta${cfg.transparente ? ' tarjeta-transparente' : ''}${widget.tipo === 'texto' ? ' tarjeta-texto' : ''}${widget.tipo === 'imagen' ? ' tarjeta-imagen' : ''}`}>
+      <header className="tarjeta-cabecera">
+        <h3 title={widget.titulo}>{widget.titulo}</h3>
+        {cfg.descripcion && <span className="info" title={cfg.descripcion} aria-label={cfg.descripcion} tabIndex={0}>ⓘ</span>}
+        <div className="tarjeta-acciones">
+          {minuto && widget.tipo !== 'texto' && widget.tipo !== 'imagen' && <time className="tarjeta-hora" title={`Datos actualizados a las ${hora(minuto)}`}>{hora(minuto).slice(0, 5)}</time>}
+          {editando ? (
+            <>
+              <button className="icono" title="Editar" onClick={onEditar}>✎</button>
+              <button className="icono" title="Duplicar" onClick={onDuplicar}>⧉</button>
+              <button className="icono peligro" title="Quitar" onClick={onEliminar}>✕</button>
+            </>
+          ) : onAmpliar && <button className="icono icono-ampliar" title="Ampliar" aria-label={`Ampliar ${widget.titulo}`} onClick={onAmpliar}>⤢</button>}
+        </div>
+      </header>
+      <div className="tarjeta-cuerpo"><CuerpoWidget widget={widget} datos={datos} /></div>
+    </section>
+  );
+}
+
+export { formatear };
