@@ -265,3 +265,9 @@ client/               React + Vite + ECharts (src/lib/rejilla.js: geometría de 
 ## Estado
 
 Fases 1, 2 y 4 de 5 (más usuarios y presentaciones públicas adelantados de la fase 5): servidor, login interactivo, constructor de tableros (rejilla arrastrable, pestañas, siete tipos de widget), rango de tiempo y variables, catálogo de datos con consultas guardadas, galería de tableros (miniaturas, duplicar, exportar e importar), editor de widgets estilo Grafana con 20 tipos de gráfico, apariencia configurable, alertas con avisos por webhook, tableros compartidos por usuario, auditoría, biblioteca de imágenes, datos del sistema en PostgreSQL y siete tipos de origen. PostgreSQL y el conector HTTP están probados de extremo a extremo; MySQL, MariaDB, SQL Server, Oracle y MongoDB están probados solo en validación de consultas y manejo de errores de conexión, **no contra un servidor real**. Pendiente: Excel/CSV, instalación como tarea de Windows.
+
+## Licencia
+
+Software libre bajo la **GNU Affero General Public License v3** (AGPL-3.0): puedes usarlo, estudiarlo, modificarlo y compartirlo; si publicas una versión modificada, incluso ofrecida como servicio por red, debes entregar su código fuente bajo la misma licencia. Texto completo en [LICENSE](LICENSE).
+
+Copyright (C) 2026 marcelorodrigodb-ti. Las fuentes Inter de `client/public/fuentes` tienen su propia licencia (SIL OFL, ver `Inter-LICENSE.txt`).

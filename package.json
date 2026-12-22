@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "description": "Motor gráfico de tableros en línea (estilo Grafana y Power BI)",
+  "license": "AGPL-3.0-only",
   "engines": {
     "node": ">=22.13"
   },
