@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { get, post, put, del } from '../lib/api.js';
 import Selector from '../components/Selector.jsx';
 import SelectorFecha from '../components/SelectorFecha.jsx';
-import { confirmar, pedirTexto } from '../components/Dialogos.jsx';
+import { avisar, confirmar, pedirTexto } from '../components/Dialogos.jsx';
 
 const enlaceDe = (p) => `${window.location.origin}/p/${p.token}`;
 const fechaCorta = (ms) => new Date(ms).toLocaleString('es-CL', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
@@ -19,13 +19,33 @@ export default function Presentaciones() {
   const [error, setError] = useState('');
   const [form, setForm] = useState(null); // null | {} (nueva) | presentación
   const [copiado, setCopiado] = useState(null);
+  const [red, setRed] = useState(null);
 
   const cargar = useCallback(() => { get('/presentaciones').then((r) => setLista(r.presentaciones)).catch((e) => setError(e.message)); }, []);
   useEffect(() => {
     cargar();
     get('/paneles').then((r) => setPaneles(r.paneles)).catch(() => {});
+    get('/red').then(setRed).catch(() => {});
   }, [cargar]);
 
+  // Enlace con la dirección IP de este equipo (no «localhost»), para compartirlo con otros PC de la red.
+  const enlaceExterno = (p, ip) => {
+    const puerto = red?.puerto;
+    const defecto = (red?.https ? 443 : 80) === puerto;
+    return `${red?.https ? 'https' : 'http'}://${ip}${defecto ? '' : `:${puerto}`}/p/${p.token}`;
+  };
+  async function copiarExterno(p) {
+    if (!red?.direcciones?.length) { await avisar({ titulo: 'Sin dirección de red', mensaje: 'Este equipo no tiene una dirección de red activa. Conéctalo a la red y vuelve a intentar.' }); return; }
+    let ip = red.direcciones[0].ip;
+    if (red.direcciones.filter((d) => !d.virtual).length > 1) {
+      const r = await pedirTexto({ titulo: 'Este equipo tiene varias direcciones', mensaje: `Escribe la que alcanzan los otros PC: ${red.direcciones.map((d) => `${d.ip} (${d.adaptador})`).join(' · ')}`, valor: ip, textoOk: 'Copiar enlace' });
+      if (!r) return;
+      ip = r.trim();
+    }
+    const enlace = enlaceExterno(p, ip);
+    if (!red.abierto && !(await confirmar({ titulo: 'El servidor no está abierto a la red', mensaje: 'Ahora solo acepta conexiones de este mismo PC, así que el enlace no abrirá desde otros equipos. Para abrirlo, vuelve a ejecutar el instalador con la opción de red (HOST=0.0.0.0 y el puerto permitido en el firewall). ¿Copiar el enlace igual?', textoOk: 'Copiar igual' }))) return;
+    try { await navigator.clipboard.writeText(enlace); setCopiado(`ext${p.id}`); setTimeout(() => setCopiado(null), 2500); } catch { await pedirTexto({ titulo: 'Copia el enlace externo', mensaje: 'Tu navegador no permitió copiarlo solo: selecciónalo y cópialo con Ctrl+C.', valor: enlace, soloLectura: true, textoOk: 'Listo' }); }
+  }
   async function copiar(p) {
     try { await navigator.clipboard.writeText(enlaceDe(p)); setCopiado(p.id); setTimeout(() => setCopiado(null), 2000); } catch { await pedirTexto({ titulo: 'Copia el enlace', mensaje: 'Tu navegador no permitió copiarlo solo: selecciónalo y cópialo con Ctrl+C.', valor: enlaceDe(p), soloLectura: true, textoOk: 'Listo' }); }
   }
@@ -67,6 +87,7 @@ export default function Presentaciones() {
                 <td>{p.vistas}{p.ultima_vista && <><br /><small>última {fechaCorta(new Date(`${p.ultima_vista.replace(' ', 'T')}Z`))}</small></>}</td>
                 <td className="acciones-fila">
                   <button className="btn btn-secundario btn-chico" onClick={() => copiar(p)}>{copiado === p.id ? '✓ Copiado' : 'Copiar enlace'}</button>
+                  <button className="btn btn-secundario btn-chico" onClick={() => copiarExterno(p)} title="Copia el enlace con la dirección IP de este equipo, para abrirlo desde otros PC de la red">{copiado === `ext${p.id}` ? '✓ Copiado' : 'Copiar enlace externo'}</button>
                   <a className="btn btn-secundario btn-chico" href={enlaceDe(p)} target="_blank" rel="noreferrer">Abrir</a>
                   <button className="btn btn-secundario btn-chico" onClick={() => setForm(p)}>Editar</button>
                   <button className="btn btn-secundario btn-chico" onClick={() => alternar(p)}>{p.activo ? 'Desactivar' : 'Activar'}</button>

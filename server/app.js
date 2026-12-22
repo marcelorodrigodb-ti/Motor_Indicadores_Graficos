@@ -18,6 +18,7 @@ import { conectorDe, tiposParaCliente } from './conectores/index.js';
 import { olvidarOrigen } from './consultas.js';
 import { auditar, listarAuditoria } from './auditoria.js';
 import { limitar, porUsuario } from './limitador.js';
+import { infoRed } from './red.js';
 
 const CABECERAS = {
   'X-Content-Type-Options': 'nosniff',
@@ -153,6 +154,9 @@ export function crearApp() {
     await auditar(req, 'clave_cambiada');
     res.json({ ok: true });
   }));
+
+  // Direcciones de este equipo, para copiar enlaces que funcionen desde otros PC.
+  api.get('/red', asincrono(async (req, res) => res.json({ ok: true, ...infoRed() })));
 
   // Usuarios y presentaciones públicas: solo administradores.
   api.get('/usuarios', exigirAdmin, asincrono(async (req, res) => res.json({ ok: true, usuarios: await usuarios.listar() })));
