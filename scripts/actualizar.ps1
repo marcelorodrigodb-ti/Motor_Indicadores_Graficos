@@ -6,6 +6,16 @@ $raiz = Split-Path -Parent $PSScriptRoot
 Set-Location $raiz
 $null = New-Item -ItemType Directory -Force (Join-Path $raiz 'data')
 try { Start-Transcript -Path (Join-Path $raiz 'data\actualizacion.log') -Append | Out-Null } catch { }   # queda registro de cada actualización para diagnosticar
+. (Join-Path $PSScriptRoot 'comun.ps1')
+# Desde una carpeta de Descargas/Escritorio: se pasa a la carpeta definitiva y se actualiza allí.
+$destino = Destino-Programa
+if ((Es-Carpeta-De-Usuario $raiz) -and -not (Misma-Ruta $raiz $destino)) {
+  Migrar-A-Destino $raiz $destino
+  Set-Location $destino
+  try { Stop-Transcript | Out-Null } catch { }
+  & (Join-Path $destino 'scripts\actualizar.ps1') @PSBoundParameters
+  return
+}
 function Hash-Cliente-Rapido($r) { . (Join-Path $r 'scripts\comun.ps1'); Hash-Cliente $r }
 function Version { (Get-Content (Join-Path $raiz 'package.json') -Raw | ConvertFrom-Json).version }
 
@@ -62,20 +72,19 @@ function Version-En-Marcha {
 }
 
 $despues = Version
+$null = Instalar-Dependencias $raiz
+$null = Construir-Cliente $raiz
 if (-not $cambio) {
   $vm = if ($SinReiniciar) { $despues } else { Version-En-Marcha }
   if ($vm -eq $despues) { Write-Host "Ya tienes la última versión ($despues) y el servidor la está usando." -ForegroundColor Green; try { Stop-Transcript | Out-Null } catch { }; return }
   Write-Host "Los archivos ya están en la $despues, pero el servidor responde con «$(if ($vm) { $vm } else { 'sin respuesta' })»: se reinicia para que use la versión nueva." -ForegroundColor Yellow
 }
 
-. (Join-Path $PSScriptRoot 'comun.ps1')
-$null = Instalar-Dependencias $raiz   # solo si cambiaron los package-lock.json
-$null = Construir-Cliente $raiz       # solo si cambió la interfaz
 
 $reiniciado = $false
 if (-not $SinReiniciar) {
   $servidor = Join-Path $PSScriptRoot 'servidor.ps1'
-  $tarea = Get-ScheduledTask -TaskName 'MotorGrafico' -ErrorAction SilentlyContinue
+  $tarea = Get-ScheduledTask -TaskName (Nombre-Tarea) -ErrorAction SilentlyContinue
   if ($tarea) {
     # La tarea debe apuntar a ESTA carpeta; si apunta a otra (otra copia instalada), reiniciarla levantaría el programa viejo.
     $apunta = ($tarea.Actions | ForEach-Object { $_.Arguments }) -join ' '

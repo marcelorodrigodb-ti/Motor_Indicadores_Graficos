@@ -1,6 +1,5 @@
 @echo off
 rem Actualiza Motor Grafico a la ultima version. Hacer doble clic (pide permisos de administrador).
-cd /d "%~dp0"
 net session >nul 2>&1
 if %errorlevel% neq 0 (
   echo Se necesitan permisos de administrador: acepta el aviso de Windows.
@@ -8,17 +7,19 @@ if %errorlevel% neq 0 (
   exit /b
 )
 set "MG_RAIZ=%~dp0"
+rem Si este archivo esta en una carpeta de usuario (Descargas...) y el programa ya esta en C:\MotorGrafico, se usa ese.
+echo "%~dp0" | find /i "\Users\" >nul && if exist "C:\MotorGrafico\package.json" set "MG_RAIZ=C:\MotorGrafico\"
 echo.
 echo === Motor Grafico: actualizar ===
-if not exist "%~dp0package.json" (
+if not exist "%MG_RAIZ%package.json" (
   echo.
   echo Este archivo debe estar dentro de la carpeta de Motor Grafico ^(donde esta package.json^).
   echo Copialo ahi y vuelve a ejecutarlo.
   goto fin
 )
 powershell -NoProfile -ExecutionPolicy Bypass -Command "$t=[IO.File]::ReadAllText('%~f0'); Invoke-Expression $t.Substring($t.IndexOf('#PS'+'#')+4)"
-if exist "%~dp0scripts\actualizar.ps1" (
-  powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0scripts\actualizar.ps1"
+if exist "%MG_RAIZ%scripts\actualizar.ps1" (
+  powershell -NoProfile -ExecutionPolicy Bypass -File "%MG_RAIZ%scripts\actualizar.ps1"
 ) else (
   echo No se encontro scripts\actualizar.ps1 y no se pudo descargar.
 )

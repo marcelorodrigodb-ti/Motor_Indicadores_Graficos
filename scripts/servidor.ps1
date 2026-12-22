@@ -6,7 +6,7 @@
 #   .\scripts\servidor.ps1 quitar     elimina la tarea
 param([Parameter(Position = 0)][ValidateSet('instalar', 'quitar', 'iniciar', 'detener', 'reiniciar', 'estado')][string]$Accion = 'estado', [switch]$ConElPc)
 $ErrorActionPreference = 'Stop'
-$nombre = 'MotorGrafico'
+$nombre = if ($env:MG_TAREA) { $env:MG_TAREA } else { 'MotorGrafico' }
 $raiz = Split-Path -Parent $PSScriptRoot
 $sup = Join-Path $PSScriptRoot 'servidor-supervisor.ps1'
 

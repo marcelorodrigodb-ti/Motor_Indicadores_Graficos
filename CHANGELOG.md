@@ -1,5 +1,9 @@
 # Cambios
 
+## 1.0.6
+- **El programa ya no queda en Descargas.** El instalador y el actualizador, si se ejecutan desde una carpeta de usuario (Descargas, Escritorio…), copian el programa a una carpeta fija (`C:\MotorGrafico`) y siguen desde ahí. Una instalación ya hecha en Descargas se **migra sola** con `ACTUALIZAR.bat`: se detiene el servidor, se copian el programa, el `.env`, los datos y los certificados, y la tarea de arranque pasa a apuntar a la carpeta nueva. Después la carpeta descargada se puede borrar.
+- Los `.bat` ya no dejan la carpeta de Descargas «en uso» (no se quedan posicionados en ella).
+
 ## 1.0.5
 - **Actualizar más seguro:** `ACTUALIZAR.bat` baja primero la última versión del programa de actualización (así un error en un actualizador viejo ya no impide actualizar), deja un registro en `data\actualizacion.log`, vuelve a registrar la tarea de arranque si apuntaba a otra carpeta, y al terminar comprueba que el servidor en marcha responde con la versión nueva (avisa en rojo si no). Si los archivos ya estaban al día pero el servidor usa otra versión, lo reinicia.
 

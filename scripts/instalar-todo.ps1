@@ -58,6 +58,18 @@ try {
     throw 'Este instalador necesita permisos de administrador. Cierra esta ventana y abre INSTALAR.bat de nuevo (acepta el aviso de Windows).'
   }
   Write-Host 'Motor Gráfico · instalación' -ForegroundColor Green
+  . (Join-Path $PSScriptRoot 'comun.ps1')
+  # Si se ejecuta desde Descargas/Escritorio, el programa se instala en una carpeta fija y se sigue desde ahí.
+  $destino = Destino-Programa
+  if ((Es-Carpeta-De-Usuario $raiz) -and -not (Misma-Ruta $raiz $destino)) {
+    Paso "Carpeta definitiva: $destino"
+    Migrar-A-Destino $raiz $destino
+    Set-Location $destino   # soltar la carpeta de Descargas
+    & (Join-Path $destino 'scripts\instalar-todo.ps1')
+    $codigo = $LASTEXITCODE
+    Write-Host "`nEl programa quedó en $destino. La carpeta descargada ($raiz) ya no se usa: puedes borrarla." -ForegroundColor Green
+    exit $codigo
+  }
   Write-Host "Carpeta: $raiz"
   Actualizar-Ruta   # por si algo se instaló después de abrir esta ventana
 
@@ -151,8 +163,8 @@ try {
   $env:PGPASSWORD = $null
 
   Paso 'Arranque automático'
-  $tarea = Get-ScheduledTask -TaskName 'MotorGrafico' -ErrorAction SilentlyContinue
-  if ($tarea) { Write-Host 'La tarea de arranque automático ya existe: se deja como está.' -ForegroundColor Green; Anotar 'Arranque automático: ya estaba programado, no se tocó' }
+  $tarea = Get-ScheduledTask -TaskName (Nombre-Tarea) -ErrorAction SilentlyContinue
+  if ($tarea) { $null = Apuntar-Tarea $raiz; Write-Host 'La tarea de arranque automático ya existe: se deja como está.' -ForegroundColor Green; Anotar 'Arranque automático: ya estaba programado, no se tocó' }
   else { try {
     if ($conPc) { & (Join-Path $PSScriptRoot 'servidor.ps1') instalar -ConElPc } else { & (Join-Path $PSScriptRoot 'servidor.ps1') instalar }
   } catch {
