@@ -2,7 +2,7 @@
 
 Tableros en línea con gráficos alimentados por orígenes de datos: PostgreSQL, MySQL, MariaDB, SQL Server, Oracle, MongoDB y APIs HTTP/JSON (los archivos Excel/CSV vienen en la siguiente fase). Se sirve por el **puerto 3502**. Los datos del propio sistema (usuarios, permisos, tableros, textos, imágenes, alertas…) viven en **PostgreSQL**.
 
-**Versión 1.0.4** · [Cambios](CHANGELOG.md)
+**Versión 1.0.5** · [Cambios](CHANGELOG.md)
 
 ## Instalación en otro equipo (Windows)
 
@@ -13,6 +13,8 @@ Tableros en línea con gráficos alimentados por orígenes de datos: PostgreSQL,
 3. Responde las dos preguntas (¿abrirlo a la red con HTTPS?, ¿encenderlo con el PC?). Al terminar se abre el navegador.
 
 El archivo instala Git si falta, descarga el sistema en `C:\MotorGrafico` y ejecuta `INSTALAR.bat`, que con `winget` instala lo que falte (**Node.js, PostgreSQL 18**), crea el usuario y la base, genera el `.env` con claves al azar, construye la interfaz, programa el arranque automático y deja el servidor encendido. Las claves quedan en `data\claves-instalacion.txt` (guárdalas y borra el archivo). Antes de instalar algo revisa qué hay y en qué versión: si Node.js (22.13 o más nuevo), Git o PostgreSQL ya están, no los toca; tampoco repite las dependencias, la interfaz, la base, la tarea de arranque ni el servidor cuando ya están al día. Al final muestra un resumen de lo que instaló y de lo que omitió. El instalador crea el usuario de la base, el esquema `data` y todas las tablas con la clave de `postgres` (la que generó al instalar PostgreSQL o la que tú escribes). En el primer ingreso al sistema eliges tu propio **usuario y contraseña** (reemplazan a los provisionales). Si el equipo ya tiene PostgreSQL, el instalador pide la clave del usuario `postgres` solo para crear la base; no la guarda.
+
+**Si «ACTUALIZAR.bat» falla (instalaciones de la 1.0.1 o 1.0.2):** descarga [`ACTUALIZAR.bat`](https://raw.githubusercontent.com/marcelorodrigodb-ti/Motor_Indicadores_Graficos/main/ACTUALIZAR.bat) (clic derecho → Guardar como), cópialo dentro de la carpeta de Motor Gráfico reemplazando el que hay y ejecútalo. Desde ahí se mantiene solo: cada vez baja la última versión del actualizador. Registro de cada actualización: `data\actualizacion.log`.
 
 Otros archivos de la carpeta: `ACTUALIZAR.bat` (baja la última versión y reinicia, conservando datos y configuración) y `ADMINISTRAR.bat` (menú para ver el estado, iniciar, detener, reiniciar, actualizar o quitar el arranque automático).
 

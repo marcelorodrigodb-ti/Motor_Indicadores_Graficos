@@ -1,5 +1,8 @@
 # Cambios
 
+## 1.0.5
+- **Actualizar más seguro:** `ACTUALIZAR.bat` baja primero la última versión del programa de actualización (así un error en un actualizador viejo ya no impide actualizar), deja un registro en `data\actualizacion.log`, vuelve a registrar la tarea de arranque si apuntaba a otra carpeta, y al terminar comprueba que el servidor en marcha responde con la versión nueva (avisa en rojo si no). Si los archivos ya estaban al día pero el servidor usa otra versión, lo reinicia.
+
 ## 1.0.4
 - **Paneles** más pulido: cabecera con icono, barra de búsqueda en una caja, tarjetas con franja de color según estén compartidas o privadas, miniaturas con brillo suave, datos del tablero (widgets, pestañas, filtros) como etiquetas de color y botones con su propio color.
 - **Iconos de color neón suave** en el menú lateral (cada sección tiene el suyo, con brillo al pasar el mouse o estar activa); en el tema claro se usan tonos más oscuros y sin brillo.

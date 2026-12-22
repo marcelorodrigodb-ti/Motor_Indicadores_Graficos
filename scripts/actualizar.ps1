@@ -4,6 +4,8 @@ param([switch]$SinReiniciar)
 $ErrorActionPreference = 'Stop'
 $raiz = Split-Path -Parent $PSScriptRoot
 Set-Location $raiz
+$null = New-Item -ItemType Directory -Force (Join-Path $raiz 'data')
+try { Start-Transcript -Path (Join-Path $raiz 'data\actualizacion.log') -Append | Out-Null } catch { }   # queda registro de cada actualización para diagnosticar
 function Hash-Cliente-Rapido($r) { . (Join-Path $r 'scripts\comun.ps1'); Hash-Cliente $r }
 function Version { (Get-Content (Join-Path $raiz 'package.json') -Raw | ConvertFrom-Json).version }
 
@@ -47,15 +49,55 @@ if ((Test-Path (Join-Path $raiz '.git')) -and $git) {
     $cambio = ($vNueva -ne $antes) -or ($hashAntes -ne (Hash-Cliente-Rapido $raiz))
   } finally { Remove-Item $temp -Recurse -Force -ErrorAction SilentlyContinue }
 }
+function Puerto { $p = 3502; $f = Join-Path $raiz '.env'; if (Test-Path $f) { foreach ($l in Get-Content $f) { if ($l -match '^\s*PORT\s*=\s*(\d+)') { $p = [int]$Matches[1] } } }; $p }
+function Https-Activo { $f = Join-Path $raiz '.env'; (Test-Path $f) -and [bool](Select-String -Path $f -Pattern '^\s*(TLS_PFX|TLS_CERT)\s*=\s*\S' -Quiet) }
+# Pregunta al servidor en marcha qué versión tiene (certificado propio: solo para esta consulta a 127.0.0.1).
+function Version-En-Marcha {
+  try {
+    $esquema = if (Https-Activo) { 'https' } else { 'http' }
+    if ($esquema -eq 'https') { [Net.ServicePointManager]::ServerCertificateValidationCallback = { $true } }
+    $r = Invoke-RestMethod -Uri "${esquema}://127.0.0.1:$(Puerto)/api/version" -TimeoutSec 8
+    return $r.version
+  } catch { return $null } finally { [Net.ServicePointManager]::ServerCertificateValidationCallback = $null }
+}
+
 $despues = Version
-if (-not $cambio) { Write-Host 'Ya tienes la última versión.'; return }
+if (-not $cambio) {
+  $vm = if ($SinReiniciar) { $despues } else { Version-En-Marcha }
+  if ($vm -eq $despues) { Write-Host "Ya tienes la última versión ($despues) y el servidor la está usando." -ForegroundColor Green; try { Stop-Transcript | Out-Null } catch { }; return }
+  Write-Host "Los archivos ya están en la $despues, pero el servidor responde con «$(if ($vm) { $vm } else { 'sin respuesta' })»: se reinicia para que use la versión nueva." -ForegroundColor Yellow
+}
 
 . (Join-Path $PSScriptRoot 'comun.ps1')
 $null = Instalar-Dependencias $raiz   # solo si cambiaron los package-lock.json
 $null = Construir-Cliente $raiz       # solo si cambió la interfaz
 
+$reiniciado = $false
 if (-not $SinReiniciar) {
-  if (Get-ScheduledTask -TaskName 'MotorGrafico' -ErrorAction SilentlyContinue) { & (Join-Path $PSScriptRoot 'servidor.ps1') reiniciar }
-  else { Write-Host 'Reinicia el servidor para usar la versión nueva (si lo enciendes con «npm start», ciérralo y vuelve a abrirlo).' }
+  $servidor = Join-Path $PSScriptRoot 'servidor.ps1'
+  $tarea = Get-ScheduledTask -TaskName 'MotorGrafico' -ErrorAction SilentlyContinue
+  if ($tarea) {
+    # La tarea debe apuntar a ESTA carpeta; si apunta a otra (otra copia instalada), reiniciarla levantaría el programa viejo.
+    $apunta = ($tarea.Actions | ForEach-Object { $_.Arguments }) -join ' '
+    if ($apunta -notlike "*$(Join-Path $PSScriptRoot 'servidor-supervisor.ps1')*") {
+      Write-Host 'La tarea de arranque apuntaba a otra carpeta: se vuelve a registrar para esta.' -ForegroundColor Yellow
+      $alInicio = ($tarea.Triggers | Where-Object { $_.CimClass.CimClassName -like '*Boot*' })
+      & $servidor quitar
+      if ($alInicio) { & $servidor instalar -ConElPc } else { & $servidor instalar }
+    }
+  } else {
+    Write-Host 'El servidor no estaba como tarea programada: se programa para que se levante solo y se pueda reiniciar al actualizar.' -ForegroundColor Yellow
+    & $servidor instalar
+  }
+  & $servidor reiniciar
+  $reiniciado = $true
+} else { Write-Host 'Reinicio omitido (-SinReiniciar): reinicia el servidor para usar la versión nueva.' -ForegroundColor Yellow }
+
+if ($reiniciado) {
+  $v = $null
+  for ($i = 0; $i -lt 15 -and -not $v; $i++) { $v = Version-En-Marcha; if (-not $v) { Start-Sleep 2 } }
+  if ($v -eq $despues) { Write-Host "Servidor en marcha con la versión $v." -ForegroundColor Green }
+  else { Write-Host "ATENCIÓN: se actualizaron los archivos a la versión $despues, pero el servidor responde con la versión «$(if ($v) { $v } else { 'sin respuesta' })». Revisa data\server.err.log y data\supervisor.log." -ForegroundColor Red }
 }
-Write-Host "Actualizado: $antes → $despues" -ForegroundColor Green
+Write-Host "Actualizado: $antes -> $despues" -ForegroundColor Green
+try { Stop-Transcript | Out-Null } catch { }
