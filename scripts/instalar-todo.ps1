@@ -166,7 +166,7 @@ try {
   foreach ($r in $resumen) { Write-Host " - $r" }
   Paso 'Listo'
   Write-Host "Motor Gráfico: $url" -ForegroundColor Green
-  Write-Host "Usuario: admin     Clave inicial: $claveApp   (el sistema te pedirá cambiarla al entrar)" -ForegroundColor Yellow
+  Write-Host "Usuario: admin     Clave inicial: $claveApp   (al entrar, el sistema te pedirá elegir tu propio usuario y contraseña)" -ForegroundColor Yellow
   if ($claveNuevaPg) { Write-Host "PostgreSQL (usuario postgres): $claveNuevaPg" -ForegroundColor Yellow }
   Write-Host "Estas claves quedaron también en: $archivo   (guárdalas y borra ese archivo)"
   if (Esperar-Puerto $puerto 30) { Start-Process $url }

@@ -99,7 +99,9 @@ export async function cerrarSesion(req, res) {
 }
 
 // Cambia la contraseña del propio usuario. Las demás sesiones se cierran; esta sigue abierta.
-export async function cambiarClavePropia(req, { actual, nueva }) {
+// En el primer ingreso (contraseña provisional) también se puede elegir el nombre de usuario.
+const NOMBRE_USUARIO_RE = /^[\p{L}\p{N}._@-]{3,40}$/u;
+export async function cambiarClavePropia(req, { actual, nueva, usuario: nombreNuevo }) {
   const ip = ipDe(req);
   if (bloqueada(ip)) throw falla(429, 'Demasiados intentos fallidos. Espera 15 minutos.');
   const fila = await db.una('select clave_hash from usuarios where id = $1', [req.usuario.id]);
@@ -107,10 +109,22 @@ export async function cambiarClavePropia(req, { actual, nueva }) {
     anotarFallo(ip);
     throw falla(400, 'La contraseña actual no es correcta.');
   }
-  revisarClaveNueva(nueva, req.usuario.usuario);
+  let nombre = req.usuario.usuario;
+  if (nombreNuevo !== undefined && String(nombreNuevo).trim() !== nombre) {
+    if (!req.usuario.debe_cambiar_clave) throw falla(403, 'El nombre de usuario solo se puede elegir en el primer ingreso.');
+    nombre = String(nombreNuevo).trim();
+    if (!NOMBRE_USUARIO_RE.test(nombre)) throw falla(400, 'El usuario debe tener entre 3 y 40 caracteres: letras, números, punto, guion o @.');
+    if (await db.una('select 1 from usuarios where lower(usuario) = lower($1) and id <> $2', [nombre, req.usuario.id])) throw falla(409, 'Ese usuario ya existe.');
+  }
+  revisarClaveNueva(nueva, nombre);
   if (nueva === actual) throw falla(400, 'La contraseña nueva debe ser distinta de la actual.');
   olvidarFallos(ip);
-  await db.ejecutar('update usuarios set clave_hash = $1, debe_cambiar_clave = 0 where id = $2', [hashClave(nueva), req.usuario.id]);
+  try {
+    await db.ejecutar('update usuarios set usuario = $1, clave_hash = $2, debe_cambiar_clave = 0 where id = $3', [nombre, hashClave(nueva), req.usuario.id]);
+  } catch (err) {
+    if (err?.code === '23505') throw falla(409, 'Ese usuario ya existe.');
+    throw err;
+  }
   await db.ejecutar('delete from sesiones where usuario_id = $1 and token_hash <> $2', [req.usuario.id, hashToken(cookieDe(req) || '')]);
 }
 

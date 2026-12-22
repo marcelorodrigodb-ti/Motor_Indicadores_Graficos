@@ -97,7 +97,13 @@ if (-not $conecta -and $CrearBase) {
     $conecta = Probar-Conexion
   } else { Write-Host 'No se encontró «psql» para crear la base automáticamente.' -ForegroundColor Yellow }
 }
-if ($conecta) { Write-Host 'Conecta con PostgreSQL: las tablas se crean solas al arrancar.' -ForegroundColor Green }
+if ($conecta) {
+  Write-Host 'Conecta con PostgreSQL. Creando el esquema y las tablas del sistema…' -ForegroundColor Green
+  $previo = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
+  & node (Join-Path $raiz 'server\preparar-base.js') 2>&1 | Out-Host
+  $okTablas = ($LASTEXITCODE -eq 0); $ErrorActionPreference = $previo
+  if (-not $okTablas) { throw 'No se pudieron crear las tablas del sistema (revisa el mensaje de arriba).' }
+}
 else {
   Write-Host 'Todavía no se puede conectar a la base. Hace falta PostgreSQL (15 o más nuevo) y crear el usuario y la base.' -ForegroundColor Yellow
   $clave = if ($claveBase) { $claveBase } else { ([uri]$url).UserInfo.Split(':', 2)[1] }
