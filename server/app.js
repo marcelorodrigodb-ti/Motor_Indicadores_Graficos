@@ -18,7 +18,7 @@ import { conectorDe, tiposParaCliente } from './conectores/index.js';
 import { olvidarOrigen } from './consultas.js';
 import { auditar, listarAuditoria } from './auditoria.js';
 import { limitar, porUsuario } from './limitador.js';
-import { infoRed } from './red.js';
+import { infoRed, versionSistema } from './red.js';
 
 const CABECERAS = {
   'X-Content-Type-Options': 'nosniff',
@@ -113,6 +113,7 @@ export function crearApp() {
     await cerrarSesion(req, res);
     res.json({ ok: true });
   }));
+  api.get('/version', (req, res) => res.json({ ok: true, ...versionSistema() }));
   api.get('/auth/yo', asincrono(async (req, res) => {
     const usuario = await usuarioDe(req);
     res.status(usuario ? 200 : 401).json(usuario ? { ok: true, usuario } : { ok: false, error: 'Sin sesión.' });
@@ -242,7 +243,7 @@ export function crearApp() {
   api.post('/consultas/ejecutar', exigirEdicion, caro, asincrono(async (req, res) => {
     const origenId = Number(req.body?.origen_id);
     if (!Number.isInteger(origenId)) throw falla(400, 'Elige un origen.');
-    res.json({ ok: true, ...(await paneles.probarConsulta(origenId, req.body?.consulta ?? req.body?.sql, req.body?.ajustes, req.body?.contexto)) });
+    res.json({ ok: true, ...(await paneles.probarConsulta(origenId, req.body?.consulta ?? req.body?.sql, req.body?.ajustes, req.body?.contexto, req.body?.limite)) });
   }));
 
   // Catálogo de datos (solo quien edita: las consultas muestran cómo se lee cada origen)

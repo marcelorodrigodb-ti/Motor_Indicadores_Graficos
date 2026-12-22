@@ -479,7 +479,7 @@ export async function datos(id, { publico = false, contexto: pedido } = {}) {
 }
 
 // Prueba de una consulta desde el editor, con el rango y las variables que se están viendo (aunque no estén guardadas).
-export async function probarConsulta(origenId, consulta, ajustes, pedido) {
+export async function probarConsulta(origenId, consulta, ajustes, pedido, limite = 100) {
   const ctx = await resolverContexto(limpiarAjustes(ajustes), pedido, { validar: false });
-  return ejecutarConsulta(origenId, resolver(String(consulta ?? ''), (await conexion(origenId)).tipo, ctx), { limite: 100, cache: false });
+  return ejecutarConsulta(origenId, resolver(String(consulta ?? ''), (await conexion(origenId)).tipo, ctx), { limite: Math.min(Math.max(Math.floor(Number(limite)) || 100, 100), 1000), cache: false });
 }

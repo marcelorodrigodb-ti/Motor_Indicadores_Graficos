@@ -1,6 +1,8 @@
 // Direcciones del equipo para armar enlaces que funcionen desde otros PC de la red.
 import os from 'node:os';
-import { PUERTO, HOST, LOCAL, HTTPS } from './config.js';
+import fs from 'node:fs';
+import path from 'node:path';
+import { PUERTO, HOST, LOCAL, HTTPS, RAIZ } from './config.js';
 
 // Adaptadores virtuales (Docker, WSL, VMware, VirtualBox, Hyper-V, VPN): no sirven para que otro PC llegue aquí.
 const VIRTUAL = /vethernet|wsl|docker|vmware|virtualbox|vbox|hyper-v|loopback|pseudo|tailscale|zerotier|bluetooth/i;
@@ -28,3 +30,8 @@ export const infoRed = () => ({
   host: HOST,
   direcciones: direcciones(),
 });
+
+// Nombre y versión del sistema (salen de package.json: cambian solos con cada versión).
+let identidad = { nombre: 'Motor Gráfico', version: '' };
+try { identidad = { nombre: 'Motor Gráfico', version: JSON.parse(fs.readFileSync(path.join(RAIZ, 'package.json'), 'utf8')).version || '' }; } catch { /* sin package.json */ }
+export const versionSistema = () => identidad;

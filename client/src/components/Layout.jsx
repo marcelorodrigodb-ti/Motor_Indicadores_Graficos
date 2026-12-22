@@ -5,6 +5,7 @@ import { useTema } from '../lib/tema.js';
 import { useAuth } from '../lib/AuthContext.jsx';
 import CampanaAlertas from './CampanaAlertas.jsx';
 import Marca from './Marca.jsx';
+import { useVersion } from '../lib/version.js';
 import Apariencia from './Apariencia.jsx';
 import Reloj from './Reloj.jsx';
 
@@ -53,6 +54,7 @@ export default function Layout() {
     <NavLink to={a} end={a === '/'} title={colapsado ? texto : undefined}><span className="nav-icono">{ICONOS[icono]}</span><span className="nav-texto">{texto}</span></NavLink>
   );
 
+  const version = useVersion();
   return (
     <div className={`app app-lateral${colapsado ? ' colapsado' : ''}${abierto ? ' abierto' : ''}`}>
       <aside className="lateral" aria-label="Menú principal">
@@ -70,7 +72,7 @@ export default function Layout() {
             <div className="nav-grupo">
               <span className="nav-titulo">Datos</span>
               {enlace('/origenes', 'origenes', 'Orígenes')}
-              {enlace('/datos', 'datos', 'Catálogo')}
+              {enlace('/datos', 'datos', 'Fuentes de datos')}
               {enlace('/imagenes', 'imagenes', 'Imágenes')}
               {enlace('/alertas', 'alertas', 'Alertas')}
             </div>
@@ -93,6 +95,7 @@ export default function Layout() {
         <header className="superior">
           <button className="superior-menu icono-grande" onClick={() => setAbierto((v) => !v)} aria-label="Abrir el menú">{ICONOS.menu}</button>
           <Reloj />
+          {version?.version && <span className="version-sistema" title={`${version.nombre} versión ${version.version}`}>{version.nombre} <b>v{version.version}</b></span>}
           <div className="espacio" />
           <button className="icono-grande" onClick={() => setApariencia(true)} aria-label="Apariencia" title="Apariencia: colores, fuentes y tamaños">{ICONOS.pincel}</button>
           <CampanaAlertas />

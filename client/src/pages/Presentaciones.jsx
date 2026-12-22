@@ -71,34 +71,41 @@ export default function Presentaciones() {
       </div>
       {!paneles.length && lista && <div className="aviso">Crea primero algún panel para poder publicarlo.</div>}
       {error && <div className="error" role="alert">{error}</div>}
-      <div className="tabla-caja">
-        <table className="tabla">
-          <thead><tr><th>Nombre</th><th>Paneles</th><th>Rotación</th><th>Acceso</th><th>Estado</th><th>Vistas</th><th></th></tr></thead>
-          <tbody>
-            {lista?.map((p) => (
-              <tr key={p.id}>
-                <td><strong>{p.nombre}</strong><br /><small>{p.expira ? `Vence ${fechaCorta(p.expira)}` : 'Sin vencimiento'}</small></td>
-                <td title={p.paneles.map((x) => x.nombre ?? '(eliminado)').join(', ')}>
-                  {p.paneles.length}{p.paneles.some((x) => x.nombre === null) && <small> · alguno eliminado</small>}
-                </td>
-                <td>{p.paneles.length > 1 ? `${p.segundos} s` : '—'}</td>
-                <td>{p.tiene_clave ? '🔒 Con contraseña' : 'Solo el enlace'}{p.listada && <><br /><small>En la lista pública</small></>}</td>
-                <td><span className={`etiqueta ${ETIQUETA[p.estado]}`}>{p.estado}</span></td>
-                <td>{p.vistas}{p.ultima_vista && <><br /><small>última {fechaCorta(new Date(`${p.ultima_vista.replace(' ', 'T')}Z`))}</small></>}</td>
-                <td className="acciones-fila">
-                  <button className="btn btn-secundario btn-chico" onClick={() => copiar(p)}>{copiado === p.id ? '✓ Copiado' : 'Copiar enlace'}</button>
-                  <button className="btn btn-secundario btn-chico" onClick={() => copiarExterno(p)} title="Copia el enlace con la dirección IP de este equipo, para abrirlo desde otros PC de la red">{copiado === `ext${p.id}` ? '✓ Copiado' : 'Copiar enlace externo'}</button>
-                  <a className="btn btn-secundario btn-chico" href={enlaceDe(p)} target="_blank" rel="noreferrer">Abrir</a>
-                  <button className="btn btn-secundario btn-chico" onClick={() => setForm(p)}>Editar</button>
-                  <button className="btn btn-secundario btn-chico" onClick={() => alternar(p)}>{p.activo ? 'Desactivar' : 'Activar'}</button>
-                  <button className="btn btn-secundario btn-chico" onClick={() => renovar(p)} title="Genera un enlace nuevo; el anterior deja de servir">Renovar enlace</button>
-                  <button className="btn btn-peligro btn-chico" onClick={() => eliminar(p)}>Eliminar</button>
-                </td>
-              </tr>
-            ))}
-            {lista?.length === 0 && <tr><td colSpan={7} className="vacio-celda">Todavía no hay presentaciones públicas.</td></tr>}
-          </tbody>
-        </table>
+      <div className="pantallas-rejilla">
+        {lista?.map((p) => {
+          const ext = red?.direcciones?.length ? enlaceExterno(p, red.direcciones[0].ip) : null;
+          return (
+            <article key={p.id} className={`pantalla-tarjeta ${p.activo ? '' : 'inactiva'}`}>
+              <header>
+                <h3>{p.nombre}</h3>
+                <span className={`etiqueta ${ETIQUETA[p.estado]}`}>{p.estado}</span>
+              </header>
+              <ul className="pantalla-paneles">
+                {p.paneles.map((x, i) => <li key={x.id ?? i}><span>{i + 1}.</span> {x.nombre ?? '(eliminado)'}</li>)}
+                {p.paneles.length > 1 && <li className="pantalla-seg">Rota cada {p.segundos} s</li>}
+              </ul>
+              <p className="pantalla-meta">
+                {p.tiene_clave ? '🔒 Con contraseña' : 'Solo el enlace'} · {p.expira ? `vence ${fechaCorta(p.expira)}` : 'sin vencimiento'} · {p.vistas} {p.vistas === 1 ? 'vista' : 'vistas'}{p.listada ? ' · en la lista pública' : ''}
+              </p>
+              <label className="pantalla-campo">Dirección en este equipo
+                <input readOnly value={enlaceDe(p)} onFocus={(e) => e.target.select()} />
+              </label>
+              <label className="pantalla-campo">Dirección para otros equipos de la red
+                <input readOnly value={ext || 'Sin dirección de red activa'} onFocus={(e) => e.target.select()} />
+              </label>
+              <div className="pantalla-botones">
+                <a className="btn btn-primario btn-chico" href={enlaceDe(p)} target="_blank" rel="noreferrer">▷ Abrir</a>
+                <button className="btn btn-secundario btn-chico" onClick={() => copiar(p)}>{copiado === p.id ? '✓ Copiado' : 'Copiar'}</button>
+                <button className="btn btn-secundario btn-chico" onClick={() => copiarExterno(p)} title="Copia el enlace con la dirección IP de este equipo, para abrirlo desde otros PC de la red">{copiado === `ext${p.id}` ? '✓ Copiado' : 'Copiar enlace externo'}</button>
+                <button className="btn btn-secundario btn-chico" onClick={() => setForm(p)}>Editar</button>
+                <button className="btn btn-secundario btn-chico" onClick={() => alternar(p)}>{p.activo ? 'Ocultar' : 'Activar'}</button>
+                <button className="btn btn-secundario btn-chico" onClick={() => renovar(p)} title="Genera un enlace nuevo; el anterior deja de servir">Renovar</button>
+                <button className="btn btn-peligro btn-chico" onClick={() => eliminar(p)}>Eliminar</button>
+              </div>
+            </article>
+          );
+        })}
+        {lista?.length === 0 && <div className="vacio">Todavía no hay presentaciones públicas.</div>}
       </div>
       {form && <PresentacionForm inicial={form} paneles={paneles} onCerrar={() => setForm(null)} onGuardado={() => { setForm(null); cargar(); }} />}
     </div>

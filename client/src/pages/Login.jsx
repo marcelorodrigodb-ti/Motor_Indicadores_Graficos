@@ -3,6 +3,7 @@ import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../lib/AuthContext.jsx';
 import { get } from '../lib/api.js';
 import Marca from '../components/Marca.jsx';
+import { useVersion } from '../lib/version.js';
 import { cieloDe, relojDeEntrada } from '../lib/cielo.js';
 
 const USUARIO_GUARDADO = 'mg_usuario';
@@ -284,6 +285,7 @@ const Escena = memo(function Escena({ escenaRef, olasRef, reloj }) {
 });
 
 export default function Login() {
+  const version = useVersion();
   const { usuario, cargando, entrar } = useAuth();
   const ubicacion = useLocation();
   const navegar = useNavigate();
@@ -405,6 +407,7 @@ export default function Login() {
           )}
         </div>
       </main>
+      {version?.version && <p className="login-version">{version.nombre} <b>v{version.version}</b></p>}
 
       {hayPantallas && (
         <Link to="/p" className="flotante-tv" title="Pantallas públicas" aria-label="Pantallas públicas"><IPantalla tam={26} /></Link>

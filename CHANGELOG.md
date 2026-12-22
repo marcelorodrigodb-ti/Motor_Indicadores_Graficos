@@ -1,5 +1,10 @@
 # Cambios
 
+## 1.0.3
+- **Fuentes de datos** rediseñada: a la izquierda los orígenes (con su estado y sus consultas guardadas) y a la derecha los datos de la tabla o consulta elegida, con chips de campos por tipo, encabezados fijos, «Ver 100 filas más», «Consultar con SQL» y **Crear tablero** con un clic.
+- **Presentaciones públicas** en tarjetas: paneles, rotación, acceso y vistas a la vista, con la dirección en este equipo y la dirección para otros equipos de la red, listas para copiar.
+- El nombre del sistema con su **versión** aparece en el login y en la barra superior.
+
 ## 1.0.2
 - Presentaciones públicas: botón **Copiar enlace externo**, que arma el enlace con la dirección IP de este equipo (no «localhost») para compartirlo con otros PC de la red. Si hay varias direcciones deja elegir y avisa cuando el servidor solo acepta conexiones locales.
 - `ACTUALIZAR.bat` funciona como administrador y también en instalaciones hechas desde el `.zip` (sin Git): descarga la última versión y la copia encima sin tocar `.env`, `data` ni `certs`.
