@@ -3,9 +3,10 @@
 #   .\scripts\instalar.ps1 -InicioAutomatico    además lo deja encendido al iniciar sesión (tarea programada, sin administrador)
 #   .\scripts\instalar.ps1 -InicioConElPc     lo deja encendido con el PC, sin iniciar sesión (PowerShell como administrador)
 #   .\scripts\instalar.ps1 -AccesoRed         abre el servidor a otros equipos y VLAN de la red (HOST=0.0.0.0); con -Https crea un certificado propio
+#   .\scripts\instalar.ps1 -CrearBase         crea solo el usuario y la base (necesita la clave del usuario «postgres»: variable PGPASSWORD o la pide psql)
 #   .\scripts\instalar.ps1 -DatabaseUrl "postgresql://usuario:clave@127.0.0.1:5432/base"   si ya tienes la base creada
 # Se puede repetir sin riesgo: no pisa un .env que ya existe ni vuelve a generar claves.
-param([string]$DatabaseUrl, [switch]$InicioAutomatico, [switch]$InicioConElPc, [switch]$AccesoRed, [switch]$Https, [switch]$SinConstruir)
+param([string]$DatabaseUrl, [switch]$InicioAutomatico, [switch]$InicioConElPc, [switch]$AccesoRed, [switch]$Https, [switch]$CrearBase, [switch]$SinConstruir)
 $ErrorActionPreference = 'Stop'
 $raiz = Split-Path -Parent $PSScriptRoot
 Set-Location $raiz
@@ -75,11 +76,28 @@ if ($AccesoRed -or $Https) {
 
 Paso 'Base de datos'
 $url = Leer-Env $texto 'DATABASE_URL'
-$conecta = $false
-$previo = $ErrorActionPreference; $ErrorActionPreference = 'Continue' # un fallo de conexión no debe cortar el script
-& node -e "process.loadEnvFile('.env'); const pg=require('pg'); const c=new pg.Client({connectionString:process.env.DATABASE_URL, connectionTimeoutMillis:4000}); c.connect().then(()=>c.query('select 1')).then(()=>c.end()).then(()=>process.exit(0)).catch((e)=>{console.error(e.message);process.exit(1)})" 2>&1 | Out-Null
-$ErrorActionPreference = $previo
-if ($LASTEXITCODE -eq 0) { $conecta = $true; Write-Host 'Conecta con PostgreSQL: las tablas se crean solas al arrancar.' -ForegroundColor Green }
+function Probar-Conexion {
+  $previo = $ErrorActionPreference; $ErrorActionPreference = 'Continue' # un fallo de conexión no debe cortar el script
+  & node -e "process.loadEnvFile('.env'); const pg=require('pg'); const c=new pg.Client({connectionString:process.env.DATABASE_URL, connectionTimeoutMillis:4000}); c.connect().then(()=>c.query('select 1')).then(()=>c.end()).then(()=>process.exit(0)).catch((e)=>{console.error(e.message);process.exit(1)})" 2>&1 | Out-Null
+  $ok = ($LASTEXITCODE -eq 0)
+  $ErrorActionPreference = $previo
+  return $ok
+}
+$conecta = Probar-Conexion
+if (-not $conecta -and $CrearBase) {
+  $psql = (Get-Command psql.exe -ErrorAction SilentlyContinue).Source
+  if (-not $psql) { $psql = Get-ChildItem 'C:\Program Files\PostgreSQL\*\bin\psql.exe' -ErrorAction SilentlyContinue | Sort-Object { [int]($_.FullName -replace '.*PostgreSQL\\(\d+)\\.*', '$1') } -Descending | Select-Object -First 1 -ExpandProperty FullName }
+  if ($psql) {
+    $u = [uri]$url
+    $claveDb = $u.UserInfo.Split(':', 2)[1]
+    Write-Host 'Creando el usuario y la base en PostgreSQL…'
+    $previo = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
+    & $psql -h $u.Host -p $(if ($u.Port -gt 0) { $u.Port } else { 5432 }) -U postgres -X -w -v ON_ERROR_STOP=1 -v clave=$claveDb -f (Join-Path $PSScriptRoot 'crear-base.sql') 2>&1 | Out-Host
+    $ErrorActionPreference = $previo
+    $conecta = Probar-Conexion
+  } else { Write-Host 'No se encontró «psql» para crear la base automáticamente.' -ForegroundColor Yellow }
+}
+if ($conecta) { Write-Host 'Conecta con PostgreSQL: las tablas se crean solas al arrancar.' -ForegroundColor Green }
 else {
   Write-Host 'Todavía no se puede conectar a la base. Hace falta PostgreSQL (15 o más nuevo) y crear el usuario y la base.' -ForegroundColor Yellow
   $clave = if ($claveBase) { $claveBase } else { ([uri]$url).UserInfo.Split(':', 2)[1] }

@@ -6,15 +6,27 @@ Tableros en línea con gráficos alimentados por orígenes de datos: PostgreSQL,
 
 ## Instalación en otro equipo (Windows)
 
-Necesitas [Node.js](https://nodejs.org) 22.13 o más nuevo, [Git](https://git-scm.com) y [PostgreSQL](https://www.postgresql.org/download/) 15 o más nuevo (con su cliente `psql`).
+### Lo más fácil: un solo archivo
+
+1. Descarga [`instalar-desde-github.bat`](https://raw.githubusercontent.com/marcelorodrigodb-ti/Motor_Indicadores_Graficos/main/instalar-desde-github.bat) (clic derecho → Guardar como).
+2. Haz doble clic y acepta el aviso de administrador de Windows. Si SmartScreen avisa, elige «Más información → Ejecutar de todas formas».
+3. Responde las dos preguntas (¿abrirlo a la red con HTTPS?, ¿encenderlo con el PC?). Al terminar se abre el navegador.
+
+El archivo instala Git si falta, descarga el sistema en `C:\MotorGrafico` y ejecuta `INSTALAR.bat`, que con `winget` instala lo que falte (**Node.js, PostgreSQL 18**), crea el usuario y la base, genera el `.env` con claves al azar, construye la interfaz, programa el arranque automático y deja el servidor encendido. Las claves quedan en `data\claves-instalacion.txt` (guárdalas y borra el archivo). Si el equipo ya tiene PostgreSQL, el instalador pide la clave del usuario `postgres` solo para crear la base; no la guarda.
+
+Otros archivos de la carpeta: `ACTUALIZAR.bat` (baja la última versión y reinicia, conservando datos y configuración) y `ADMINISTRAR.bat` (menú para ver el estado, iniciar, detener, reiniciar, actualizar o quitar el arranque automático).
+
+### Con comandos (equivale a lo anterior, paso a paso)
+
+Necesitas [Node.js](https://nodejs.org) 22.13 o más nuevo, [Git](https://git-scm.com) y [PostgreSQL](https://www.postgresql.org/download/) 15 o más nuevo (con `psql`).
 
 ```powershell
 git clone https://github.com/marcelorodrigodb-ti/Motor_Indicadores_Graficos.git
 cd Motor_Indicadores_Graficos
-.\scripts\instalar.ps1 -InicioAutomatico
+.\scripts\instalar.ps1 -CrearBase -InicioAutomatico
 ```
 
-El script instala las dependencias, construye la interfaz, crea el `.env` con una clave de administrador y una clave de base de datos al azar, y comprueba la conexión. Si la base todavía no existe, te muestra el comando exacto para crearla con un administrador de PostgreSQL (usa `scripts\crear-base.sql`); después vuelve a ejecutar el script. Con `-InicioAutomatico` el servidor queda encendido al iniciar sesión; con `-InicioConElPc`, desde que enciende el PC aunque nadie inicie sesión (ver más abajo). Entra a <http://127.0.0.1:3502> con el usuario `admin` y la clave que mostró el script (también está en `.env`); el sistema te pedirá cambiarla.
+El script instala las dependencias, construye la interfaz, crea el `.env` con una clave de administrador y una de base de datos al azar y comprueba la conexión. Con `-CrearBase` crea el usuario y la base usando la clave de `postgres` (variable `PGPASSWORD`, o la pide `psql`); sin esa opción te muestra el comando exacto para hacerlo a mano con `scripts\crear-base.sql`. Con `-InicioAutomatico` el servidor queda encendido al iniciar sesión; con `-InicioConElPc`, desde que enciende el PC aunque nadie inicie sesión (ver más abajo). Entra a <http://127.0.0.1:3502> con el usuario `admin` y la clave que mostró el script (también está en `.env`); el sistema te pedirá cambiarla.
 
 **Actualizar** un equipo a la última versión publicada (conserva `.env`, `data\` y la base):
 

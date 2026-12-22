@@ -1,0 +1,147 @@
+﻿# Instalación guiada y casi automática de Motor Gráfico en Windows. La ejecuta INSTALAR.bat con permisos de administrador.
+# Instala lo que falte (Node.js, Git, PostgreSQL) con winget, crea la base, prepara el .env, construye la interfaz y deja el servidor encendido.
+$ErrorActionPreference = 'Stop'
+$raiz = Split-Path -Parent $PSScriptRoot
+Set-Location $raiz
+
+function Paso($t) { Write-Host "`n=== $t" -ForegroundColor Cyan }
+function Preguntar($texto, [bool]$defecto) {
+  $sufijo = if ($defecto) { '[S/n]' } else { '[s/N]' }
+  $r = (Read-Host "$texto $sufijo").Trim().ToLower()
+  if (-not $r) { return $defecto }
+  return $r.StartsWith('s') -or $r.StartsWith('y')
+}
+function Actualizar-Ruta { $env:Path = [Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' + [Environment]::GetEnvironmentVariable('Path', 'User') }
+function Clave-Al-Azar($n = 24) {
+  $car = [char[]]'abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789'
+  $b = New-Object byte[] $n; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b)
+  -join ($b | ForEach-Object { $car[$_ % $car.Length] })
+}
+function Winget($argumentos) {
+  if (-not (Get-Command winget -ErrorAction SilentlyContinue)) { throw 'No se encontró «winget» (Windows 10/11 actualizado). Instala a mano lo que falta (Node.js, Git, PostgreSQL) y vuelve a ejecutar INSTALAR.bat.' }
+  $p = Start-Process winget -ArgumentList $argumentos -Wait -PassThru -NoNewWindow
+  return $p.ExitCode
+}
+function Node-Ok { try { $v = (& node --version) 2>$null; return ($v -and [version]($v.TrimStart('v')) -ge [version]'22.13') } catch { return $false } }
+function Buscar-Psql {
+  $c = (Get-Command psql.exe -ErrorAction SilentlyContinue).Source
+  if ($c) { return $c }
+  Get-ChildItem 'C:\Program Files\PostgreSQL\*\bin\psql.exe' -ErrorAction SilentlyContinue | Sort-Object { [int]($_.FullName -replace '.*PostgreSQL\\(\d+)\\.*', '$1') } -Descending | Select-Object -First 1 -ExpandProperty FullName
+}
+function Esperar-Puerto($puerto, $seg) { $t = 0; while ($t -lt $seg) { if (Get-NetTCPConnection -LocalPort $puerto -State Listen -ErrorAction SilentlyContinue) { return $true }; Start-Sleep 1; $t++ }; return $false }
+
+try {
+  if (-not ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
+    throw 'Este instalador necesita permisos de administrador. Cierra esta ventana y abre INSTALAR.bat de nuevo (acepta el aviso de Windows).'
+  }
+  Write-Host 'Motor Gráfico · instalación' -ForegroundColor Green
+  Write-Host "Carpeta: $raiz"
+
+  # 1) Programas necesarios
+  Paso 'Node.js'
+  if (-not (Node-Ok)) {
+    Write-Host 'Instalando Node.js (LTS)…'
+    $c = Winget 'install --id OpenJS.NodeJS.LTS -e --silent --accept-package-agreements --accept-source-agreements'
+    Actualizar-Ruta
+    if (-not (Node-Ok)) { throw "No se pudo instalar Node.js (código $c). Instálalo desde https://nodejs.org y vuelve a ejecutar INSTALAR.bat." }
+  }
+  Write-Host ("Node.js " + (& node --version)) -ForegroundColor Green
+
+  Paso 'Git'
+  if (-not (Get-Command git -ErrorAction SilentlyContinue)) {
+    Write-Host 'Instalando Git (sirve para actualizar el sistema después)…'
+    $null = Winget 'install --id Git.Git -e --silent --accept-package-agreements --accept-source-agreements'
+    Actualizar-Ruta
+  }
+  if (Get-Command git -ErrorAction SilentlyContinue) { Write-Host (& git --version) -ForegroundColor Green } else { Write-Host 'Git no quedó instalado: el sistema funciona igual, pero «ACTUALIZAR.bat» necesitará Git.' -ForegroundColor Yellow }
+
+  Paso 'PostgreSQL'
+  $claveNuevaPg = $null
+  $psql = Buscar-Psql
+  $servicio = Get-Service -Name 'postgresql*' -ErrorAction SilentlyContinue | Select-Object -First 1
+  if (-not $psql -and -not $servicio) {
+    $claveNuevaPg = Clave-Al-Azar 24
+    Write-Host 'Instalando PostgreSQL 18 (tarda unos minutos)…'
+    $o = "--mode unattended --unattendedmodeui none --superpassword $claveNuevaPg --serverport 5432"
+    $c = Winget "install --id PostgreSQL.PostgreSQL.18 -e --silent --accept-package-agreements --accept-source-agreements --override `"$o`""
+    Actualizar-Ruta
+    $psql = Buscar-Psql
+    if (-not $psql) { throw "No se pudo instalar PostgreSQL (código $c). Instálalo desde https://www.postgresql.org/download/windows/ y vuelve a ejecutar INSTALAR.bat." }
+    $servicio = Get-Service -Name 'postgresql*' -ErrorAction SilentlyContinue | Select-Object -First 1
+  }
+  if ($servicio -and $servicio.Status -ne 'Running') { Write-Host 'Encendiendo el servicio de PostgreSQL…'; Start-Service $servicio.Name }
+  if (-not (Esperar-Puerto 5432 90)) { throw 'PostgreSQL no responde en el puerto 5432. Revisa el servicio en «services.msc».' }
+  $psql = Buscar-Psql
+  Write-Host 'PostgreSQL en marcha.' -ForegroundColor Green
+
+  # Clave del administrador de PostgreSQL: la generada si lo instalamos ahora; si ya existía, la pregunta
+  if ($claveNuevaPg) { $env:PGPASSWORD = $claveNuevaPg }
+  else {
+    $listo = $false
+    for ($i = 1; $i -le 3 -and -not $listo; $i++) {
+      $s = Read-Host 'Clave del usuario «postgres» de tu PostgreSQL (solo se usa ahora para crear la base; no se guarda)' -AsSecureString
+      $env:PGPASSWORD = [Runtime.InteropServices.Marshal]::PtrToStringAuto([Runtime.InteropServices.Marshal]::SecureStringToBSTR($s))
+      $prev = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
+      & $psql -h 127.0.0.1 -U postgres -X -w -t -A -c 'select 1' 2>&1 | Out-Null
+      $listo = ($LASTEXITCODE -eq 0); $ErrorActionPreference = $prev
+      if (-not $listo) { Write-Host 'Esa clave no funcionó.' -ForegroundColor Yellow }
+    }
+    if (-not $listo) { throw 'No se pudo entrar a PostgreSQL con el usuario «postgres».' }
+  }
+
+  # 2) Opciones
+  Paso 'Opciones'
+  $red = Preguntar '¿Abrirlo a otros equipos de la red (otras VLAN), con HTTPS?' $false
+  $conPc = Preguntar '¿Encenderlo con el PC, aunque nadie inicie sesión? (Windows pedirá la contraseña de tu usuario)' $true
+
+  # 3) Instalación del sistema
+  Paso 'Instalando Motor Gráfico'
+  $args = @('-CrearBase')
+  if ($red) { $args += @('-AccesoRed', '-Https') }
+  & (Join-Path $PSScriptRoot 'instalar.ps1') @args
+  $env:PGPASSWORD = $null
+
+  Paso 'Arranque automático'
+  try {
+    if ($conPc) { & (Join-Path $PSScriptRoot 'servidor.ps1') instalar -ConElPc } else { & (Join-Path $PSScriptRoot 'servidor.ps1') instalar }
+  } catch {
+    Write-Host "No se pudo programar el arranque con el PC ($($_.Exception.Message)). Se programa al iniciar sesión." -ForegroundColor Yellow
+    & (Join-Path $PSScriptRoot 'servidor.ps1') instalar
+  }
+  & (Join-Path $PSScriptRoot 'servidor.ps1') iniciar
+
+  # 4) Firewall si se abrió a la red
+  $puerto = 3502
+  foreach ($l in Get-Content (Join-Path $raiz '.env') -Encoding UTF8) { if ($l -match '^\s*PORT\s*=\s*(\d+)') { $puerto = [int]$Matches[1] } }
+  if ($red) {
+    Paso 'Firewall de Windows'
+    if (-not (Get-NetFirewallRule -DisplayName 'Motor Grafico' -ErrorAction SilentlyContinue)) {
+      New-NetFirewallRule -DisplayName 'Motor Grafico' -Direction Inbound -Protocol TCP -LocalPort $puerto -Action Allow -Profile Domain,Private | Out-Null
+      Write-Host "Puerto $puerto permitido para redes de dominio y privadas."
+    } else { Write-Host 'La regla del firewall ya existía.' }
+    Write-Host 'Entre VLAN, el enrutador o firewall de la red también debe permitir ese puerto hacia este equipo.' -ForegroundColor Yellow
+  }
+
+  # 5) Claves a mano del administrador
+  $claveApp = ''
+  foreach ($l in Get-Content (Join-Path $raiz '.env') -Encoding UTF8) { if ($l -match '^ADMIN_PASSWORD=(.*)$') { $claveApp = $Matches[1] } }
+  $datos = Join-Path $raiz 'data'; New-Item -ItemType Directory -Force $datos | Out-Null
+  $archivo = Join-Path $datos 'claves-instalacion.txt'
+  $lineas = @('Claves de la instalación de Motor Gráfico (guárdalas en un administrador de contraseñas y borra este archivo).', '', "Sistema · usuario admin · clave inicial (se cambia al primer ingreso): $claveApp")
+  if ($claveNuevaPg) { $lineas += "PostgreSQL · usuario postgres · clave: $claveNuevaPg" }
+  Set-Content -Path $archivo -Value $lineas -Encoding UTF8
+  & icacls $archivo /inheritance:r /grant:r "$($env:USERNAME):(R,W)" 'SYSTEM:(R,W)' 'Administrators:(R,W)' | Out-Null
+
+  # 6) Listo
+  $esquema = if ($red) { 'https' } else { 'http' }
+  $url = "${esquema}://127.0.0.1:$puerto"
+  Paso 'Listo'
+  Write-Host "Motor Gráfico: $url" -ForegroundColor Green
+  Write-Host "Usuario: admin     Clave inicial: $claveApp   (el sistema te pedirá cambiarla al entrar)" -ForegroundColor Yellow
+  if ($claveNuevaPg) { Write-Host "PostgreSQL (usuario postgres): $claveNuevaPg" -ForegroundColor Yellow }
+  Write-Host "Estas claves quedaron también en: $archivo   (guárdalas y borra ese archivo)"
+  if (Esperar-Puerto $puerto 30) { Start-Process $url }
+} catch {
+  Write-Host "`nNo se pudo terminar la instalación: $($_.Exception.Message)" -ForegroundColor Red
+  exit 1
+}
