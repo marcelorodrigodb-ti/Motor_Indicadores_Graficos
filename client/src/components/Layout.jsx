@@ -51,7 +51,7 @@ export default function Layout() {
   }, [menu]);
 
   const enlace = (a, icono, texto) => (
-    <NavLink to={a} end={a === '/'} title={colapsado ? texto : undefined}><span className="nav-icono">{ICONOS[icono]}</span><span className="nav-texto">{texto}</span></NavLink>
+    <NavLink to={a} end={a === '/'} title={colapsado ? texto : undefined}><span className={`nav-icono neon-${icono}`}>{ICONOS[icono]}</span><span className="nav-texto">{texto}</span></NavLink>
   );
 
   const version = useVersion();

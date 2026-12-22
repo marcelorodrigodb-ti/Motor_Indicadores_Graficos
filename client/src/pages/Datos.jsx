@@ -72,8 +72,8 @@ function GrupoOrigen({ o, tipoOrigen, estado, revisando, abierto, alternar, filt
                 <span><b>{c.nombre}</b><small>Consulta guardada{c.autor ? ` · ${c.autor}` : ''}</small></span>
               </button>
               <span className="fuente-acciones">
-                <button type="button" className="btn-icono" title="Editar consulta" aria-label={`Editar ${c.nombre}`} onClick={() => onEditar(c)}>✎</button>
-                <button type="button" className="btn-icono" title="Eliminar consulta" aria-label={`Eliminar ${c.nombre}`} onClick={() => onEliminar(c)}>✕</button>
+                <button type="button" className="btn-mini" title="Editar consulta" aria-label={`Editar ${c.nombre}`} onClick={() => onEditar(c)}>✎</button>
+                <button type="button" className="btn-mini" title="Eliminar consulta" aria-label={`Eliminar ${c.nombre}`} onClick={() => onEliminar(c)}>✕</button>
               </span>
             </div>
           ))}

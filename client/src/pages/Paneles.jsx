@@ -89,7 +89,10 @@ export default function Paneles() {
   return (
     <div>
       <div className="encabezado">
-        <div><h1>Paneles</h1><p className="ayuda">Tableros con gráficos alimentados por tus orígenes de datos</p></div>
+        <div className="titulo-con-icono">
+          <span className="titulo-icono" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="7.5" height="7.5" rx="2" /><rect x="13.5" y="3" width="7.5" height="5" rx="2" /><rect x="3" y="13.5" width="7.5" height="7.5" rx="2" /><rect x="13.5" y="11" width="7.5" height="10" rx="2" /></svg></span>
+          <div><h1>Paneles</h1><p className="ayuda">Tableros con gráficos alimentados por tus orígenes de datos</p></div>
+        </div>
         {puedeEditar && !creando && (
           <div className="acciones-encabezado">
             <button className="btn btn-secundario" onClick={() => setImportando(true)}>Importar</button>
@@ -128,7 +131,7 @@ export default function Paneles() {
       {paneles?.length > 0 && visibles.length === 0 && <div className="vacio">Ningún tablero coincide con «{buscar}».</div>}
       <div className="lista-paneles galeria">
         {visibles.map((p) => (
-          <article key={p.id} className="panel-resumen">
+          <article key={p.id} className={`panel-resumen ${p.visibilidad === 'privado' && p.n_compartidos === 0 ? 'es-privado' : 'es-compartido'}`}>
             <Link to={`/paneles/${p.id}`} className="panel-resumen-enlace">
               <Miniatura bloques={p.miniatura} titulo={p.nombre} />
               <div className="panel-resumen-texto">
@@ -139,19 +142,19 @@ export default function Paneles() {
                   {p.mi_nivel === 'ver' && <span className="etiqueta">Solo lectura</span>}
                 </div>
                 <p>{p.descripcion || 'Sin descripción'}</p>
-                <small>
-                  {p.n_widgets} {p.n_widgets === 1 ? 'widget' : 'widgets'}
-                  {p.n_pestanas > 1 ? ` · ${p.n_pestanas} pestañas` : ''}
-                  {p.n_variables > 0 ? ` · ${p.n_variables} ${p.n_variables === 1 ? 'filtro' : 'filtros'}` : ''}
-                  {' · modificado '}{p.modificado}
-                </small>
+                <div className="panel-datos">
+                  <span className="panel-dato d-widgets"><i />{p.n_widgets} {p.n_widgets === 1 ? 'widget' : 'widgets'}</span>
+                  {p.n_pestanas > 1 && <span className="panel-dato d-pestanas"><i />{p.n_pestanas} pestañas</span>}
+                  {p.n_variables > 0 && <span className="panel-dato d-filtros"><i />{p.n_variables} {p.n_variables === 1 ? 'filtro' : 'filtros'}</span>}
+                  <span className="panel-dato d-fecha">modificado {p.modificado}</span>
+                </div>
               </div>
             </Link>
             {puedeEditar && p.mi_nivel !== 'ver' && (
               <div className="panel-acciones">
-                {p.mi_nivel === 'propietario' && <button className="btn btn-secundario btn-chico btn-icono" onClick={() => setConfigurando(p)}><IconoConfig tam={13} /> Configuración</button>}
-                <button className="btn btn-secundario btn-chico" onClick={() => duplicar(p)}>Duplicar</button>
-                <button className="btn btn-secundario btn-chico" onClick={() => exportar(p)}>Exportar</button>
+                {p.mi_nivel === 'propietario' && <button className="btn btn-secundario btn-chico btn-icono a-config" onClick={() => setConfigurando(p)}><IconoConfig tam={13} /> Configuración</button>}
+                <button className="btn btn-secundario btn-chico a-dup" onClick={() => duplicar(p)}>Duplicar</button>
+                <button className="btn btn-secundario btn-chico a-exp" onClick={() => exportar(p)}>Exportar</button>
                 {p.mi_nivel === 'propietario' && <button className="btn btn-peligro btn-chico" onClick={() => eliminar(p)} aria-label={`Eliminar ${p.nombre}`}>Eliminar</button>}
               </div>
             )}

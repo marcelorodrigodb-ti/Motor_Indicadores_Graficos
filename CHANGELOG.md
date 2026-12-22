@@ -1,5 +1,9 @@
 # Cambios
 
+## 1.0.4
+- **Paneles** más pulido: cabecera con icono, barra de búsqueda en una caja, tarjetas con franja de color según estén compartidas o privadas, miniaturas con brillo suave, datos del tablero (widgets, pestañas, filtros) como etiquetas de color y botones con su propio color.
+- **Iconos de color neón suave** en el menú lateral (cada sección tiene el suyo, con brillo al pasar el mouse o estar activa); en el tema claro se usan tonos más oscuros y sin brillo.
+
 ## 1.0.3
 - **Fuentes de datos** rediseñada: a la izquierda los orígenes (con su estado y sus consultas guardadas) y a la derecha los datos de la tabla o consulta elegida, con chips de campos por tipo, encabezados fijos, «Ver 100 filas más», «Consultar con SQL» y **Crear tablero** con un clic.
 - **Presentaciones públicas** en tarjetas: paneles, rotación, acceso y vistas a la vista, con la dirección en este equipo y la dirección para otros equipos de la red, listas para copiar.

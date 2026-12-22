@@ -680,8 +680,8 @@ input.interruptor:disabled { opacity: 0.45; cursor: not-allowed; }
 .fuente-icono { width: 18px; text-align: center; color: var(--texto-suave, #8b97ad); }
 .fuente-acciones { display: none; gap: 2px; padding-right: 4px; }
 .fuente-item:hover .fuente-acciones, .fuente-item:focus-within .fuente-acciones { display: flex; }
-.btn-icono { all: unset; cursor: pointer; padding: 3px 7px; border-radius: 6px; color: var(--texto-suave, #8b97ad); font-size: .85rem; }
-.btn-icono:hover, .btn-icono:focus-visible { background: rgba(127,140,170,.25); color: var(--texto); }
+.btn-mini { all: unset; cursor: pointer; padding: 3px 7px; border-radius: 6px; color: var(--texto-suave, #8b97ad); font-size: .85rem; }
+.btn-mini:hover, .btn-mini:focus-visible { background: rgba(127,140,170,.25); color: var(--texto); }
 .vista-datos { background: var(--superficie); border: 1px solid var(--borde); border-radius: var(--radio); padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .vista-vacia { padding: 48px 24px; text-align: center; }
 .vista-cab { display: flex; justify-content: space-between; gap: 12px; align-items: center; flex-wrap: wrap; }
@@ -720,3 +720,41 @@ input.interruptor:disabled { opacity: 0.45; cursor: not-allowed; }
 .login-version b { color: rgba(225,233,248,.9); font-weight: 600; }
 @media (max-width: 700px) { .version-sistema { display: none; } }
 .fuentes-titulo { grid-column: 1 / -1; margin-bottom: 0; }
+
+/* ---------- Iconos de color neón suave (menú lateral y Paneles) ---------- */
+:root { --n-paneles: #38d9f5; --n-presentaciones: #b690ff; --n-origenes: #3ddc97; --n-datos: #5aa2ff; --n-imagenes: #ff7ac6; --n-alertas: #ffc247; --n-usuarios: #4fe3c1; --n-auditoria: #ff8a65; }
+:root[data-tema='claro'] { --n-paneles: #0a9fbd; --n-presentaciones: #7c4dff; --n-origenes: #17a266; --n-datos: #2563eb; --n-imagenes: #d6338a; --n-alertas: #c98200; --n-usuarios: #0e9f85; --n-auditoria: #d8572a; }
+.nav-icono { transition: filter .2s, transform .2s; }
+.neon-paneles { color: var(--n-paneles); } .neon-presentaciones { color: var(--n-presentaciones); } .neon-origenes { color: var(--n-origenes); } .neon-datos { color: var(--n-datos); }
+.neon-imagenes { color: var(--n-imagenes); } .neon-alertas { color: var(--n-alertas); } .neon-usuarios { color: var(--n-usuarios); } .neon-auditoria { color: var(--n-auditoria); }
+.lateral-nav a .nav-icono[class*='neon-'] { filter: drop-shadow(0 0 4px color-mix(in srgb, currentColor 55%, transparent)); }
+.lateral-nav a:hover .nav-icono[class*='neon-'], .lateral-nav a.active .nav-icono[class*='neon-'] { filter: drop-shadow(0 0 7px currentColor); transform: scale(1.08); }
+:root[data-tema='claro'] .lateral-nav a .nav-icono[class*='neon-'] { filter: none; }
+
+/* ---------- Paneles: cabecera y tarjetas ---------- */
+.titulo-con-icono { display: flex; align-items: center; gap: 12px; }
+.titulo-con-icono h1 { margin: 0; }
+.titulo-icono { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 12px; color: var(--n-paneles); background: color-mix(in srgb, var(--n-paneles) 14%, transparent); border: 1px solid color-mix(in srgb, var(--n-paneles) 40%, transparent); box-shadow: 0 0 18px -4px color-mix(in srgb, var(--n-paneles) 60%, transparent); flex-shrink: 0; }
+:root[data-tema='claro'] .titulo-icono { box-shadow: none; }
+.lista-paneles.galeria { gap: 18px; }
+.panel-resumen { --acento: var(--n-paneles); border-color: color-mix(in srgb, var(--acento) 22%, var(--borde)); }
+.panel-resumen.es-compartido { --acento: var(--n-datos); }
+.panel-resumen.es-privado { --acento: var(--n-presentaciones); }
+.panel-resumen::before { content: ''; position: absolute; inset: 0 0 auto 0; height: 3px; z-index: 2; background: linear-gradient(90deg, var(--acento), transparent 85%); opacity: .9; }
+.panel-resumen:hover { border-color: color-mix(in srgb, var(--acento) 60%, var(--borde)); box-shadow: 0 16px 36px -18px color-mix(in srgb, var(--acento) 65%, #000), 0 0 0 1px color-mix(in srgb, var(--acento) 25%, transparent); }
+.panel-resumen .miniatura { background: radial-gradient(120% 90% at 20% 0%, color-mix(in srgb, var(--acento) 14%, var(--campo)), var(--campo) 70%); }
+.panel-resumen .miniatura svg { filter: drop-shadow(0 0 5px color-mix(in srgb, var(--acento) 30%, transparent)); }
+:root[data-tema='claro'] .panel-resumen .miniatura svg { filter: none; }
+.panel-resumen-texto h3 { font-size: 1.02rem; margin: 0 0 4px; }
+.panel-resumen .etiqueta { font-weight: 600; }
+.panel-resumen .etiqueta-privado { color: var(--n-presentaciones); border-color: color-mix(in srgb, var(--n-presentaciones) 55%, transparent); background: color-mix(in srgb, var(--n-presentaciones) 10%, transparent); }
+.panel-resumen .etiqueta-compartido { color: var(--n-datos); border-color: color-mix(in srgb, var(--n-datos) 55%, transparent); background: color-mix(in srgb, var(--n-datos) 10%, transparent); }
+.panel-datos { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.panel-dato { display: inline-flex; align-items: center; gap: 5px; font-size: .74rem; padding: 2px 9px; border-radius: 99px; background: color-mix(in srgb, var(--c) 10%, transparent); color: var(--c); border: 1px solid color-mix(in srgb, var(--c) 32%, transparent); }
+.panel-dato.d-widgets { --c: var(--n-paneles); } .panel-dato.d-pestanas { --c: var(--n-presentaciones); } .panel-dato.d-filtros { --c: var(--n-alertas); } .panel-dato.d-fecha { --c: var(--suave); }
+.panel-dato i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; box-shadow: 0 0 6px currentColor; }
+:root[data-tema='claro'] .panel-dato i { box-shadow: none; }
+.panel-acciones { display: flex; gap: 6px; flex-wrap: wrap; padding: 0 16px 14px; margin-top: auto; }
+.panel-acciones .a-config { color: var(--n-datos); } .panel-acciones .a-dup { color: var(--n-paneles); } .panel-acciones .a-exp { color: var(--n-origenes); }
+.panel-acciones .btn-secundario:hover { border-color: currentColor; box-shadow: 0 0 12px -4px currentColor; }
+.barra-galeria { padding: 10px 12px; border: 1px solid var(--borde); border-radius: var(--radio); background: var(--superficie); }

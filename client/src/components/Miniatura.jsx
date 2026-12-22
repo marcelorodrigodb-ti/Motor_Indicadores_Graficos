@@ -4,7 +4,7 @@ const COL = 10; // ancho de una columna de la rejilla, en unidades del dibujo
 const FILA = 9; // alto de una fila
 const MARGEN = 2;
 
-const COLORES = { barras: '#4f8cff', lineas: '#34d399', area: '#34d399', anillo: '#f5a524', medidor: '#f5a524', tabla: '#8b9bb8', kpi: '#a78bfa', imagen: '#5fa8d3' };
+const COLORES = { barras: '#4d9dff', lineas: '#2ee6a6', area: '#2ee6a6', anillo: '#ffb84d', medidor: '#ffb84d', tabla: '#8ea2c9', kpi: '#b794ff', imagen: '#4fd1ff' };
 
 // Los tipos nuevos se dibujan con el glifo del tipo más parecido.
 const PARECIDO = { barras_h: 'barras', histograma: 'barras', tiempo: 'lineas', dispersion: 'lineas', torta: 'anillo', embudo: 'barras', arbol: 'tabla', barra_medidor: 'tabla', mapa_calor: 'tabla', radar: 'anillo', estado: 'tabla', indicador: 'kpi', kpis: 'kpi', texto: 'tabla', imagen: 'imagen' };
