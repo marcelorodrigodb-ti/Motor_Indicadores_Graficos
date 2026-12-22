@@ -26,7 +26,7 @@ function Leer-Env($texto, $nombre) { if ($texto -match "(?m)^$nombre=(.*)$") { r
 Paso 'Revisando Node.js'
 $v = (& node --version) 2>$null
 if (-not $v) { throw 'No se encontró Node.js. Instálalo (versión 22.13 o más nueva) desde https://nodejs.org y vuelve a ejecutar este script.' }
-$m = [version]($v.TrimStart('v'))
+$m = if ($v -match '^v?(\d+)\.(\d+)\.(\d+)') { [version]"$($Matches[1]).$($Matches[2]).$($Matches[3])" } else { [version]'0.0' }  # admite v27.0.0-alpha.0.4.0
 if ($m -lt [version]'22.13') { throw "Node.js $v es muy antiguo: se necesita la 22.13 o más nueva (https://nodejs.org)." }
 Write-Host "Node.js $v"
 

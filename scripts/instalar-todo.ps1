@@ -22,7 +22,14 @@ function Winget($argumentos) {
   $p = Start-Process winget -ArgumentList $argumentos -Wait -PassThru -NoNewWindow
   return $p.ExitCode
 }
-function Node-Ok { try { $v = (& node --version) 2>$null; return ($v -and [version]($v.TrimStart('v')) -ge [version]'22.13') } catch { return $false } }
+function Node-Ok {
+  # Acepta versiones como v27.0.0-alpha.0.4.0: se compara solo número.número.número
+  try {
+    $v = (& node --version) 2>$null
+    if ($v -match '^v?(\d+)\.(\d+)\.(\d+)') { return ([version]"$($Matches[1]).$($Matches[2]).$($Matches[3])" -ge [version]'22.13.0') }
+  } catch { }
+  return $false
+}
 function Buscar-Psql {
   $c = (Get-Command psql.exe -ErrorAction SilentlyContinue).Source
   if ($c) { return $c }
