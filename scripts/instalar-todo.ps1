@@ -22,6 +22,12 @@ function Winget($argumentos) {
   $p = Start-Process winget -ArgumentList $argumentos -Wait -PassThru -NoNewWindow
   return $p.ExitCode
 }
+function Buscar-Git {
+  $c = (Get-Command git.exe -ErrorAction SilentlyContinue).Source
+  if ($c) { return $c }
+  foreach ($r in 'C:\Program Files\Git\cmd\git.exe', 'C:\Program Files (x86)\Git\cmd\git.exe', "$env:LOCALAPPDATA\Programs\Git\cmd\git.exe") { if (Test-Path $r) { return $r } }
+  return $null
+}
 function Node-Ok {
   # Acepta versiones como v27.0.0-alpha.0.4.0: se compara solo número.número.número
   try {
@@ -53,6 +59,19 @@ try {
   }
   Write-Host 'Motor Gráfico · instalación' -ForegroundColor Green
   Write-Host "Carpeta: $raiz"
+  Actualizar-Ruta   # por si algo se instaló después de abrir esta ventana
+
+  # 0) Primero se revisa qué hay y en qué versión; solo se instala lo que falta
+  Paso 'Revisando lo que ya está instalado'
+  $nodeV = if (Get-Command node -ErrorAction SilentlyContinue) { (& node --version) } else { $null }
+  $gitExe = Buscar-Git
+  $gitV = if ($gitExe) { ((& $gitExe --version) -replace 'git version ', '') } else { $null }
+  $pgExe = Buscar-Psql
+  $pgV = if ($pgExe) { ((& $pgExe --version) -replace '.*\) ', '') } else { $null }
+  $pgSrv = Get-Service -Name 'postgresql*' -ErrorAction SilentlyContinue | Select-Object -First 1
+  Write-Host ('  Node.js      : ' + $(if ($nodeV) { "$nodeV  " + $(if (Node-Ok) { '(sirve, se deja)' } else { '(muy antiguo: se instalará la LTS)' }) } else { 'no está (se instalará)' }))
+  Write-Host ('  Git          : ' + $(if ($gitV) { "$gitV  (se deja)" } else { 'no está (se instalará)' }))
+  Write-Host ('  PostgreSQL   : ' + $(if ($pgV) { "$pgV  (se deja)" } elseif ($pgSrv) { 'servicio encontrado (se deja)' } else { 'no está (se instalará la 18)' }))
 
   # 1) Programas necesarios
   Paso 'Node.js'
@@ -68,14 +87,14 @@ try {
   Write-Host ("Node.js " + (& node --version)) -ForegroundColor Green
 
   Paso 'Git'
-  if (Get-Command git -ErrorAction SilentlyContinue) { Anotar ((& git --version) + ': ya estaba instalado, no se tocó') }
+  if (Buscar-Git) { Anotar ((& (Buscar-Git) --version) + ': ya estaba instalado, no se tocó') }
   else {
     Write-Host 'Instalando Git (sirve para actualizar el sistema después)…'
     $null = Winget 'install --id Git.Git -e --silent --accept-package-agreements --accept-source-agreements'
     Actualizar-Ruta
-    if (Get-Command git -ErrorAction SilentlyContinue) { Anotar ((& git --version) + ': instalado ahora') }
+    if (Buscar-Git) { Anotar ((& (Buscar-Git) --version) + ': instalado ahora') }
   }
-  if (Get-Command git -ErrorAction SilentlyContinue) { Write-Host (& git --version) -ForegroundColor Green } else { Write-Host 'Git no quedó instalado: el sistema funciona igual, pero «ACTUALIZAR.bat» necesitará Git.' -ForegroundColor Yellow }
+  if (Buscar-Git) { Write-Host (& (Buscar-Git) --version) -ForegroundColor Green } else { Write-Host 'Git no quedó instalado: el sistema funciona igual, pero «ACTUALIZAR.bat» necesitará Git.' -ForegroundColor Yellow }
 
   Paso 'PostgreSQL'
   $claveNuevaPg = $null
@@ -125,9 +144,10 @@ try {
 
   # 3) Instalación del sistema
   Paso 'Instalando Motor Gráfico'
-  $args = @(); if (-not $baseLista) { $args += '-CrearBase' }
-  if ($red) { $args += @('-AccesoRed', '-Https') }
-  & (Join-Path $PSScriptRoot 'instalar.ps1') @args
+  $opciones = @{}
+  if (-not $baseLista) { $opciones['CrearBase'] = $true }
+  if ($red) { $opciones['AccesoRed'] = $true; $opciones['Https'] = $true }
+  & (Join-Path $PSScriptRoot 'instalar.ps1') @opciones
   $env:PGPASSWORD = $null
 
   Paso 'Arranque automático'
