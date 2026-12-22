@@ -30,6 +30,16 @@ function Buscar-Psql {
 }
 function Esperar-Puerto($puerto, $seg) { $t = 0; while ($t -lt $seg) { if (Get-NetTCPConnection -LocalPort $puerto -State Listen -ErrorAction SilentlyContinue) { return $true }; Start-Sleep 1; $t++ }; return $false }
 
+$resumen = New-Object System.Collections.Generic.List[string]
+function Anotar($t) { $resumen.Add($t) }
+function Conecta-Env {
+  # ¿ya funciona la base configurada en .env? (reinstalación sobre algo que anda)
+  if (-not (Test-Path (Join-Path $raiz '.env')) -or -not (Test-Path (Join-Path $raiz 'node_modules\pg'))) { return $false }
+  $prev = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
+  & node -e "process.loadEnvFile('.env'); const pg=require('pg'); const c=new pg.Client({connectionString:process.env.DATABASE_URL, connectionTimeoutMillis:4000}); c.connect().then(()=>c.end()).then(()=>process.exit(0)).catch(()=>process.exit(1))" 2>&1 | Out-Null
+  $ok = ($LASTEXITCODE -eq 0); $ErrorActionPreference = $prev; return $ok
+}
+
 try {
   if (-not ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
     throw 'Este instalador necesita permisos de administrador. Cierra esta ventana y abre INSTALAR.bat de nuevo (acepta el aviso de Windows).'
@@ -39,19 +49,24 @@ try {
 
   # 1) Programas necesarios
   Paso 'Node.js'
-  if (-not (Node-Ok)) {
+  if (Node-Ok) { Anotar ('Node.js ' + (& node --version) + ': ya estaba instalado, no se tocó') }
+  else {
+    if (Get-Command node -ErrorAction SilentlyContinue) { Write-Host ('Hay Node.js ' + (& node --version) + ', pero se necesita 22.13 o más nuevo: se instala la versión LTS.') -ForegroundColor Yellow }
     Write-Host 'Instalando Node.js (LTS)…'
     $c = Winget 'install --id OpenJS.NodeJS.LTS -e --silent --accept-package-agreements --accept-source-agreements'
     Actualizar-Ruta
     if (-not (Node-Ok)) { throw "No se pudo instalar Node.js (código $c). Instálalo desde https://nodejs.org y vuelve a ejecutar INSTALAR.bat." }
+    Anotar ('Node.js ' + (& node --version) + ': instalado ahora')
   }
   Write-Host ("Node.js " + (& node --version)) -ForegroundColor Green
 
   Paso 'Git'
-  if (-not (Get-Command git -ErrorAction SilentlyContinue)) {
+  if (Get-Command git -ErrorAction SilentlyContinue) { Anotar ((& git --version) + ': ya estaba instalado, no se tocó') }
+  else {
     Write-Host 'Instalando Git (sirve para actualizar el sistema después)…'
     $null = Winget 'install --id Git.Git -e --silent --accept-package-agreements --accept-source-agreements'
     Actualizar-Ruta
+    if (Get-Command git -ErrorAction SilentlyContinue) { Anotar ((& git --version) + ': instalado ahora') }
   }
   if (Get-Command git -ErrorAction SilentlyContinue) { Write-Host (& git --version) -ForegroundColor Green } else { Write-Host 'Git no quedó instalado: el sistema funciona igual, pero «ACTUALIZAR.bat» necesitará Git.' -ForegroundColor Yellow }
 
@@ -59,6 +74,10 @@ try {
   $claveNuevaPg = $null
   $psql = Buscar-Psql
   $servicio = Get-Service -Name 'postgresql*' -ErrorAction SilentlyContinue | Select-Object -First 1
+  $verPg = $null
+  if ($psql) { try { $verPg = [version](((& $psql --version) -replace '[^\d\.]', ' ').Trim().Split(' ')[0]) } catch { } }
+  if ($psql -and $verPg -and $verPg.Major -lt 15) { Write-Host "Hay PostgreSQL $($verPg.Major), pero se recomienda 15 o más nuevo. Se usará el que hay; si algo falla, actualízalo." -ForegroundColor Yellow }
+  if ($psql -or $servicio) { Anotar ('PostgreSQL ' + $(if ($verPg) { $verPg.Major } else { '(versión desconocida)' }) + ': ya estaba instalado, no se tocó') }
   if (-not $psql -and -not $servicio) {
     $claveNuevaPg = Clave-Al-Azar 24
     Write-Host 'Instalando PostgreSQL 18 (tarda unos minutos)…'
@@ -68,6 +87,7 @@ try {
     $psql = Buscar-Psql
     if (-not $psql) { throw "No se pudo instalar PostgreSQL (código $c). Instálalo desde https://www.postgresql.org/download/windows/ y vuelve a ejecutar INSTALAR.bat." }
     $servicio = Get-Service -Name 'postgresql*' -ErrorAction SilentlyContinue | Select-Object -First 1
+    Anotar 'PostgreSQL 18: instalado ahora'
   }
   if ($servicio -and $servicio.Status -ne 'Running') { Write-Host 'Encendiendo el servicio de PostgreSQL…'; Start-Service $servicio.Name }
   if (-not (Esperar-Puerto 5432 90)) { throw 'PostgreSQL no responde en el puerto 5432. Revisa el servicio en «services.msc».' }
@@ -75,7 +95,9 @@ try {
   Write-Host 'PostgreSQL en marcha.' -ForegroundColor Green
 
   # Clave del administrador de PostgreSQL: la generada si lo instalamos ahora; si ya existía, la pregunta
-  if ($claveNuevaPg) { $env:PGPASSWORD = $claveNuevaPg }
+  $baseLista = (-not $claveNuevaPg) -and (Conecta-Env)
+  if ($baseLista) { Write-Host 'La base de Motor Gráfico ya existe y conecta: no hace falta la clave de «postgres».' -ForegroundColor Green; Anotar 'Usuario y base de datos: ya existían y conectan, no se tocaron' }
+  elseif ($claveNuevaPg) { $env:PGPASSWORD = $claveNuevaPg }
   else {
     $listo = $false
     for ($i = 1; $i -le 3 -and -not $listo; $i++) {
@@ -96,19 +118,24 @@ try {
 
   # 3) Instalación del sistema
   Paso 'Instalando Motor Gráfico'
-  $args = @('-CrearBase')
+  $args = @(); if (-not $baseLista) { $args += '-CrearBase' }
   if ($red) { $args += @('-AccesoRed', '-Https') }
   & (Join-Path $PSScriptRoot 'instalar.ps1') @args
   $env:PGPASSWORD = $null
 
   Paso 'Arranque automático'
-  try {
+  $tarea = Get-ScheduledTask -TaskName 'MotorGrafico' -ErrorAction SilentlyContinue
+  if ($tarea) { Write-Host 'La tarea de arranque automático ya existe: se deja como está.' -ForegroundColor Green; Anotar 'Arranque automático: ya estaba programado, no se tocó' }
+  else { try {
     if ($conPc) { & (Join-Path $PSScriptRoot 'servidor.ps1') instalar -ConElPc } else { & (Join-Path $PSScriptRoot 'servidor.ps1') instalar }
   } catch {
     Write-Host "No se pudo programar el arranque con el PC ($($_.Exception.Message)). Se programa al iniciar sesión." -ForegroundColor Yellow
     & (Join-Path $PSScriptRoot 'servidor.ps1') instalar
-  }
-  & (Join-Path $PSScriptRoot 'servidor.ps1') iniciar
+  }; Anotar 'Arranque automático: programado ahora' }
+  $puertoYa = 3502
+  foreach ($l in Get-Content (Join-Path $raiz '.env') -Encoding UTF8) { if ($l -match '^\s*PORT\s*=\s*(\d+)') { $puertoYa = [int]$Matches[1] } }
+  if (Get-NetTCPConnection -LocalPort $puertoYa -State Listen -ErrorAction SilentlyContinue) { Write-Host 'El servidor ya está encendido: se deja funcionando.' -ForegroundColor Green }
+  else { & (Join-Path $PSScriptRoot 'servidor.ps1') iniciar }
 
   # 4) Firewall si se abrió a la red
   $puerto = 3502
@@ -135,6 +162,8 @@ try {
   # 6) Listo
   $esquema = if ($red) { 'https' } else { 'http' }
   $url = "${esquema}://127.0.0.1:$puerto"
+  Paso 'Resumen'
+  foreach ($r in $resumen) { Write-Host " - $r" }
   Paso 'Listo'
   Write-Host "Motor Gráfico: $url" -ForegroundColor Green
   Write-Host "Usuario: admin     Clave inicial: $claveApp   (el sistema te pedirá cambiarla al entrar)" -ForegroundColor Yellow

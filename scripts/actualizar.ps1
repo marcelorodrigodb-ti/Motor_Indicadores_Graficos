@@ -20,9 +20,9 @@ $h0 = (& git rev-parse HEAD)
 $despues = Version
 if ((& git rev-parse HEAD) -eq $h0) { Write-Host 'Ya tienes la última versión.'; return }
 
-& npm install --no-audit --no-fund; if ($LASTEXITCODE) { throw 'Falló «npm install».' }
-& npm --prefix client install --no-audit --no-fund; if ($LASTEXITCODE) { throw 'Falló «npm install» del cliente.' }
-& npm --prefix client run build; if ($LASTEXITCODE) { throw 'Falló la construcción de la interfaz.' }
+. (Join-Path $PSScriptRoot 'comun.ps1')
+$null = Instalar-Dependencias $raiz   # solo si cambiaron los package-lock.json
+$null = Construir-Cliente $raiz       # solo si cambió la interfaz
 
 if (-not $SinReiniciar) {
   if (Get-ScheduledTask -TaskName 'MotorGrafico' -ErrorAction SilentlyContinue) { & (Join-Path $PSScriptRoot 'servidor.ps1') reiniciar }

@@ -6,7 +6,7 @@
 #   .\scripts\instalar.ps1 -CrearBase         crea solo el usuario y la base (necesita la clave del usuario «postgres»: variable PGPASSWORD o la pide psql)
 #   .\scripts\instalar.ps1 -DatabaseUrl "postgresql://usuario:clave@127.0.0.1:5432/base"   si ya tienes la base creada
 # Se puede repetir sin riesgo: no pisa un .env que ya existe ni vuelve a generar claves.
-param([string]$DatabaseUrl, [switch]$InicioAutomatico, [switch]$InicioConElPc, [switch]$AccesoRed, [switch]$Https, [switch]$CrearBase, [switch]$SinConstruir)
+param([string]$DatabaseUrl, [switch]$InicioAutomatico, [switch]$InicioConElPc, [switch]$AccesoRed, [switch]$Https, [switch]$CrearBase, [switch]$Forzar, [switch]$SinConstruir)
 $ErrorActionPreference = 'Stop'
 $raiz = Split-Path -Parent $PSScriptRoot
 Set-Location $raiz
@@ -30,12 +30,12 @@ $m = [version]($v.TrimStart('v'))
 if ($m -lt [version]'22.13') { throw "Node.js $v es muy antiguo: se necesita la 22.13 o más nueva (https://nodejs.org)." }
 Write-Host "Node.js $v"
 
-Paso 'Instalando dependencias'
-& npm install --no-audit --no-fund; if ($LASTEXITCODE) { throw 'Falló «npm install».' }
-& npm --prefix client install --no-audit --no-fund; if ($LASTEXITCODE) { throw 'Falló «npm install» del cliente.' }
+Paso 'Dependencias'
+. (Join-Path $PSScriptRoot 'comun.ps1')
+$null = Instalar-Dependencias $raiz -Forzar:$Forzar
 if (-not $SinConstruir) {
-  Paso 'Construyendo la interfaz'
-  & npm --prefix client run build; if ($LASTEXITCODE) { throw 'Falló la construcción de la interfaz.' }
+  Paso 'Interfaz'
+  $null = Construir-Cliente $raiz -Forzar:$Forzar
 }
 
 Paso 'Configuración (.env)'
