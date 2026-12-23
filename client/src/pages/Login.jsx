@@ -409,9 +409,6 @@ export default function Login() {
       </main>
       {version?.version && <p className="login-version">{version.nombre} <b>v{version.version}</b></p>}
 
-      {hayPantallas && (
-        <Link to="/p" className="flotante-tv" title="Pantallas públicas" aria-label="Pantallas públicas"><IPantalla tam={26} /></Link>
-      )}
       <div className="flotante-seguridad">
         {seguridad && (
           <div className="seguridad-caja" role="dialog" aria-label="Cómo se protege tu acceso">

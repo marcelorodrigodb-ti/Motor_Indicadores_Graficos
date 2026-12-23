@@ -1,5 +1,8 @@
 # Cambios
 
+## 1.0.21
+- Login: se quitó el icono flotante de pantallas públicas (queda el botón «Ver pantallas públicas» del cuadro central) y el cuadriculado del fondo.
+
 ## 1.0.20
 - Lista pública: tarjetas más completas (banda con degradado, icono, estado «En vivo», cantidad de paneles y botón «Abrir»).
 - El botón de volver usa el logo del sistema.

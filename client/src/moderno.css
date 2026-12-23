@@ -966,3 +966,6 @@ input.interruptor:disabled { opacity: 0.45; cursor: not-allowed; }
 .pub-carta-ir { left: 18px; right: 18px; bottom: 14px; justify-content: space-between; padding: 9px 14px; border-radius: 10px; background: color-mix(in srgb, var(--primario) 12%, transparent); }
 .pub-carta:hover .pub-carta-ir, .pub-carta:focus-visible .pub-carta-ir { background: var(--primario); color: #fff; }
 .pub-volver .marca { --tam: 20px; }
+
+/* Login sin cuadriculado de fondo */
+.escena::before { display: none; }
