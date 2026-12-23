@@ -1,5 +1,8 @@
 # Cambios
 
+## 1.0.57
+- Presentaciones públicas: ahora son una lista ordenada de diapositivas. Cada una es un panel con la pestaña que elijas (si el panel tiene una sola, queda esa) y, si quieres, su propio tiempo. El mismo panel se puede agregar varias veces con pestañas distintas. Las presentaciones anteriores se convierten solas: una diapositiva por cada pestaña.
+
 ## 1.0.56
 - Presentaciones públicas: cada panel puede tener sus propios segundos (los paneles importantes se quedan más tiempo) y, si el panel tiene varias pestañas, se eligen cuáles se muestran. Lo que no se indica usa el tiempo general y todas las pestañas. Nueva migración de base (columna `detalle`).
 

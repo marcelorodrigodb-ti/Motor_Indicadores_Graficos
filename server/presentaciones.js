@@ -9,6 +9,7 @@ import { hashClave, verificarClave, bloqueada, anotarFallo, olvidarFallos, ipDe 
 import * as paneles from './paneles.js';
 
 const MAX_PANELES = 20;
+const MAX_ITEMS = 40;
 const MAX_ID = 2147483647;
 const TOKEN_RE = /^[\w-]{20,64}$/;
 const texto = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
@@ -23,11 +24,16 @@ function estado(f) {
 // Nombre de cada panel que existe (los que ya no existen no aparecen).
 const nombresDe = async (ids) => new Map((await db.todas('select id, nombre from paneles where id = any($1::int[])', [ids])).map((p) => [p.id, p.nombre]));
 
+// Nombre de cada pestaña de cada panel: id de panel -> Map(id de pestaña -> nombre).
+const pestanasNombres = async (ids) => new Map((await db.todas('select id, pestanas from paneles where id = any($1::int[])', [ids])).map((p) => [p.id, new Map(JSON.parse(p.pestanas || '[]').map((t) => [t.id, t.nombre]))]));
+
 const aSalida = async (f) => {
   const ids = JSON.parse(f.paneles);
   const nombres = await nombresDe(ids.filter((i) => Number.isInteger(i) && i >= 1 && i <= MAX_ID));
+  const tabs = await pestanasNombres(ids.filter((i) => Number.isInteger(i) && i >= 1 && i <= MAX_ID));
+  const items = (await itemsDe(f)).map((i) => ({ panel: i.panel, nombre: nombres.get(i.panel) ?? null, pestana: i.pestana, pestana_nombre: tabs.get(i.panel)?.get(i.pestana) ?? null, seg: i.seg ?? null }));
   return {
-    id: f.id, token: f.token, nombre: f.nombre, segundos: f.segundos, detalle: detalleDe(f), expira: f.expira, activo: !!f.activo,
+    id: f.id, token: f.token, nombre: f.nombre, segundos: f.segundos, items, expira: f.expira, activo: !!f.activo,
     tiene_clave: !!f.clave_hash, listada: !!f.listada, vistas: f.vistas, ultima_vista: f.ultima_vista, creado: f.creado, estado: estado(f),
     paneles: ids.map((id) => ({ id, nombre: nombres.get(id) ?? null })), // null: el panel ya no existe
   };
@@ -44,14 +50,27 @@ async function fila(id) {
   return f;
 }
 
-async function limpiar({ nombre, paneles: lista, segundos, expira, detalle }) {
+const detalleDe = (f) => { try { const d = JSON.parse(f.detalle || '{}'); return d && typeof d === 'object' ? d : {}; } catch { return {}; } };
+const pestanasDe = async (id) => JSON.parse((await db.una('select pestanas from paneles where id = $1', [id]))?.pestanas || '[]');
+
+// Una presentación es una lista ordenada de «diapositivas»: cada una es un panel con UNA de sus pestañas y, si se quiere, su propio tiempo.
+// El mismo panel puede aparecer varias veces con pestañas distintas. Se guarda en «detalle» como {"items":[{panel, pestana, seg?}]}.
+// Las presentaciones anteriores (sin «items») se leen como una diapositiva por cada pestaña de cada panel.
+async function itemsDe(f) {
+  const d = detalleDe(f);
+  if (Array.isArray(d.items)) return d.items;
+  const salida = [];
+  for (const id of JSON.parse(f.paneles).filter((i) => Number.isInteger(i))) {
+    const tabs = (await pestanasDe(id)).map((t) => t.id);
+    const elegidas = Array.isArray(d[id]?.pestanas) && d[id].pestanas.length ? tabs.filter((t) => d[id].pestanas.includes(t)) : tabs;
+    for (const t of elegidas.length ? elegidas : tabs.slice(0, 1)) salida.push({ panel: id, pestana: t, ...(d[id]?.seg ? { seg: d[id].seg } : {}) });
+  }
+  return salida;
+}
+
+async function limpiar({ nombre, paneles: lista, segundos, expira, detalle, items }) {
   const n = texto(nombre, 80);
   if (!n) throw falla(400, 'Escribe un nombre para la presentación.');
-  if (!Array.isArray(lista) || !lista.length || lista.length > MAX_PANELES) throw falla(400, `Elige entre 1 y ${MAX_PANELES} paneles.`);
-  const ids = [...new Set(lista.map(Number))];
-  if (ids.some((i) => !Number.isInteger(i) || i < 1 || i > MAX_ID)) throw falla(400, 'Lista de paneles no válida.');
-  const existentes = (await db.una('select count(*) as n from paneles where id = any($1::int[])', [ids])).n;
-  if (existentes !== ids.length) throw falla(400, 'Alguno de los paneles ya no existe.');
   const seg = Number(segundos ?? 20);
   if (!Number.isInteger(seg) || seg < 5 || seg > 600) throw falla(400, 'El tiempo por panel debe estar entre 5 y 600 segundos.');
   let vence = null;
@@ -59,28 +78,41 @@ async function limpiar({ nombre, paneles: lista, segundos, expira, detalle }) {
     vence = typeof expira === 'number' ? expira : Date.parse(expira);
     if (!Number.isFinite(vence)) throw falla(400, 'La fecha de vencimiento no es válida.');
   }
-  // Detalle por panel: segundos propios y pestañas que se muestran. Lo que no se indica usa el tiempo general y todas las pestañas.
-  const det = {};
-  for (const id of ids) {
-    const d = detalle && typeof detalle === 'object' ? detalle[id] : null;
-    if (!d || typeof d !== 'object') continue;
-    const salida = {};
-    if (d.seg !== undefined && d.seg !== null && d.seg !== '') {
-      const s = Number(d.seg);
-      if (!Number.isInteger(s) || s < 5 || s > 600) throw falla(400, 'El tiempo de cada panel debe estar entre 5 y 600 segundos.');
-      if (s !== seg) salida.seg = s;
+  let crudos;
+  if (Array.isArray(items) && items.length) crudos = items.map((i) => ({ panel: Number(i?.panel), pestana: i?.pestana, seg: i?.seg }));
+  else {
+    // Forma antigua (lista de paneles y, opcional, detalle por panel): cada pestaña elegida pasa a ser una diapositiva.
+    if (!Array.isArray(lista) || !lista.length || lista.length > MAX_PANELES) throw falla(400, 'Agrega al menos un panel.');
+    crudos = [];
+    for (const id of [...new Set(lista.map(Number))]) {
+      if (!Number.isInteger(id) || id < 1 || id > MAX_ID) throw falla(400, 'Lista de paneles no válida.');
+      const d = detalle && typeof detalle === 'object' ? detalle[id] : null;
+      const tabs = (await pestanasDe(id)).map((t) => t.id);
+      const elegidas = Array.isArray(d?.pestanas) && d.pestanas.length ? tabs.filter((t) => d.pestanas.includes(t)) : tabs;
+      for (const t of elegidas.length ? elegidas : tabs.slice(0, 1)) crudos.push({ panel: id, pestana: t, seg: d?.seg });
     }
-    if (Array.isArray(d.pestanas) && d.pestanas.length) {
-      const pans = JSON.parse((await db.una('select pestanas from paneles where id = $1', [id]))?.pestanas || '[]').map((p) => p.id);
-      const validas = d.pestanas.filter((p) => pans.includes(p));
-      if (!validas.length) throw falla(400, 'Elige al menos una pestaña de cada panel.');
-      if (validas.length < pans.length) salida.pestanas = pans.filter((p) => validas.includes(p));
-    }
-    if (Object.keys(salida).length) det[id] = salida;
   }
-  return { nombre: n, ids, seg, vence, det };
+  if (!crudos.length || crudos.length > MAX_ITEMS) throw falla(400, `Agrega entre 1 y ${MAX_ITEMS} diapositivas.`);
+  const salida = [];
+  const cache = new Map();
+  for (const c of crudos) {
+    if (!Number.isInteger(c.panel) || c.panel < 1 || c.panel > MAX_ID) throw falla(400, 'Lista de paneles no válida.');
+    if (!cache.has(c.panel)) cache.set(c.panel, (await db.una('select 1 as ok from paneles where id = $1', [c.panel])) ? (await pestanasDe(c.panel)).map((t) => t.id) : null);
+    const tabs = cache.get(c.panel);
+    if (!tabs) throw falla(400, 'Alguno de los paneles ya no existe.');
+    const pestana = tabs.includes(c.pestana) ? c.pestana : tabs[0];
+    if (!pestana) throw falla(400, 'Un panel no tiene pestañas.');
+    const item = { panel: c.panel, pestana };
+    if (c.seg !== undefined && c.seg !== null && c.seg !== '') {
+      const t = Number(c.seg);
+      if (!Number.isInteger(t) || t < 5 || t > 600) throw falla(400, 'El tiempo de cada diapositiva debe estar entre 5 y 600 segundos.');
+      if (t !== seg) item.seg = t;
+    }
+    salida.push(item);
+  }
+  const ids = [...new Set(salida.map((i) => i.panel))];
+  return { nombre: n, ids, seg, vence, det: { items: salida } };
 }
-const detalleDe = (f) => { try { const d = JSON.parse(f.detalle || '{}'); return d && typeof d === 'object' ? d : {}; } catch { return {}; } };
 
 function revisarClave(clave) {
   if (typeof clave !== 'string' || clave.length < 6 || clave.length > 200) throw falla(400, 'La contraseña de la presentación debe tener al menos 6 caracteres.');
@@ -130,7 +162,8 @@ export async function listaPublica() {
     const ids = JSON.parse(f.paneles).filter((i) => Number.isInteger(i) && i >= 1 && i <= MAX_ID);
     const hay = await nombresDe(ids);
     const existentes = ids.filter((i) => hay.has(i));
-    return { ...base, n_paneles: existentes.length, segundos: f.segundos, miniatura: existentes.length ? await paneles.miniaturaDe(existentes[0]) : [] };
+    const items = (await itemsDe(f)).filter((i) => hay.has(i.panel));
+    return { ...base, n_paneles: items.length, segundos: f.segundos, miniatura: existentes.length ? await paneles.miniaturaDe(items[0]?.panel ?? existentes[0]) : [] };
   }));
 }
 
@@ -181,11 +214,17 @@ export function entrar(f, req, res, clave) {
 export async function resumenPublico(f, acceso) {
   const base = { nombre: f.nombre, requiere_clave: !!f.clave_hash, acceso };
   if (!acceso) return base;
-  const ids = JSON.parse(f.paneles);
-  const nombres = await nombresDe(ids.filter((i) => Number.isInteger(i) && i >= 1 && i <= MAX_ID));
-  // Los paneles borrados desaparecen de la rotación sin avisar.
-  const det = detalleDe(f);
-  return { ...base, segundos: f.segundos, paneles: ids.filter((i) => nombres.has(i)).map((i) => ({ id: i, nombre: nombres.get(i), segundos: det[i]?.seg ?? f.segundos })) };
+  const ids = JSON.parse(f.paneles).filter((i) => Number.isInteger(i) && i >= 1 && i <= MAX_ID);
+  const nombres = await nombresDe(ids);
+  const tabs = await pestanasNombres(ids);
+  // Cada diapositiva es un panel con una de sus pestañas. Los paneles borrados desaparecen de la rotación sin avisar;
+  // si se borró la pestaña elegida se muestra la primera del panel.
+  const diapositivas = (await itemsDe(f)).filter((i) => nombres.has(i.panel)).map((i) => {
+    const t = tabs.get(i.panel);
+    const pestana = t?.has(i.pestana) ? i.pestana : [...(t?.keys() || [])][0];
+    return { id: i.panel, nombre: nombres.get(i.panel), pestana, pestana_nombre: t?.get(pestana) ?? '', segundos: i.seg ?? f.segundos };
+  });
+  return { ...base, segundos: f.segundos, paneles: diapositivas };
 }
 
 export async function contarVista(f) {
@@ -197,8 +236,8 @@ export async function panelPublico(f, panelId) {
   if (!JSON.parse(f.paneles).includes(panelId)) throw falla(404, 'Ese panel no forma parte de la presentación.');
   const p = await paneles.obtener(panelId);
   const d = await paneles.datos(panelId, { publico: true });
-  const elegidas = detalleDe(f)[panelId]?.pestanas; // pestañas que el administrador eligió mostrar (sin lista: todas)
-  const pestanas = elegidas?.length ? p.pestanas.filter((t) => elegidas.includes(t.id)) : p.pestanas;
+  const elegidas = (await itemsDe(f)).filter((i) => i.panel === panelId).map((i) => i.pestana); // solo las pestañas usadas en la presentación
+  const pestanas = elegidas.length ? p.pestanas.filter((t) => elegidas.includes(t.id)) : p.pestanas;
   const visibles = new Set(pestanas.map((t) => t.id));
   return {
     panel: { id: p.id, nombre: p.nombre, descripcion: p.descripcion, pestanas, widgets: p.widgets.filter((w) => visibles.has(w.pestana)).map(({ id, titulo, tipo, config, pos, pestana }) => ({ id, titulo, tipo, config, pos, pestana })) },

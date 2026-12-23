@@ -51,7 +51,7 @@ export default function Presentaciones() {
   }
   async function accion(promesa) { setError(''); try { await promesa; cargar(); } catch (e) { setError(e.message); } }
   const alternar = (p) => accion(put(`/presentaciones/${p.id}`, {
-    nombre: p.nombre, paneles: p.paneles.map((x) => x.id), segundos: p.segundos, expira: p.expira, activo: !p.activo,
+    nombre: p.nombre, items: p.items.filter((i) => i.nombre !== null).map((i) => ({ panel: i.panel, pestana: i.pestana, ...(i.seg ? { seg: i.seg } : {}) })), segundos: p.segundos, expira: p.expira, activo: !p.activo,
   }));
   const renovar = async (p) => {
     if (await confirmar({ titulo: 'Renovar enlace', mensaje: `El enlace actual de «${p.nombre}» dejará de funcionar y se creará uno nuevo. ¿Continuar?`, textoOk: 'Renovar' })) accion(post(`/presentaciones/${p.id}/renovar`));
@@ -81,8 +81,8 @@ export default function Presentaciones() {
                 <span className={`etiqueta ${ETIQUETA[p.estado]}`}>{p.estado}</span>
               </header>
               <ul className="pantalla-paneles">
-                {p.paneles.map((x, i) => <li key={x.id ?? i}><span>{i + 1}.</span> {x.nombre ?? '(eliminado)'}</li>)}
-                {p.paneles.length > 1 && <li className="pantalla-seg">Rota cada {p.segundos} s</li>}
+                {p.items.map((x, i) => <li key={i}><span>{i + 1}.</span> {x.nombre ?? '(eliminado)'}{x.pestana_nombre && p.items.some((y) => y.panel === x.panel && y.pestana !== x.pestana) ? ` · ${x.pestana_nombre}` : ''} <small className="pantalla-seg">{x.seg || p.segundos} s</small></li>)}
+                {p.items.length > 1 && <li className="pantalla-seg">Rota por las diapositivas en este orden</li>}
               </ul>
               <p className="pantalla-meta">
                 {p.tiene_clave ? '🔒 Con contraseña' : 'Solo el enlace'} · {p.expira ? `vence ${fechaCorta(p.expira)}` : 'sin vencimiento'} · {p.vistas} {p.vistas === 1 ? 'vista' : 'vistas'}{p.listada ? ' · en la lista pública' : ''}
@@ -115,12 +115,11 @@ export default function Presentaciones() {
 function PresentacionForm({ inicial, paneles, onCerrar, onGuardado }) {
   const editando = !!inicial.id;
   const [nombre, setNombre] = useState(inicial.nombre || '');
-  const [elegidos, setElegidos] = useState((inicial.paneles || []).filter((p) => p.nombre !== null).map((p) => p.id));
+  // La presentación es una lista ordenada de diapositivas: cada una es un panel con UNA de sus pestañas y, si se quiere, su propio tiempo.
+  const [items, setItems] = useState(() => (inicial.items || []).filter((i) => i.nombre !== null).map((i, k) => ({ k, panel: i.panel, pestana: i.pestana, seg: i.seg ?? '' })));
+  const [contador, setContador] = useState(1000);
   const [segundos, setSegundos] = useState(inicial.segundos || 20);
-  // Por panel: segundos propios (vacío = el general) y pestañas que se muestran (sin lista = todas).
-  const [detalle, setDetalle] = useState(() => Object.fromEntries(Object.entries(inicial.detalle || {}).map(([id, d]) => [id, { seg: d.seg ?? '', pestanas: d.pestanas || null }])));
   const [pestanasDe, setPestanasDe] = useState({}); // id de panel -> [{id, nombre}]
-  const poner = (id, parte) => setDetalle((d) => ({ ...d, [id]: { seg: '', pestanas: null, ...(d[id] || {}), ...parte } }));
   const [expira, setExpira] = useState(aInputLocal(inicial.expira));
   const [clave, setClave] = useState('');
   const [quitarClave, setQuitarClave] = useState(false);
@@ -128,34 +127,38 @@ function PresentacionForm({ inicial, paneles, onCerrar, onGuardado }) {
   const [error, setError] = useState('');
   const [ocupado, setOcupado] = useState(false);
   useEffect(() => {
-    elegidos.filter((id) => !pestanasDe[id]).forEach((id) => {
+    [...new Set(items.map((i) => i.panel))].filter((id) => !pestanasDe[id]).forEach((id) => {
       get(`/paneles/${id}`).then((r) => setPestanasDe((m) => ({ ...m, [id]: r.panel.pestanas || [] }))).catch(() => setPestanasDe((m) => ({ ...m, [id]: [] })));
     });
-  }, [elegidos, pestanasDe]);
+  }, [items, pestanasDe]);
   const nombreDe = (id) => paneles.find((p) => p.id === id)?.nombre ?? '?';
-  const libres = paneles.filter((p) => !elegidos.includes(p.id));
-
+  const cambiar = (k, parte) => setItems((l) => l.map((i) => (i.k === k ? { ...i, ...parte } : i)));
+  // Al agregar un panel se elige su primera pestaña; si tiene una sola, queda esa por defecto.
+  const agregar = async (id) => {
+    let tabs = pestanasDe[id];
+    if (!tabs) { try { tabs = (await get(`/paneles/${id}`)).panel.pestanas || []; } catch { tabs = []; } setPestanasDe((m) => ({ ...m, [id]: tabs })); }
+    setItems((l) => [...l, { k: contador, panel: id, pestana: tabs[0]?.id || '', seg: '' }]);
+    setContador((c) => c + 1);
+  };
+  const cambiarPanel = async (k, id) => {
+    let tabs = pestanasDe[id];
+    if (!tabs) { try { tabs = (await get(`/paneles/${id}`)).panel.pestanas || []; } catch { tabs = []; } setPestanasDe((m) => ({ ...m, [id]: tabs })); }
+    cambiar(k, { panel: id, pestana: tabs[0]?.id || '' });
+  };
   const mover = (i, paso) => {
-    const l = [...elegidos];
+    const l = [...items];
     [l[i], l[i + paso]] = [l[i + paso], l[i]];
-    setElegidos(l);
+    setItems(l);
   };
 
   async function guardar(e) {
     e.preventDefault();
     setError('');
-    if (!elegidos.length) { setError('Elige al menos un panel.'); return; }
-    const detalleEnvio = {};
-    for (const id of elegidos) {
-      const d = detalle[id] || {};
-      const salida = {};
-      if (d.seg !== '' && d.seg !== undefined && d.seg !== null) salida.seg = Number(d.seg);
-      if (d.pestanas && d.pestanas.length) salida.pestanas = d.pestanas;
-      if (Object.keys(salida).length) detalleEnvio[id] = salida;
-    }
+    if (!items.length) { setError('Agrega al menos una diapositiva (un panel con su pestaña).'); return; }
+    const itemsEnvio = items.map((i) => ({ panel: i.panel, pestana: i.pestana, ...(i.seg !== '' && i.seg !== null ? { seg: Number(i.seg) } : {}) }));
     setOcupado(true);
     const datos = {
-      nombre, paneles: elegidos, segundos: Number(segundos), detalle: detalleEnvio, expira: expira ? new Date(expira).getTime() : null,
+      nombre, items: itemsEnvio, segundos: Number(segundos), expira: expira ? new Date(expira).getTime() : null,
       listada, ...(clave ? { clave } : {}), ...(quitarClave ? { quitar_clave: true } : {}),
     };
     try {
@@ -175,49 +178,46 @@ function PresentacionForm({ inicial, paneles, onCerrar, onGuardado }) {
           </label>
 
           <fieldset className="ancho-completo">
-            <legend>Paneles en el orden en que rotan</legend>
-            {elegidos.length === 0 && <p className="ayuda">Agrega paneles desde la lista de abajo.</p>}
-            {elegidos.map((id, i) => (
-              <div key={id} className="item-orden">
-                <span className="item-orden-nombre">{i + 1}. {nombreDe(id)}</span>
+            <legend>Diapositivas, en el orden en que rotan</legend>
+            {items.length === 0 && <p className="ayuda">Agrega un panel con el selector de abajo. Después elige su pestaña y cuánto tiempo se muestra. El mismo panel se puede agregar otra vez con otra pestaña.</p>}
+            {items.map((it, i) => (
+              <div key={it.k} className="item-orden">
+                <span className="item-orden-nombre">{i + 1}.</span>
                 <span className="tarjeta-acciones">
                   <button type="button" className="icono" title="Subir" disabled={i === 0} onClick={() => mover(i, -1)}>↑</button>
-                  <button type="button" className="icono" title="Bajar" disabled={i === elegidos.length - 1} onClick={() => mover(i, 1)}>↓</button>
-                  <button type="button" className="icono peligro" title="Quitar" onClick={() => setElegidos(elegidos.filter((x) => x !== id))}>✕</button>
+                  <button type="button" className="icono" title="Bajar" disabled={i === items.length - 1} onClick={() => mover(i, 1)}>↓</button>
+                  <button type="button" className="icono peligro" title="Quitar" onClick={() => setItems(items.filter((x) => x.k !== it.k))}>✕</button>
                 </span>
                 <div className="item-orden-detalle">
-                  <label>Segundos
-                    <input type="number" min={5} max={600} value={detalle[id]?.seg ?? ''} placeholder={String(segundos)} onChange={(e) => poner(id, { seg: e.target.value })} />
+                  <label>Panel
+                    <Selector value={String(it.panel)} onChange={(e) => cambiarPanel(it.k, Number(e.target.value))} aria-label="Panel">
+                      {paneles.map((p) => <option key={p.id} value={p.id}>{p.nombre}</option>)}
+                    </Selector>
                   </label>
-                  {(pestanasDe[id]?.length || 0) > 1 && (
-                    <div className="item-orden-pestanas" role="group" aria-label="Pestañas que se muestran">
-                      <span className="ayuda">Pestañas:</span>
-                      {pestanasDe[id].map((t) => {
-                        const marcadas = detalle[id]?.pestanas || pestanasDe[id].map((x) => x.id);
-                        const activa = marcadas.includes(t.id);
-                        return (
-                          <label key={t.id} className="casilla">
-                            <input type="checkbox" checked={activa} disabled={activa && marcadas.length === 1}
-                              onChange={() => poner(id, { pestanas: activa ? marcadas.filter((x) => x !== t.id) : pestanasDe[id].map((x) => x.id).filter((x) => x === t.id || marcadas.includes(x)) })} /> {t.nombre}
-                          </label>
-                        );
-                      })}
-                    </div>
-                  )}
+                  {(pestanasDe[it.panel]?.length || 0) > 1 ? (
+                    <label>Pestaña
+                      <Selector value={it.pestana} onChange={(e) => cambiar(it.k, { pestana: e.target.value })} aria-label="Pestaña">
+                        {pestanasDe[it.panel].map((t) => <option key={t.id} value={t.id}>{t.nombre}</option>)}
+                      </Selector>
+                    </label>
+                  ) : <span className="ayuda">{pestanasDe[it.panel]?.[0] ? `Pestaña única: ${pestanasDe[it.panel][0].nombre}` : ''}</span>}
+                  <label>Segundos
+                    <input type="number" min={5} max={600} value={it.seg} placeholder={String(segundos)} onChange={(e) => cambiar(it.k, { seg: e.target.value })} />
+                  </label>
                 </div>
               </div>
             ))}
-            {libres.length > 0 && (
-              <Selector value="" onChange={(e) => { if (e.target.value) setElegidos([...elegidos, Number(e.target.value)]); }} aria-label="Agregar panel">
+            {paneles.length > 0 && (
+              <Selector value="" onChange={(e) => { if (e.target.value) agregar(Number(e.target.value)); }} aria-label="Agregar panel">
                 <option value="">+ Agregar un panel…</option>
-                {libres.map((p) => <option key={p.id} value={p.id}>{p.nombre}</option>)}
+                {paneles.map((p) => <option key={p.id} value={p.id}>{p.nombre}</option>)}
               </Selector>
             )}
           </fieldset>
 
-          <label>Segundos por panel (general)
-            <input type="number" min={5} max={600} value={segundos} onChange={(e) => setSegundos(e.target.value)} disabled={elegidos.length < 2} />
-            <span className="ayuda">{elegidos.length < 2 ? 'Solo aplica con 2 o más paneles.' : 'Entre 5 y 600.'}</span>
+          <label>Segundos por diapositiva (general)
+            <input type="number" min={5} max={600} value={segundos} onChange={(e) => setSegundos(e.target.value)} disabled={items.length < 2} />
+            <span className="ayuda">{items.length < 2 ? 'Solo aplica con 2 o más diapositivas.' : 'Entre 5 y 600. Cada diapositiva puede tener su propio tiempo.'}</span>
           </label>
           <label>Vence el (opcional)
             <SelectorFecha value={expira} onChange={(e) => setExpira(e.target.value)} />

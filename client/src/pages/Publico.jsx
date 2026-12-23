@@ -69,11 +69,8 @@ export default function Publico() {
 
   const ir = useCallback((i) => { setIndice(((i % n) + n) % n); setPest(null); setReinicio((r) => r + 1); }, [n]);
   // Al terminar el tiempo se pasa a la pestaña siguiente del panel y, tras la última, al panel siguiente.
+  // Cada diapositiva es un panel con una pestaña elegida: al terminar el tiempo se pasa a la siguiente diapositiva.
   const siguiente = useCallback(() => {
-    const lista = vistaRef.current?.panel.pestanas || [];
-    const k = lista.findIndex((p) => p.id === (pestRef.current || lista[0]?.id));
-    if (k >= 0 && k < lista.length - 1) { setPest(lista[k + 1].id); return; }
-    setPest(null);
     setIndice((i) => (i + 1) % Math.max(n, 1));
   }, [n]);
 
@@ -161,8 +158,8 @@ export default function Publico() {
   }
 
   const pestanas = vista?.panel.pestanas || [];
-  const pestActiva = pestanas.find((p) => p.id === pest) || pestanas[0];
-  const rota = n > 1 || pestanas.length > 1;
+  const pestActiva = pestanas.find((p) => p.id === actual?.pestana) || pestanas[0];
+  const rota = n > 1;
   const widgetsVisibles = vista ? vista.panel.widgets.filter((w) => !pestActiva || w.pestana === pestActiva.id) : [];
 
   if (!n) return <div className="pub-centro"><div className="pub-tarjeta"><h1>{meta.nombre}</h1><p className="ayuda">Esta presentación ya no tiene paneles.</p></div></div>;
@@ -197,7 +194,7 @@ export default function Publico() {
         {!vista && !errorDatos && <div className="widget-estado">Cargando…</div>}
         {vista && (
           <div key={vista.panel.id} className="pub-panel">
-            {pestanas.length > 1 && (
+            {false && pestanas.length > 1 && (
               <div className="pestanas" role="tablist" aria-label="Pestañas del panel">
                 {pestanas.map((p) => (
                   <button key={p.id} type="button" role="tab" aria-selected={p.id === pestActiva.id}
@@ -215,7 +212,7 @@ export default function Publico() {
       {n > 1 && (
         <nav className="pub-puntos" aria-label="Paneles">
           {paneles.map((p, i) => (
-            <button key={p.id} className={i === indice ? 'activo' : ''} title={p.nombre} aria-label={p.nombre} aria-current={i === indice} onClick={() => ir(i)} />
+            <button key={`${p.id}-${i}`} className={i === indice ? 'activo' : ''} title={p.pestana_nombre ? `${p.nombre} · ${p.pestana_nombre}` : p.nombre} aria-label={p.pestana_nombre ? `${p.nombre} · ${p.pestana_nombre}` : p.nombre} aria-current={i === indice} onClick={() => ir(i)} />
           ))}
         </nav>
       )}
