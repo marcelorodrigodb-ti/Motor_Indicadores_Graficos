@@ -793,3 +793,6 @@ input.interruptor:disabled { opacity: 0.45; cursor: not-allowed; }
 .grupo-pestana.activa { color: var(--primario-texto, var(--primario)); border-bottom-color: var(--primario); }
 .grupo-pestana:focus-visible { outline: 2px solid var(--primario); }
 [data-estilo='corporativo'] .tarjeta-grupo .tarjeta-cabecera { border-bottom: 1px solid var(--borde); }
+
+.icono-pestana { width: auto !important; padding: 0 10px; font-size: 0.74rem !important; font-weight: 650; color: var(--primario) !important; border: 1px solid color-mix(in srgb, var(--primario) 45%, transparent) !important; border-radius: 999px !important; white-space: nowrap; }
+.chip-grupo { font-size: 0.7rem; font-weight: 650; padding: 2px 8px; border-radius: 999px; background: color-mix(in srgb, var(--primario) 14%, transparent); color: var(--primario); white-space: nowrap; max-width: 40%; overflow: hidden; text-overflow: ellipsis; }

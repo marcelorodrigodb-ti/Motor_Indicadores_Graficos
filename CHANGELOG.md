@@ -1,5 +1,8 @@
 # Cambios
 
+## 1.0.10
+- Al editar un tablero, cada tarjeta tiene el botón **«+ Pestaña»**: la convierte en tarjeta con pestañas y abre el editor para el gráfico de la pestaña nueva. Las tarjetas con pestañas muestran una etiqueta con su nombre.
+
 ## 1.0.9
 - Tarjetas con pestañas: basta un gráfico para tener su pestaña, cada pestaña tiene nombre propio y el editor sugiere las tarjetas ya creadas.
 

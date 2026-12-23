@@ -158,6 +158,12 @@ export default function PanelVer() {
     if (!(await confirmar({ titulo: 'Quitar widget', mensaje: `¿Quitar «${w.titulo}» del panel?`, textoOk: 'Quitar', peligro: true }))) return;
     cambiar({ widgets: ordenarPestana(panel.widgets.filter((x) => x.id !== w.id), w.pestana, null) });
   };
+  // «+ Pestaña» en una tarjeta: la convierte en tarjeta con pestañas (si no lo era) y abre el editor para el gráfico de la pestaña nueva.
+  function agregarPestana(w) {
+    const grupo = (w.config?.grupo || '').trim() || w.titulo.slice(0, 40) || 'Tarjeta';
+    if (!w.config?.grupo) cambiar({ widgets: panel.widgets.map((x) => (x.id === w.id ? { ...x, config: { ...x.config, grupo, pestana: x.config?.pestana || x.titulo.slice(0, 40) } } : x)) });
+    setFormulario({ config: { grupo } });
+  }
   function duplicar(w) {
     const aqui = panel.widgets.filter((x) => x.pestana === w.pestana).map(rect);
     const copia = { ...w, id: nuevoId(), titulo: `${w.titulo} (copia)`.slice(0, 80), pos: { ...w.pos, ...lugarLibre(aqui, w.pos.w, w.pos.h) } };
@@ -215,7 +221,7 @@ export default function PanelVer() {
   );
   if (formulario) {
     return (
-      <EditorPanel key={formulario.id || 'nuevo'} origenes={origenes} inicial={formulario.id ? formulario : { tipo: formulario.tipo }} nombreTablero={panel.nombre} gruposExistentes={[...new Set(panel.widgets.map((w) => w.config?.grupo).filter(Boolean))]}
+      <EditorPanel key={formulario.id || 'nuevo'} origenes={origenes} inicial={formulario.id ? formulario : { tipo: formulario.tipo, config: formulario.config }} nombreTablero={panel.nombre} gruposExistentes={[...new Set(panel.widgets.map((w) => w.config?.grupo).filter(Boolean))]}
         ajustes={panel.ajustes} contexto={filtros} barraFiltros={barraFiltros} onAplicar={aceptarWidget} onDescartar={() => setFormulario(null)} />
     );
   }
@@ -275,7 +281,7 @@ export default function PanelVer() {
       <Rejilla widgets={editando ? delPestana : agruparPestanas(delPestana)} editando={editando} onCambio={mover}
         dibujar={(w) => (
           <WidgetCard widget={w} datos={datos[w.id]} datosDe={(id) => datos[id]} minuto={minuto} editando={editando}
-            onEditar={() => setFormulario(w)} onEliminar={() => quitar(w)} onDuplicar={() => duplicar(w)} onAmpliar={(m) => setAmpliado(m?.tipo ? m : w)} />
+            onEditar={() => setFormulario(w)} onEliminar={() => quitar(w)} onDuplicar={() => duplicar(w)} onPestana={() => agregarPestana(w)} onAmpliar={(m) => setAmpliado(m?.tipo ? m : w)} />
         )} />
       {configurando && (
         <ConfiguracionPanel panelId={panel.id} nombre={panel.nombre} onCerrar={() => setConfigurando(false)}

@@ -135,18 +135,20 @@ function TarjetaPestanas({ widget, datosDe, minuto, onAmpliar }) {
   );
 }
 
-export default function WidgetCard({ widget, datos, datosDe, minuto, editando, onEditar, onEliminar, onDuplicar, onAmpliar }) {
+export default function WidgetCard({ widget, datos, datosDe, minuto, editando, onEditar, onEliminar, onDuplicar, onPestana, onAmpliar }) {
   if (widget.tipo === 'grupo') return <TarjetaPestanas widget={widget} datosDe={datosDe} minuto={minuto} onAmpliar={onAmpliar} />;
   const cfg = widget.config || {};
   return (
     <section className={`tarjeta${cfg.transparente ? ' tarjeta-transparente' : ''}${widget.tipo === 'texto' ? ' tarjeta-texto' : ''}${widget.tipo === 'imagen' ? ' tarjeta-imagen' : ''}`}>
       <header className="tarjeta-cabecera">
         <h3 title={widget.titulo}>{widget.titulo}</h3>
+        {editando && cfg.grupo && <span className="chip-grupo" title="Esta tarjeta se verá con pestañas">▤ {cfg.grupo}</span>}
         {cfg.descripcion && <span className="info" title={cfg.descripcion} aria-label={cfg.descripcion} tabIndex={0}>ⓘ</span>}
         <div className="tarjeta-acciones">
           {minuto && widget.tipo !== 'texto' && widget.tipo !== 'imagen' && <time className="tarjeta-hora" title={`Datos actualizados a las ${hora(minuto)}`}>{hora(minuto).slice(0, 5)}</time>}
           {editando ? (
             <>
+              {onPestana && widget.tipo !== 'texto' && widget.tipo !== 'imagen' && <button className="icono icono-pestana" title="Agregar una pestaña con otro gráfico a esta tarjeta" onClick={onPestana}>＋ Pestaña</button>}
               <button className="icono" title="Editar" onClick={onEditar}>✎</button>
               <button className="icono" title="Duplicar" onClick={onDuplicar}>⧉</button>
               <button className="icono peligro" title="Quitar" onClick={onEliminar}>✕</button>
