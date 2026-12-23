@@ -919,3 +919,19 @@ input.interruptor:disabled { opacity: 0.45; cursor: not-allowed; }
 .wg-reloj-fecha { color: var(--suave); font-size: clamp(0.7rem, 5cqmin, 1rem); }
 .wg-reloj-fecha::first-letter { text-transform: uppercase; }
 .wg-reloj-etiqueta { margin-top: 4px; font-size: clamp(0.62rem, 4cqmin, 0.8rem); font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--suave); }
+
+/* Ranking / Podio */
+.podio { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 10px; padding: 4px 6px 6px; overflow: auto; container-type: size; }
+.podio-escalones { flex: 1 1 55%; min-height: 120px; display: flex; align-items: flex-end; justify-content: center; gap: 8px; }
+.podio-lugar { flex: 1 1 0; max-width: 150px; min-width: 0; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: stretch; text-align: center; }
+.podio-nombre { font-size: calc(var(--k, 1) * 0.82rem); font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 2px; }
+.podio-valor { font-size: calc(var(--k, 1) * 1.05rem); font-weight: 800; font-variant-numeric: tabular-nums; color: var(--pc); margin-bottom: 4px; }
+.podio-bloque { display: grid; place-items: center; border-radius: 10px 10px 4px 4px; background: linear-gradient(180deg, var(--pc), color-mix(in srgb, var(--pc) 55%, #000)); box-shadow: 0 8px 20px -12px var(--pc); min-height: 34px; }
+.podio-bloque span { font-size: calc(var(--k, 1) * 1.7rem); font-weight: 850; color: #fff; text-shadow: 0 2px 6px rgba(0, 0, 0, 0.35); line-height: 1; }
+.podio-resto { list-style: none; margin: 0; padding: 6px 4px 0; border-top: 1px solid var(--borde); display: flex; flex-direction: column; gap: 6px; font-size: calc(var(--k, 1) * 0.84rem); }
+.podio-resto li { display: grid; grid-template-columns: 24px minmax(70px, 1.2fr) 2fr auto; gap: 8px; align-items: center; }
+.podio-n { width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%; background: var(--campo); color: var(--suave); font-size: 0.72rem; font-weight: 700; }
+.podio-r-nombre { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.podio-barra { height: 8px; border-radius: 999px; background: var(--campo); overflow: hidden; }
+.podio-barra i { display: block; height: 100%; border-radius: 999px; background: var(--primario); }
+.podio-resto strong { font-variant-numeric: tabular-nums; }

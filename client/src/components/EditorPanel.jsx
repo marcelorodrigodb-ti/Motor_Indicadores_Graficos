@@ -19,14 +19,15 @@ const ANCHOS = [[2, 'Muy angosto'], [3, 'Un cuarto'], [4, 'Un tercio'], [6, 'Mit
 const nuevoId = () => `w${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 const hora = (ms) => new Date(ms).toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 
-const CART = ['barras', 'barras_h', 'lineas', 'area', 'tiempo'];
-const CON_CATEGORIA = [...CART, 'torta', 'anillo', 'embudo', 'arbol', 'barra_medidor', 'estado', 'mapa_calor', 'radar'];
-const CON_VALOR = ['torta', 'anillo', 'embudo', 'arbol', 'barra_medidor', 'estado', 'mapa_calor', 'kpi', 'indicador', 'medidor', 'histograma'];
-const CON_LEYENDA = [...CART, 'dispersion', 'torta', 'anillo', 'radar', 'mapa_calor'];
-const CON_TOOLTIP = [...CART, 'dispersion', 'torta', 'anillo', 'embudo', 'arbol', 'radar', 'mapa_calor'];
-const CON_UMBRALES = [...CART, 'kpi', 'indicador', 'kpis', 'medidor', 'barra_medidor', 'estado', 'tabla', 'mapa_calor'];
-const CON_COLORES = [...CART, 'dispersion', 'histograma', 'torta', 'anillo', 'embudo', 'arbol', 'radar', 'mapa_calor', 'kpi', 'indicador', 'kpis', 'medidor', 'barra_medidor', 'estado'];
-const CON_ETIQUETAS = [...CART, 'torta', 'anillo', 'histograma', 'mapa_calor'];
+const CART = ['barras', 'barras_h', 'lineas', 'area', 'tiempo', 'apilado', 'combinado'];
+const DISP = ['dispersion', 'burbujas'];
+const CON_CATEGORIA = [...CART, 'cascada', 'velas', 'podio', 'torta', 'anillo', 'embudo', 'arbol', 'barra_medidor', 'estado', 'mapa_calor', 'radar'];
+const CON_VALOR = ['cascada', 'velocimetro', 'podio', 'sparkline', 'sankey', 'torta', 'anillo', 'embudo', 'arbol', 'barra_medidor', 'estado', 'mapa_calor', 'kpi', 'indicador', 'medidor', 'histograma'];
+const CON_LEYENDA = [...CART, 'dispersion', 'burbujas', 'torta', 'anillo', 'radar', 'mapa_calor'];
+const CON_TOOLTIP = [...CART, 'dispersion', 'burbujas', 'cascada', 'velas', 'sankey', 'torta', 'anillo', 'embudo', 'arbol', 'radar', 'mapa_calor'];
+const CON_UMBRALES = [...CART, 'velocimetro', 'sparkline', 'kpi', 'indicador', 'kpis', 'medidor', 'barra_medidor', 'estado', 'tabla', 'mapa_calor'];
+const CON_COLORES = [...CART, 'dispersion', 'burbujas', 'cascada', 'sankey', 'velocimetro', 'sparkline', 'histograma', 'torta', 'anillo', 'embudo', 'arbol', 'radar', 'mapa_calor', 'kpi', 'indicador', 'kpis', 'medidor', 'barra_medidor', 'estado'];
+const CON_ETIQUETAS = [...CART, 'cascada', 'torta', 'anillo', 'histograma', 'mapa_calor'];
 const ETIQUETA_CATEGORIA = {
   tiempo: 'Columna de fecha', torta: 'Categoría (cada parte)', anillo: 'Categoría (cada parte)', embudo: 'Etapa', arbol: 'Categoría', barra_medidor: 'Nombre de cada barra',
   estado: 'Nombre de cada celda', mapa_calor: 'Eje X (columnas)', radar: 'Nombre de cada serie',
@@ -208,8 +209,8 @@ export default function EditorPanel({ origenes, inicial, nombreTablero, gruposEx
     if (CART.includes(tipo)) return valores;
     if (['torta', 'anillo', 'embudo', 'arbol'].includes(tipo)) return [...new Set(prueba.filas.map((f) => String(f[categoria] ?? '')))].slice(0, 12);
     if (tipo === 'radar') return [...new Set(prueba.filas.slice(0, 8).map((f) => String(f[categoria] ?? '')))];
-    if (tipo === 'dispersion' && config.grupo) return [...new Set(prueba.filas.map((f) => String(f[config.grupo] ?? '')))].slice(0, 12);
-    if (tipo === 'histograma' || tipo === 'dispersion') return [valor];
+    if (DISP.includes(tipo) && config.grupo) return [...new Set(prueba.filas.map((f) => String(f[config.grupo] ?? '')))].slice(0, 12);
+    if (tipo === 'histograma' || DISP.includes(tipo)) return [valor];
     return [];
   }, [columnas, config, tipo, prueba]);
 
@@ -238,10 +239,10 @@ export default function EditorPanel({ origenes, inicial, nombreTablero, gruposEx
   op('Panel', 'Título', <input value={titulo} onChange={(e) => setTitulo(e.target.value)} maxLength={80} placeholder="Título del panel" />);
   op('Panel', 'Descripción', <textarea rows={2} value={config.descripcion || ''} maxLength={300} onChange={(e) => cfg({ descripcion: e.target.value })} placeholder="Se muestra al pasar el mouse sobre ⓘ" />);
   op('Panel', 'Tarjeta con pestañas', <>
-    <input list="grupos-pestanas" value={config.grupo || ''} onChange={(e) => cfg({ grupo: e.target.value })} maxLength={40} placeholder="Nombre de la tarjeta (vacío = sin pestañas)" />
+    <input list="grupos-pestanas" value={config.tarjeta_grupo || ''} onChange={(e) => cfg({ tarjeta_grupo: e.target.value })} maxLength={40} placeholder="Nombre de la tarjeta (vacío = sin pestañas)" />
     <datalist id="grupos-pestanas">{(gruposExistentes || []).map((g) => <option key={g} value={g} />)}</datalist>
   </>);
-  if (config.grupo) op('Panel', 'Nombre de la pestaña', <input value={config.pestana || ''} onChange={(e) => cfg({ pestana: e.target.value })} maxLength={40} placeholder={titulo || 'Nombre de esta pestaña'} />);
+  if (config.tarjeta_grupo) op('Panel', 'Nombre de la pestaña', <input value={config.tarjeta_pestana || ''} onChange={(e) => cfg({ tarjeta_pestana: e.target.value })} maxLength={40} placeholder={titulo || 'Nombre de esta pestaña'} />);
   op('Panel', 'Fondo transparente', interruptor(config.transparente, (v) => cfg({ transparente: v })), { linea: true });
   op('Panel', 'Ancho', <Selector value={ancho} onChange={(e) => setAncho(Number(e.target.value))}>{ANCHOS.map(([v, t]) => <option key={v} value={v}>{t}</option>)}</Selector>);
   op('Panel', 'Alto (filas)', <input type="number" min={2} max={24} value={alto} onChange={(e) => setAlto(Math.min(24, Math.max(2, Number(e.target.value) || 2)))} />);
@@ -272,16 +273,46 @@ export default function EditorPanel({ origenes, inicial, nombreTablero, gruposEx
           )) : <span className="ayuda">La consulta no devuelve columnas numéricas.</span>}
         </div>) : sinColumnas);
     }
-    if (tipo === 'dispersion') {
+    if (DISP.includes(tipo)) {
       op('Datos', 'Eje X', columnas ? columnaSel('x', numericas) : sinColumnas);
       op('Datos', 'Eje Y', columnas ? columnaSel('y', numericas) : sinColumnas);
-      op('Datos', 'Tamaño del punto', columnas ? columnaSel('tamano', numericas, true) : sinColumnas);
+      op('Datos', tipo === 'burbujas' ? 'Tamaño de la burbuja' : 'Tamaño del punto', columnas ? columnaSel('tamano', numericas, true) : sinColumnas);
       op('Datos', 'Agrupar por', columnas ? columnaSel('grupo', columnas, true) : sinColumnas);
+    }
+    if (tipo === 'combinado') {
+      op('Datos', 'Columnas que van como línea', columnas ? (
+        <div className="ed-checks">
+          {numericas.length ? numericas.map((c) => (
+            <label key={c.nombre} className="casilla"><input type="checkbox" checked={(config.linea_columnas || []).includes(c.nombre)}
+              onChange={() => cfg({ linea_columnas: (config.linea_columnas || []).includes(c.nombre) ? config.linea_columnas.filter((v) => v !== c.nombre) : [...(config.linea_columnas || []), c.nombre] })} /> {c.nombre}</label>
+          )) : <span className="ayuda">La consulta no devuelve columnas numéricas.</span>}
+        </div>) : sinColumnas);
+      op('Datos', 'Línea en un segundo eje', interruptor(config.eje_secundario !== false, (v) => cfg({ eje_secundario: v })), { linea: true });
+    }
+    if (tipo === 'cascada') op('Datos', 'Mostrar el total al final', interruptor(config.cascada_total !== false, (v) => cfg({ cascada_total: v })), { linea: true });
+    if (tipo === 'velas') {
+      op('Datos', 'Apertura', columnas ? columnaSel('vela_apertura', numericas) : sinColumnas);
+      op('Datos', 'Cierre', columnas ? columnaSel('vela_cierre', numericas) : sinColumnas);
+      op('Datos', 'Mínimo', columnas ? columnaSel('vela_minimo', numericas) : sinColumnas);
+      op('Datos', 'Máximo', columnas ? columnaSel('vela_maximo', numericas) : sinColumnas);
+    }
+    if (tipo === 'sankey') {
+      op('Datos', 'Origen', columnas ? columnaSel('origen_col', columnas) : sinColumnas);
+      op('Datos', 'Destino', columnas ? columnaSel('destino_col', columnas) : sinColumnas);
+    }
+    if (tipo === 'podio') {
+      op('Podio', 'Orden', sel('podio_orden', [['desc', 'Del valor más alto al más bajo'], ['asc', 'Del valor más bajo al más alto']], 'desc'));
+      op('Podio', 'Mostrar el resto en lista', interruptor(config.podio_resto !== false, (v) => cfg({ podio_resto: v })), { linea: true });
+      op('Podio', 'Cantidad de lugares', <input type="number" min={3} max={20} value={config.podio_max ?? 8} onChange={(e) => cfg({ podio_max: Math.min(20, Math.max(3, Number(e.target.value) || 8)) })} />);
+      [['1.er lugar', 0], ['2.º lugar', 1], ['3.er lugar', 2]].forEach(([t, i]) => {
+        const actuales = [0, 1, 2].map((k) => (config.podio_colores || [])[k] || ['#f2b01e', '#a9b4c4', '#c9803f'][k]);
+        op('Podio', `Color del ${t}`, <SelectorColor className="ed-color" value={actuales[i]} onChange={(e) => cfg({ podio_colores: actuales.map((c, k) => (k === i ? e.target.value : c)) })} />);
+      });
     }
     if (tipo === 'arbol') op('Datos', 'Agrupar por (opcional)', columnas ? columnaSel('grupo', columnas, true) : sinColumnas);
     if (tipo === 'histograma') op('Datos', 'Cantidad de rangos', <input type="number" min={3} max={100} value={config.cubos ?? 12} onChange={(e) => cfg({ cubos: Math.min(100, Math.max(3, Number(e.target.value) || 12)) })} />);
-    if (['kpi', 'indicador', 'kpis', 'medidor'].includes(tipo)) op('Datos', 'Cálculo', <Selector value={config.agregacion || 'primera'} onChange={(e) => cfg({ agregacion: e.target.value })}>{AGREGACIONES.map((a) => <option key={a.valor} value={a.valor}>{a.etiqueta}</option>)}</Selector>);
-    if (['kpi', 'indicador', 'kpis'].includes(tipo)) {
+    if (['kpi', 'sparkline', 'indicador', 'kpis', 'medidor', 'velocimetro'].includes(tipo)) op('Datos', 'Cálculo', <Selector value={config.agregacion || 'primera'} onChange={(e) => cfg({ agregacion: e.target.value })}>{AGREGACIONES.map((a) => <option key={a.valor} value={a.valor}>{a.etiqueta}</option>)}</Selector>);
+    if (['kpi', 'sparkline', 'indicador', 'kpis'].includes(tipo)) {
       op('Datos', 'Comparar con', sel('comparar', [['ninguna', 'No comparar'], ['anterior', 'Fila anterior'], ['primera', 'Primera fila']], 'ninguna'));
       op('Datos', 'Subir es…', sel('mejor', [['alto', 'Bueno (verde)'], ['bajo', 'Malo (rojo)']], 'alto'));
     }
@@ -325,12 +356,13 @@ export default function EditorPanel({ origenes, inicial, nombreTablero, gruposEx
     op('Gráfico', 'Puntos', sel('puntos', [['auto', 'Automático'], ['siempre', 'Siempre'], ['nunca', 'Nunca']], 'auto'));
   }
   if (CON_ETIQUETAS.includes(tipo)) op('Gráfico', 'Mostrar valores sobre el gráfico', interruptor(config.etiquetas, (v) => cfg({ etiquetas: v })), { linea: true });
+  if (config.etiquetas && [...CART, 'cascada'].includes(tipo)) op('Gráfico', 'Dónde van los números', sel('etiquetas_modo', [['fuera', 'Fuera de la barra'], ['dentro', 'Dentro de la barra'], ['hover', 'Solo al pasar el mouse']], 'fuera'));
   if (CART.includes(tipo)) {
     op('Gráfico', 'Escala del eje', sel('escala', [['lineal', 'Lineal'], ['log', 'Logarítmica']], 'lineal'));
     if (CON_UMBRALES.includes(tipo)) op('Gráfico', 'Líneas de umbral', sel('mostrar_umbrales', [['ninguno', 'No mostrar'], ['lineas', 'Líneas punteadas']], 'ninguno'));
   }
   if (tipo === 'anillo') op('Gráfico', 'Total en el centro', sel('centro', [['', 'Mostrar'], ['nada', 'Ocultar']], ''));
-  if (tipo === 'kpi') {
+  if (tipo === 'kpi' || tipo === 'sparkline') {
     op('Gráfico', 'Tendencia de fondo', interruptor(config.tendencia, (v) => cfg({ tendencia: v })), { linea: true });
     op('Gráfico', 'Pintar con el color', sel('color_modo', [['valor', 'El número'], ['fondo', 'El fondo'], ['ninguno', 'Nada']], 'valor'));
   }
@@ -342,7 +374,7 @@ export default function EditorPanel({ origenes, inicial, nombreTablero, gruposEx
       </Selector>));
     if (config.unidad === 'personalizada') op('Opciones estándar', 'Texto de la unidad', <input value={config.unidad_texto || ''} maxLength={12} placeholder="ej. cajas" onChange={(e) => cfg({ unidad_texto: e.target.value })} />);
     op('Opciones estándar', 'Decimales', <input type="number" min={0} max={6} value={config.decimales ?? ''} placeholder="automático" onChange={(e) => cfg({ decimales: e.target.value === '' ? null : Math.min(6, Math.max(0, Math.round(Number(e.target.value)))) })} />);
-    if (CART.includes(tipo) || ['medidor', 'barra_medidor', 'dispersion'].includes(tipo)) {
+    if (CART.includes(tipo) || ['medidor', 'velocimetro', 'barra_medidor', 'dispersion', 'burbujas'].includes(tipo)) {
       op('Opciones estándar', 'Mínimo', numeroOpc('min', 'automático'));
       op('Opciones estándar', 'Máximo', numeroOpc('max', 'automático'));
     }

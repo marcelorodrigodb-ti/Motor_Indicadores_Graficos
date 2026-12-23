@@ -9,6 +9,7 @@ import { RANGOS, RANGO_INICIAL, resolverRango, resolver, valorSeguro } from './m
 export const TIPOS_WIDGET = [
   'barras', 'barras_h', 'lineas', 'area', 'tiempo', 'dispersion', 'torta', 'anillo', 'medidor', 'barra_medidor', 'kpi', 'estado',
   'tabla', 'mapa_calor', 'embudo', 'radar', 'arbol', 'histograma', 'texto', 'indicador', 'kpis', 'imagen', 'reloj',
+  'apilado', 'combinado', 'cascada', 'velocimetro', 'burbujas', 'velas', 'sankey', 'podio', 'sparkline',
 ];
 // Tipos que no leen datos: el contenido es el propio texto o la imagen del widget.
 export const SIN_CONSULTA = ['texto', 'imagen', 'reloj'];
@@ -51,8 +52,8 @@ function limpiarVisual(c) {
   return {
     descripcion: texto(c.descripcion, 300),
     transparente: c.transparente === true,
-    grupo: texto(c.grupo, 40),
-    pestana: texto(c.pestana, 40),
+    tarjeta_grupo: texto(c.tarjeta_grupo, 40),
+    tarjeta_pestana: texto(c.tarjeta_pestana, 40),
     unidad: uno(c.unidad, UNIDADES, ''),
     unidad_texto: texto(c.unidad_texto, 12),
     decimales: Number.isInteger(c.decimales) ? Math.min(Math.max(c.decimales, 0), 6) : null,
@@ -87,6 +88,16 @@ function limpiarVisual(c) {
     contenido: texto(c.contenido, 5000),
     // Widget de imagen: «imagen» es el nombre secreto (ref) de una imagen de la biblioteca; ajuste: cómo se acomoda en el widget.
     imagen: typeof c.imagen === 'string' && /^[\w-]{16,40}$/.test(c.imagen) ? c.imagen : '',
+    etiquetas_modo: uno(c.etiquetas_modo, ['fuera', 'dentro', 'hover'], 'fuera'),
+    vela_apertura: texto(c.vela_apertura, 128), vela_cierre: texto(c.vela_cierre, 128), vela_minimo: texto(c.vela_minimo, 128), vela_maximo: texto(c.vela_maximo, 128),
+    origen_col: texto(c.origen_col, 128), destino_col: texto(c.destino_col, 128),
+    linea_columnas: Array.isArray(c.linea_columnas) ? c.linea_columnas.map((v) => texto(v, 128)).filter(Boolean).slice(0, 8) : [],
+    eje_secundario: c.eje_secundario !== false,
+    cascada_total: c.cascada_total !== false,
+    podio_orden: uno(c.podio_orden, ['desc', 'asc'], 'desc'),
+    podio_resto: c.podio_resto !== false,
+    podio_max: entero(c.podio_max, 8, 3, 20),
+    podio_colores: Array.isArray(c.podio_colores) ? [0, 1, 2].map((i) => color(c.podio_colores[i])) : [],
     reloj_zona: zonaValida(c.reloj_zona),
     reloj_formato: uno(c.reloj_formato, ['24', '12'], '24'),
     reloj_segundos: c.reloj_segundos !== false,

@@ -7,7 +7,7 @@ const MARGEN = 2;
 const COLORES = { barras: '#4d9dff', lineas: '#2ee6a6', area: '#2ee6a6', anillo: '#ffb84d', medidor: '#ffb84d', tabla: '#8ea2c9', kpi: '#b794ff', imagen: '#4fd1ff' };
 
 // Los tipos nuevos se dibujan con el glifo del tipo más parecido.
-const PARECIDO = { barras_h: 'barras', histograma: 'barras', tiempo: 'lineas', dispersion: 'lineas', torta: 'anillo', embudo: 'barras', arbol: 'tabla', barra_medidor: 'tabla', mapa_calor: 'tabla', radar: 'anillo', estado: 'tabla', indicador: 'kpi', kpis: 'kpi', texto: 'tabla', imagen: 'imagen' };
+const PARECIDO = { barras_h: 'barras', histograma: 'barras', tiempo: 'lineas', dispersion: 'lineas', torta: 'anillo', embudo: 'barras', arbol: 'tabla', barra_medidor: 'tabla', mapa_calor: 'tabla', radar: 'anillo', estado: 'tabla', indicador: 'kpi', kpis: 'kpi', texto: 'tabla', imagen: 'imagen', apilado: 'barras', combinado: 'barras', cascada: 'barras', velas: 'barras', burbujas: 'lineas', sankey: 'tabla', podio: 'tabla', velocimetro: 'medidor', sparkline: 'kpi', reloj: 'kpi' };
 
 function Glifo({ tipo: tipoReal, w, h, color }) {
   const tipo = PARECIDO[tipoReal] || tipoReal;

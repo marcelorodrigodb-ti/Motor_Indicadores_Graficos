@@ -160,9 +160,9 @@ export default function PanelVer() {
   };
   // «+ Pestaña» en una tarjeta: la convierte en tarjeta con pestañas (si no lo era) y abre el editor para el gráfico de la pestaña nueva.
   function agregarPestana(w) {
-    const grupo = (w.config?.grupo || '').trim() || w.titulo.slice(0, 40) || 'Tarjeta';
-    if (!w.config?.grupo) cambiar({ widgets: panel.widgets.map((x) => (x.id === w.id ? { ...x, config: { ...x.config, grupo, pestana: x.config?.pestana || x.titulo.slice(0, 40) } } : x)) });
-    setFormulario({ config: { grupo } });
+    const grupo = (w.config?.tarjeta_grupo || '').trim() || w.titulo.slice(0, 40) || 'Tarjeta';
+    if (!w.config?.tarjeta_grupo) cambiar({ widgets: panel.widgets.map((x) => (x.id === w.id ? { ...x, config: { ...x.config, tarjeta_grupo: grupo, tarjeta_pestana: x.config?.tarjeta_pestana || x.titulo.slice(0, 40) } } : x)) });
+    setFormulario({ config: { tarjeta_grupo: grupo } });
   }
   function duplicar(w) {
     const aqui = panel.widgets.filter((x) => x.pestana === w.pestana).map(rect);
@@ -221,7 +221,7 @@ export default function PanelVer() {
   );
   if (formulario) {
     return (
-      <EditorPanel key={formulario.id || 'nuevo'} origenes={origenes} inicial={formulario.id ? formulario : { tipo: formulario.tipo, config: formulario.config }} nombreTablero={panel.nombre} gruposExistentes={[...new Set(panel.widgets.map((w) => w.config?.grupo).filter(Boolean))]}
+      <EditorPanel key={formulario.id || 'nuevo'} origenes={origenes} inicial={formulario.id ? formulario : { tipo: formulario.tipo, config: formulario.config }} nombreTablero={panel.nombre} gruposExistentes={[...new Set(panel.widgets.map((w) => w.config?.tarjeta_grupo).filter(Boolean))]}
         ajustes={panel.ajustes} contexto={filtros} barraFiltros={barraFiltros} onAplicar={aceptarWidget} onDescartar={() => setFormulario(null)} />
     );
   }

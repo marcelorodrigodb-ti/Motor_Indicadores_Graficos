@@ -1,5 +1,10 @@
 # Cambios
 
+## 1.0.18
+- **Tipos de gráfico nuevos:** barras apiladas, barras y línea (segundo eje), cascada, burbujas, velas, flujo (Sankey), velocímetro, tarjeta con tendencia y **Ranking / Podio** (1.º, 2.º y 3.º con color propio, el resto en lista, orden de más alto a más bajo o al revés).
+- **Números en las barras:** nueva opción «Dónde van los números»: fuera de la barra, dentro de ella o solo al pasar el mouse. Los ceros ya no se escriben (antes se amontonaban al final de la barra).
+- Las tarjetas con pestañas guardan su nombre con claves propias (`tarjeta_grupo`, `tarjeta_pestana`) para no chocar con la columna «Agrupar por» de dispersión y mapa de árbol. Las tarjetas con pestañas creadas en 1.0.8–1.0.17 hay que volver a agruparlas.
+
 ## 1.0.17
 - **Widget Reloj** (menú «Agregar > Reloj»): hora y fecha con la zona horaria que elijas, formato 24 o 12 horas, segundos y fecha opcionales y una etiqueta.
 

@@ -15,14 +15,23 @@ export const TIPOS = [
   { valor: 'barras_h', etiqueta: 'Barras horizontales', grupo: 'Series', ayuda: 'Ranking y nombres largos' },
   { valor: 'dispersion', etiqueta: 'Dispersión', grupo: 'Series', ayuda: 'Relación entre dos números' },
   { valor: 'histograma', etiqueta: 'Histograma', grupo: 'Series', ayuda: 'Cómo se reparten los valores' },
+  { valor: 'apilado', etiqueta: 'Barras apiladas', grupo: 'Series', ayuda: 'Varias series sumadas en una sola barra' },
+  { valor: 'combinado', etiqueta: 'Barras y línea', grupo: 'Series', ayuda: 'Barras con una línea sobre otro eje' },
+  { valor: 'cascada', etiqueta: 'Cascada', grupo: 'Series', ayuda: 'Cómo suben y bajan los valores hasta un total' },
+  { valor: 'burbujas', etiqueta: 'Burbujas', grupo: 'Series', ayuda: 'Dos números y el tamaño de cada burbuja' },
+  { valor: 'velas', etiqueta: 'Velas', grupo: 'Series', ayuda: 'Apertura, cierre, mínimo y máximo' },
   { valor: 'torta', etiqueta: 'Torta', grupo: 'Proporciones', ayuda: 'Partes de un total' },
   { valor: 'anillo', etiqueta: 'Dona', grupo: 'Proporciones', ayuda: 'Partes de un total, con el total al centro' },
   { valor: 'embudo', etiqueta: 'Embudo', grupo: 'Proporciones', ayuda: 'Etapas que van perdiendo volumen' },
-  { valor: 'arbol', etiqueta: 'Mapa de árbol', grupo: 'Proporciones', ayuda: 'Rectángulos según su peso' },
+  { valor: 'arbol', etiqueta: 'Mapa de árbol', grupo: 'Proporciones', ayuda: 'Rectángulos según su peso, con niveles si eliges «Agrupar por»' },
+  { valor: 'sankey', etiqueta: 'Flujo (Sankey)', grupo: 'Proporciones', ayuda: 'Cuánto pasa de un origen a un destino' },
+  { valor: 'podio', etiqueta: 'Ranking / Podio', grupo: 'Proporciones', ayuda: '1.º, 2.º y 3.º lugar con color propio y el resto en lista' },
   { valor: 'kpi', etiqueta: 'Estadística (KPI)', grupo: 'Indicadores', ayuda: 'Un número grande, con tendencia' },
   { valor: 'indicador', etiqueta: 'Indicador con meta', grupo: 'Indicadores', ayuda: 'Valor, meta y avance' },
   { valor: 'kpis', etiqueta: 'Panel de indicadores', grupo: 'Indicadores', ayuda: 'Varios números a la vez' },
   { valor: 'medidor', etiqueta: 'Medidor', grupo: 'Indicadores', ayuda: 'Aguja con zonas de color' },
+  { valor: 'velocimetro', etiqueta: 'Velocímetro', grupo: 'Indicadores', ayuda: 'Dial completo con escala y aguja' },
+  { valor: 'sparkline', etiqueta: 'Tarjeta con tendencia', grupo: 'Indicadores', ayuda: 'Un número grande con su mini gráfico de fondo' },
   { valor: 'barra_medidor', etiqueta: 'Medidor de barras', grupo: 'Indicadores', ayuda: 'Una barra de avance por fila' },
   { valor: 'estado', etiqueta: 'Estado', grupo: 'Indicadores', ayuda: 'Una celda de color por fila' },
   { valor: 'tabla', etiqueta: 'Tabla', grupo: 'Datos', ayuda: 'Filas y columnas' },
@@ -45,6 +54,7 @@ export const TAMANO_INICIAL = {
   barras: { w: 6, h: 7 }, barras_h: { w: 6, h: 7 }, lineas: { w: 6, h: 7 }, area: { w: 6, h: 7 }, tiempo: { w: 8, h: 7 }, dispersion: { w: 6, h: 7 }, histograma: { w: 6, h: 7 },
   torta: { w: 4, h: 7 }, anillo: { w: 4, h: 7 }, embudo: { w: 5, h: 7 }, arbol: { w: 6, h: 7 },
   kpi: { w: 3, h: 4 }, indicador: { w: 4, h: 5 }, kpis: { w: 6, h: 4 }, medidor: { w: 3, h: 6 }, barra_medidor: { w: 5, h: 6 }, estado: { w: 6, h: 5 },
+  apilado: { w: 6, h: 7 }, combinado: { w: 6, h: 7 }, cascada: { w: 6, h: 7 }, burbujas: { w: 6, h: 7 }, velas: { w: 6, h: 7 }, sankey: { w: 8, h: 8 }, podio: { w: 5, h: 8 }, velocimetro: { w: 4, h: 6 }, sparkline: { w: 4, h: 4 },
   tabla: { w: 12, h: 8 }, mapa_calor: { w: 8, h: 7 }, radar: { w: 5, h: 7 }, texto: { w: 4, h: 3 }, imagen: { w: 4, h: 5 }, reloj: { w: 3, h: 4 },
 };
 
@@ -326,11 +336,19 @@ function cartesiano(widget, datos, x) {
     const datosS = usaTiempo
       ? filas.map((fila, k) => [marcas[k], num(fila[v])]).filter((p) => p[0] !== null).sort((a, b) => a[0] - b[0])
       : filas.map((fila) => num(fila[v]));
+    // Los números pueden ir fuera de la barra, dentro de ella o aparecer solo al pasar el mouse. Los ceros no se escriben.
+    const modoEt = cfg.etiquetas_modo || 'fuera';
+    const fmtEt = (p) => { const v = Array.isArray(p.value) ? p.value[1] : p.value; return v === 0 || v === null || v === undefined ? '' : x.f(v); };
+    const tamEt = Math.max(9, x.letra - 2);
+    const dentro = !esLinea && (modoEt === 'dentro' || (cfg.apilado && modoEt === 'fuera'));
     const etiquetas = cfg.etiquetas
-      ? { show: true, position: horizontal ? 'right' : 'top', color: x.c.texto, fontSize: Math.max(9, x.letra - 2), formatter: (p) => x.f(Array.isArray(p.value) ? p.value[1] : p.value) }
+      ? (modoEt === 'hover' ? { show: false }
+        : { show: true, position: esLinea ? 'top' : dentro ? (horizontal ? 'insideRight' : 'inside') : horizontal ? 'right' : 'top', color: dentro ? '#fff' : x.c.texto, fontSize: tamEt, formatter: fmtEt })
       : undefined;
+    const alPasar = cfg.etiquetas && modoEt === 'hover'
+      ? { label: { show: true, position: esLinea ? 'top' : horizontal ? 'right' : 'top', color: x.c.textoTip, fontSize: tamEt, formatter: fmtEt } } : undefined;
     const marca = i === 0 ? lineasUmbral(x) : undefined;
-    const comun = { name: v, data: datosS, ...(cfg.apilado ? { stack: 'total' } : {}), ...(etiquetas ? { label: etiquetas } : {}), ...(marca ? { markLine: marca } : {}) };
+    const comun = { name: v, data: datosS, ...(cfg.apilado ? { stack: 'total' } : {}), ...(etiquetas ? { label: etiquetas } : {}), ...(alPasar ? { emphasis: alPasar } : {}), ...(marca ? { markLine: marca } : {}) };
     if (esLinea) {
       return {
         ...comun, type: 'line', smooth: cfg.interpolacion === 'suave', step: cfg.interpolacion === 'escalon' ? 'middle' : false,
@@ -593,7 +611,180 @@ function barraMedidor(widget, datos, x) {
   };
 }
 
+// ---------------------------------------------------------------- Tipos nuevos
+const apilado = (widget, datos, x) => cartesiano({ ...widget, tipo: 'barras' }, datos, { ...x, cfg: { ...x.cfg, apilado: true, horizontal: false } });
+
+function burbujas(widget, datos, x) {
+  const numericas = datos.columnas.filter((k) => k.tipo === 'numero').map((k) => k.nombre);
+  return dispersion(widget, datos, { ...x, cfg: { ...x.cfg, tamano: x.cfg.tamano || numericas[2] || '' } });
+}
+
+function combinado(widget, datos, x) {
+  const { columnas, filas } = datos;
+  const { cfg } = x;
+  const { categoria, valores } = columnasDe(widget, columnas);
+  if (!categoria || !valores.length) return null;
+  const colCat = columnas.find((k) => k.nombre === categoria);
+  const cats = filas.map((fila) => etiqueta(fila[categoria], colCat));
+  let lineas = (cfg.linea_columnas || []).filter((v) => valores.includes(v));
+  if (!lineas.length && valores.length > 1) lineas = [valores[valores.length - 1]];
+  const barras = valores.filter((v) => !lineas.includes(v));
+  const secundario = cfg.eje_secundario !== false && lineas.length > 0 && barras.length > 0;
+  const fmt = (p) => { const v = Array.isArray(p.value) ? p.value[1] : p.value; return v === 0 || v === null || v === undefined ? '' : x.f(v); };
+  const etiquetas = (pos) => (cfg.etiquetas ? (cfg.etiquetas_modo === 'hover' ? { show: false } : { show: true, position: pos, color: x.c.texto, fontSize: Math.max(9, x.letra - 2), formatter: fmt }) : undefined);
+  const series = [
+    ...barras.map((v, i) => ({
+      name: v, type: 'bar', barMaxWidth: 44, data: filas.map((f) => num(f[v])), itemStyle: { color: colorDe(cfg, v, i, x.paleta), borderRadius: [4, 4, 0, 0] },
+      ...(etiquetas(cfg.etiquetas_modo === 'dentro' ? 'inside' : 'top') ? { label: etiquetas(cfg.etiquetas_modo === 'dentro' ? 'inside' : 'top') } : {}),
+    })),
+    ...lineas.map((v, i) => {
+      const col = colorDe(cfg, v, barras.length + i, x.paleta);
+      return {
+        name: v, type: 'line', yAxisIndex: secundario ? 1 : 0, smooth: cfg.interpolacion === 'suave', symbolSize: 7, data: filas.map((f) => num(f[v])),
+        lineStyle: { width: cfg.ancho_linea ?? 2.5, color: col }, itemStyle: { color: col }, z: 5,
+        ...(etiquetas('top') ? { label: etiquetas('top') } : {}),
+      };
+    }),
+  ];
+  const hay = valores.length > 1;
+  return {
+    ...x.base,
+    grid: { ...margen(x, hay), containLabel: true, ...(secundario ? { right: 16 } : {}) },
+    legend: hay ? leyendaDe(x, valores) : { show: false },
+    tooltip: tooltipDe(x, { trigger: 'axis', axisPointer: { type: 'shadow' }, valueFormatter: (v) => x.f(v) }),
+    xAxis: ejeCategoria(x, cats, false),
+    yAxis: secundario ? [ejeNumero(x), ejeNumero(x, { splitLine: { show: false } })] : ejeNumero(x),
+    series,
+  };
+}
+
+function cascada(widget, datos, x) {
+  const { columnas, filas } = datos;
+  const { cfg } = x;
+  const { categoria, valor } = columnasDe(widget, columnas);
+  if (!categoria || !valor) return null;
+  const colCat = columnas.find((k) => k.nombre === categoria);
+  const cats = []; const base = []; const sube = []; const baja = []; const total = [];
+  let acum = 0;
+  for (const fila of filas) {
+    const v = num(fila[valor]);
+    if (v === null) continue;
+    cats.push(etiqueta(fila[categoria], colCat));
+    if (v >= 0) { base.push(acum); sube.push(v); baja.push(0); } else { base.push(acum + v); sube.push(0); baja.push(-v); }
+    total.push(0);
+    acum += v;
+  }
+  if (!cats.length) return null;
+  if (cfg.cascada_total !== false) { cats.push('Total'); base.push(0); sube.push(0); baja.push(0); total.push(acum); }
+  const verde = '#4fc9a2'; const rojo = '#ee8294'; const azul = colorDe(cfg, valor, 0, x.paleta);
+  const et = (pos) => (cfg.etiquetas && cfg.etiquetas_modo !== 'hover' ? { show: true, position: pos, color: '#fff', fontSize: Math.max(9, x.letra - 2), formatter: (p) => (p.value ? x.f(p.seriesName === 'Disminución' ? -p.value : p.value) : '') } : { show: false });
+  const pos = cfg.etiquetas_modo === 'fuera' || !cfg.etiquetas_modo ? 'inside' : 'inside';
+  return {
+    ...x.base,
+    grid: { ...margen(x, false), containLabel: true },
+    legend: { show: false },
+    tooltip: tooltipDe(x, { trigger: 'axis', axisPointer: { type: 'shadow' }, formatter: (p) => {
+      const i = p[0].dataIndex;
+      const delta = sube[i] ? sube[i] : baja[i] ? -baja[i] : total[i];
+      return `${cats[i]}<br/><b>${x.f(delta)}</b>${total[i] ? '' : `<br/>Acumulado: ${x.f(base[i] + (sube[i] || 0))}`}`;
+    } }),
+    xAxis: ejeCategoria(x, cats, false),
+    yAxis: ejeNumero(x),
+    series: [
+      { name: 'base', type: 'bar', stack: 'c', silent: true, itemStyle: { color: 'transparent' }, emphasis: { disabled: true }, data: base },
+      { name: 'Aumento', type: 'bar', stack: 'c', barMaxWidth: 48, itemStyle: { color: verde }, label: et(pos), emphasis: { label: { show: true, color: '#fff', formatter: (p) => (p.value ? x.f(p.value) : '') } }, data: sube },
+      { name: 'Disminución', type: 'bar', stack: 'c', barMaxWidth: 48, itemStyle: { color: rojo }, label: et(pos), emphasis: { label: { show: true, color: '#fff', formatter: (p) => (p.value ? x.f(-p.value) : '') } }, data: baja },
+      { name: 'Total', type: 'bar', stack: 'c', barMaxWidth: 48, itemStyle: { color: azul }, label: et(pos), emphasis: { label: { show: true, color: '#fff', formatter: (p) => (p.value ? x.f(p.value) : '') } }, data: total },
+    ],
+  };
+}
+
+function velas(widget, datos, x) {
+  const { columnas, filas } = datos;
+  const { cfg } = x;
+  const nombres = columnas.map((k) => k.nombre);
+  const numericas = columnas.filter((k) => k.tipo === 'numero').map((k) => k.nombre);
+  const pick = (clave, i) => (nombres.includes(cfg[clave]) ? cfg[clave] : numericas[i]);
+  const [ap, ci, mi, ma] = [pick('vela_apertura', 0), pick('vela_cierre', 1), pick('vela_minimo', 2), pick('vela_maximo', 3)];
+  const { categoria } = columnasDe(widget, columnas);
+  if (!categoria || !ap || !ci || !mi || !ma) return null;
+  const colCat = columnas.find((k) => k.nombre === categoria);
+  const datosV = filas.map((f) => [num(f[ap]), num(f[ci]), num(f[mi]), num(f[ma])]);
+  return {
+    ...x.base,
+    grid: { ...margen(x, false), containLabel: true },
+    tooltip: tooltipDe(x, { trigger: 'axis', axisPointer: { type: 'cross' }, formatter: (p) => {
+      const d = p[0]; const v = d.value.slice(1);
+      return `${d.name}<br/>Apertura: <b>${x.f(v[0])}</b><br/>Cierre: <b>${x.f(v[1])}</b><br/>Mínimo: ${x.f(v[2])}<br/>Máximo: ${x.f(v[3])}`;
+    } }),
+    xAxis: ejeCategoria(x, filas.map((f) => etiqueta(f[categoria], colCat)), false),
+    yAxis: ejeNumero(x, { scale: true }),
+    series: [{ type: 'candlestick', data: datosV, itemStyle: { color: '#4fc9a2', color0: '#ee8294', borderColor: '#4fc9a2', borderColor0: '#ee8294' } }],
+  };
+}
+
+function sankey(widget, datos, x) {
+  const { columnas, filas } = datos;
+  const { cfg } = x;
+  const nombres = columnas.map((k) => k.nombre);
+  const texto = columnas.filter((k) => k.tipo !== 'numero').map((k) => k.nombre);
+  const origen = nombres.includes(cfg.origen_col) ? cfg.origen_col : texto[0] || nombres[0];
+  const destino = nombres.includes(cfg.destino_col) ? cfg.destino_col : texto[1] || nombres[1];
+  const { valor } = columnasDe(widget, columnas);
+  if (!origen || !destino || origen === destino || !valor) return null;
+  const enlaces = new Map();
+  for (const f of filas) {
+    const a = String(f[origen] ?? ''); const b = String(f[destino] ?? ''); const v = num(f[valor]);
+    if (!a || !b || a === b || v === null || v <= 0) continue;
+    const k = `${a}\u0000${b}`;
+    enlaces.set(k, (enlaces.get(k) || 0) + v);
+  }
+  if (!enlaces.size) return null;
+  const nodos = new Set();
+  const links = [...enlaces.entries()].slice(0, 300).map(([k, v]) => { const [a, b] = k.split('\u0000'); nodos.add(a); nodos.add(b); return { source: a, target: b, value: v }; });
+  return {
+    ...x.base,
+    tooltip: tooltipDe(x, { trigger: 'item', formatter: (p) => (p.dataType === 'edge' ? `${p.data.source} → ${p.data.target}<br/><b>${x.f(p.data.value)}</b>` : `${p.name}<br/><b>${x.f(p.value)}</b>`) }),
+    series: [{
+      type: 'sankey', left: 12, right: 130, top: 12, bottom: 12, nodeGap: 10, nodeWidth: 14, draggable: false, emphasis: { focus: 'adjacency' },
+      data: [...nodos].map((n, i) => ({ name: n, itemStyle: { color: colorDe(cfg, n, i, x.paleta) } })),
+      links, lineStyle: { color: 'gradient', opacity: 0.35, curveness: 0.5 },
+      label: { color: x.c.texto, fontSize: x.letra },
+    }],
+  };
+}
+
+function velocimetro(widget, datos, x) {
+  const { cfg } = x;
+  const { valor } = columnasDe(widget, datos.columnas);
+  const v = agregar(datos.filas, valor, cfg.agregacion);
+  if (v === null) return null;
+  const min = cfg.min ?? 0;
+  const max = cfg.max ?? Math.max(100, 10 ** Math.ceil(Math.log10(Math.max(v, 1) * 1.01)));
+  const u = umbralesDe(cfg);
+  const bandas = cfg.modo_color === 'umbrales' && u.length
+    ? u.map((t, i) => [Math.min(1, Math.max(0, ((u[i + 1]?.valor ?? max) - min) / (max - min))), t.color])
+    : [[0.5, '#4fc9a2'], [0.8, '#f0b266'], [1, '#ee8294']];
+  return {
+    ...x.base,
+    series: [{
+      type: 'gauge', min, max, startAngle: 225, endAngle: -45, radius: '95%', center: ['50%', '58%'], splitNumber: 5,
+      axisLine: { lineStyle: { width: 10, color: bandas } },
+      progress: { show: false },
+      pointer: { length: '62%', width: 6, itemStyle: { color: x.c.textoTip } },
+      anchor: { show: true, size: 12, itemStyle: { color: x.c.textoTip } },
+      axisTick: { distance: -10, length: 5, lineStyle: { color: x.c.fondoTip, width: 1.5 } },
+      splitLine: { distance: -12, length: 12, lineStyle: { color: x.c.fondoTip, width: 2.5 } },
+      axisLabel: { color: x.c.texto, distance: 16, fontSize: Math.max(9, x.letra - 2), formatter: (n) => compacto(n) },
+      title: { show: true, offsetCenter: [0, '78%'], color: x.c.texto, fontSize: x.letra },
+      detail: { valueAnimation: true, offsetCenter: [0, '52%'], fontSize: Math.round(24 * x.esc), fontWeight: 700, color: colorUmbral(v, cfg) || x.c.textoTip, formatter: () => x.f(v) },
+      data: [{ value: v, name: valor }],
+    }],
+  };
+}
+
 const CONSTRUCTORES = {
+  apilado, combinado, cascada, burbujas, velas, sankey, velocimetro,
   barras: cartesiano, barras_h: cartesiano, lineas: cartesiano, area: cartesiano, tiempo: cartesiano,
   histograma, dispersion, torta: (w, d, x) => circular(w, d, x, false), anillo: (w, d, x) => circular(w, d, x, true),
   embudo, arbol, radar, mapa_calor: mapaCalor, medidor, barra_medidor: barraMedidor,
@@ -687,4 +878,22 @@ export function opcionTendencia(widget, datos, tema = 'oscuro') {
       areaStyle: { color: { type: 'linear', x: 0, y: 0, x2: 0, y2: 1, colorStops: [{ offset: 0, color: `${col}55` }, { offset: 1, color: `${col}00` }] } },
     }],
   };
+}
+
+// ---------------------------------------------------------------- Ranking / Podio (se dibuja con HTML)
+export const COLORES_PODIO = ['#f2b01e', '#a9b4c4', '#c9803f']; // oro, plata, bronce
+export function datosPodio(widget, datos) {
+  const cfg = widget.config || {};
+  const { columnas, filas } = datos;
+  const { categoria, valor } = columnasDe(widget, columnas);
+  if (!categoria || !valor) return null;
+  const colCat = columnas.find((k) => k.nombre === categoria);
+  const asc = cfg.podio_orden === 'asc';
+  const lista = filas.map((f) => ({ nombre: etiqueta(f[categoria], colCat), valor: num(f[valor]) })).filter((d) => d.valor !== null)
+    .sort((a, b) => (asc ? a.valor - b.valor : b.valor - a.valor)).slice(0, cfg.podio_max || 8);
+  if (!lista.length) return null;
+  const colores = [0, 1, 2].map((i) => (cfg.podio_colores && cfg.podio_colores[i]) || COLORES_PODIO[i]);
+  const tope = Math.max(...lista.map((d) => Math.abs(d.valor))) || 1;
+  const con = lista.map((d, i) => ({ ...d, lugar: i + 1, texto: formatear(d.valor, cfg), pct: Math.max(4, (Math.abs(d.valor) / tope) * 100), color: i < 3 ? colores[i] : null }));
+  return { podio: con.slice(0, 3), resto: cfg.podio_resto === false ? [] : con.slice(3), columna: valor };
 }

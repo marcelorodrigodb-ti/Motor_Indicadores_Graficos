@@ -5,7 +5,7 @@
 export function agruparPestanas(widgets) {
   const grupos = new Map();
   for (const w of widgets) {
-    const g = (w.config?.grupo || '').trim();
+    const g = (w.config?.tarjeta_grupo || '').trim();
     if (!g) continue;
     if (!grupos.has(g)) grupos.set(g, []);
     grupos.get(g).push(w);
@@ -14,7 +14,7 @@ export function agruparPestanas(widgets) {
   const hechos = new Set();
   const salida = [];
   for (const w of [...widgets].sort(orden)) {
-    const g = (w.config?.grupo || '').trim();
+    const g = (w.config?.tarjeta_grupo || '').trim();
     const miembros = g ? grupos.get(g) : null;
     if (!miembros) { salida.push(w); continue; }
     if (hechos.has(g)) continue;

@@ -3,7 +3,7 @@ import Grafico from './Grafico.jsx';
 import TablaWidget from './TablaWidget.jsx';
 import Texto from './Texto.jsx';
 import ImagenWidget from './ImagenWidget.jsx';
-import { opcionGrafico, opcionTendencia, dibujaConECharts, datosKpi, datosIndicador, datosKpis, datosEstado, escalaLetra, formatear } from '../lib/graficos.js';
+import { opcionGrafico, opcionTendencia, dibujaConECharts, datosKpi, datosIndicador, datosKpis, datosEstado, datosPodio, escalaLetra, formatear } from '../lib/graficos.js';
 import { useTema } from '../lib/tema.js';
 import { useApariencia } from '../lib/apariencia.js';
 
@@ -76,7 +76,42 @@ function Estados({ widget, datos }) {
 }
 
 // El contenido de un widget según su tipo. Lo usan la tarjeta del panel, la vista previa del editor y la vista ampliada.
-export function CuerpoWidget({ widget, datos }) {
+// Ranking / Podio: los tres primeros lugares sobre un podio (2.º, 1.º, 3.º) y el resto como lista.
+function Podio({ widget, datos }) {
+  const p = datosPodio(widget, datos);
+  if (!p) return <div className="widget-estado">Elige la columna de nombres y la de valores en el editor.</div>;
+  const orden = [p.podio[1], p.podio[0], p.podio[2]].filter(Boolean);
+  const alto = { 1: 100, 2: 76, 3: 58 };
+  return (
+    <div className="podio" style={{ '--k': escalaLetra(widget.config) }}>
+      <div className="podio-escalones">
+        {orden.map((d) => (
+          <div key={d.lugar} className={`podio-lugar lugar-${d.lugar}`} style={{ '--pc': d.color }}>
+            <span className="podio-nombre" title={d.nombre}>{d.nombre}</span>
+            <strong className="podio-valor">{d.texto}</strong>
+            <div className="podio-bloque" style={{ height: `${alto[d.lugar]}%` }}><span>{d.lugar}</span></div>
+          </div>
+        ))}
+      </div>
+      {p.resto.length > 0 && (
+        <ol className="podio-resto" start={4}>
+          {p.resto.map((d) => (
+            <li key={d.lugar}>
+              <span className="podio-n">{d.lugar}</span>
+              <span className="podio-r-nombre" title={d.nombre}>{d.nombre}</span>
+              <span className="podio-barra"><i style={{ width: `${d.pct}%` }} /></span>
+              <strong>{d.texto}</strong>
+            </li>
+          ))}
+        </ol>
+      )}
+    </div>
+  );
+}
+
+export function CuerpoWidget({ widget: original, datos }) {
+  // «Tarjeta con tendencia» es un KPI con su mini gráfico de fondo siempre encendido.
+  const widget = useMemo(() => (original.tipo === 'sparkline' ? { ...original, tipo: 'kpi', config: { ...original.config, tendencia: true } } : original), [original]);
   const [tema] = useTema();
   const apariencia = useApariencia(); // al cambiar paleta o fuente se vuelve a dibujar
   const tipo = widget.tipo;
@@ -100,6 +135,7 @@ export function CuerpoWidget({ widget, datos }) {
   if (!datos.filas.length) return <div className="widget-estado">La consulta no devolvió filas.</div>;
 
   if (tipo === 'tabla') return <TablaWidget widget={widget} datos={datos} />;
+  if (tipo === 'podio') return <Podio widget={widget} datos={datos} />;
   if (tipo === 'kpi') return <Kpi widget={widget} datos={datos} tendencia={tendencia} />;
   if (tipo === 'indicador') return <Indicador widget={widget} datos={datos} />;
   if (tipo === 'kpis') return <PanelKpis widget={widget} datos={datos} />;
@@ -123,7 +159,7 @@ function TarjetaPestanas({ widget, datosDe, minuto, onAmpliar }) {
       <header className="tarjeta-cabecera">
         <div className="grupo-pestanas" role="tablist" aria-label={widget.titulo}>
           {widget.miembros.map((x) => (
-            <button key={x.id} type="button" role="tab" aria-selected={x.id === m.id} className={`grupo-pestana${x.id === m.id ? ' activa' : ''}`} onClick={() => setActiva(x.id)} title={x.titulo}>{x.config?.pestana || x.titulo}</button>
+            <button key={x.id} type="button" role="tab" aria-selected={x.id === m.id} className={`grupo-pestana${x.id === m.id ? ' activa' : ''}`} onClick={() => setActiva(x.id)} title={x.titulo}>{x.config?.tarjeta_pestana || x.titulo}</button>
           ))}
         </div>
         <div className="tarjeta-acciones">
@@ -170,7 +206,7 @@ export default function WidgetCard({ widget, datos, datosDe, minuto, editando, o
     <section className={`tarjeta${cfg.transparente ? ' tarjeta-transparente' : ''}${widget.tipo === 'texto' ? ' tarjeta-texto' : ''}${widget.tipo === 'imagen' ? ' tarjeta-imagen' : ''}`}>
       <header className="tarjeta-cabecera">
         <h3 title={widget.titulo}>{widget.titulo}</h3>
-        {editando && cfg.grupo && <span className="chip-grupo" title="Esta tarjeta se verá con pestañas">▤ {cfg.grupo}</span>}
+        {editando && cfg.tarjeta_grupo && <span className="chip-grupo" title="Esta tarjeta se verá con pestañas">▤ {cfg.tarjeta_grupo}</span>}
         {cfg.descripcion && <span className="info" title={cfg.descripcion} aria-label={cfg.descripcion} tabIndex={0}>ⓘ</span>}
         <div className="tarjeta-acciones">
           {minuto && widget.tipo !== 'texto' && widget.tipo !== 'imagen' && <time className="tarjeta-hora" title={`Datos actualizados a las ${hora(minuto)}`}>{hora(minuto).slice(0, 5)}</time>}
