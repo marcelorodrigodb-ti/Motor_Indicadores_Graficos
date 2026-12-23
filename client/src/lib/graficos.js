@@ -3,7 +3,7 @@ import { PALETAS } from './tema.js';
 
 // Color de la tarjeta donde va el gráfico: los separadores de porciones lo usan para verse como un hueco limpio (no como un marco oscuro).
 const marcoDe = () => (typeof document !== 'undefined' && getComputedStyle(document.documentElement).getPropertyValue('--superficie').trim()) || '#ffffff';
-import { PALETAS_GRAFICO, paletaGlobal, fuenteActual, fondoActual } from './apariencia.js';
+import { PALETAS_GRAFICO, paletaGlobal, fuenteActual, fondoActual, FUENTES } from './apariencia.js';
 
 // ---------------------------------------------------------------- Tipos de visualización
 export const GRUPOS_TIPO = ['Series', 'Proporciones', 'Indicadores', 'Datos', 'Contenido'];
@@ -230,7 +230,9 @@ export function colorDe(cfg, nombre, i, paleta) {
 // Color de un valor: según umbrales si el widget lo pide (si no, null).
 export const colorPorValor = (v, cfg) => (cfg?.modo_color === 'umbrales' ? colorUmbral(v, cfg) : cfg?.modo_color === 'fijo' ? cfg.color_fijo || null : null);
 
-const ESCALA_LETRA = { chica: 0.82, normal: 1, grande: 1.25, enorme: 1.6 };
+const ESCALA_LETRA = { minima: 0.68, chica: 0.82, normal: 1, grande: 1.25, enorme: 1.6, gigante: 2.1 };
+// Fuente propia del widget (si no tiene, la de la apariencia general).
+export const fuenteDe = (cfg) => FUENTES.find((f) => f.valor === cfg?.fuente)?.pila || null;
 export const escalaLetra = (cfg) => ESCALA_LETRA[cfg?.tam_letra] ?? 1;
 
 // ---------------------------------------------------------------- Opciones de ECharts
@@ -247,7 +249,7 @@ function ctxDe(widget, tema) {
   return {
     c, cfg, esc, paleta, f: (v) => formatear(v, cfg), tema,
     letra: Math.round(12 * esc),
-    base: { color: paleta, textStyle: { color: c.texto, fontFamily: fuenteActual(), fontSize: Math.round(12 * esc) }, animationDuration: 300 },
+    base: { color: paleta, textStyle: { color: c.texto, fontFamily: fuenteDe(cfg) || fuenteActual(), fontSize: Math.round(12 * esc) }, animationDuration: 300 },
   };
 }
 const tooltipDe = (x, extra) => (x.cfg.tooltip === 'oculto'
@@ -570,18 +572,23 @@ function medidor(widget, datos, x) {
   const u = umbralesDe(cfg);
   const zonas = cfg.modo_color === 'umbrales' && u.length;
   const bandas = zonas ? u.map((t, i) => [Math.min(1, Math.max(0, ((u[i + 1]?.valor ?? max) - min) / (max - min))), t.color]) : null;
-  const acento = colorDe(cfg, valor, 0, x.paleta);
+  const acento = (zonas && colorUmbral(v, cfg)) || colorDe(cfg, valor, 0, x.paleta);
+  // Estilo: «relleno» (el arco se pinta hasta el valor, sin números) o «aguja» (como un velocímetro, con zonas de color).
+  const aguja = cfg.medidor_estilo === 'aguja';
+  const escala = cfg.medidor_escala || 'ninguna'; // ninguna | extremos (solo mínimo y máximo) | completa
+  const franjas = bandas || [[0.5, '#4fc9a2'], [0.8, '#f0b266'], [1, '#ee8294']];
   return {
     ...x.base,
     series: [{
-      type: 'gauge', min, max, startAngle: 210, endAngle: -30, radius: '92%', center: ['50%', '58%'],
-      progress: { show: !zonas, width: 14, roundCap: true, itemStyle: { color: acento } },
-      axisLine: { roundCap: true, lineStyle: { width: 14, color: bandas || [[1, x.c.linea]] } },
-      axisTick: { show: false }, splitLine: { show: false },
-      axisLabel: { color: x.c.texto, distance: 20, fontSize: Math.max(9, x.letra - 2), formatter: (n) => compacto(n) },
-      pointer: { show: !!zonas, length: '56%', width: 5, itemStyle: { color: x.c.textoTip } }, anchor: { show: !!zonas, size: 8, itemStyle: { color: x.c.textoTip } },
-      title: { show: true, offsetCenter: [0, '60%'], color: x.c.texto, fontSize: x.letra },
-      detail: { valueAnimation: true, offsetCenter: [0, zonas ? '34%' : '10%'], fontSize: Math.round(26 * x.esc), fontWeight: 700, color: (zonas && colorUmbral(v, cfg)) || x.c.textoTip, formatter: (n) => x.f(n) },
+      type: 'gauge', min, max, startAngle: 210, endAngle: -30, radius: '92%', center: ['50%', '58%'], splitNumber: escala === 'completa' ? 5 : 1,
+      progress: { show: !aguja, width: 16, roundCap: true, itemStyle: { color: acento } },
+      axisLine: { roundCap: !aguja, lineStyle: { width: aguja ? 12 : 16, color: aguja ? franjas : [[1, x.c.linea]] } },
+      axisTick: { show: aguja && escala === 'completa', distance: -12, length: 4, lineStyle: { color: x.c.fondoTip, width: 1 } },
+      splitLine: { show: aguja && escala !== 'ninguna', distance: -14, length: 12, lineStyle: { color: x.c.fondoTip, width: 2 } },
+      axisLabel: { show: escala !== 'ninguna', color: x.c.texto, distance: aguja ? 18 : 20, fontSize: Math.max(9, x.letra - 2), formatter: (n) => compacto(n) },
+      pointer: { show: aguja, length: '60%', width: 6, itemStyle: { color: x.c.textoTip } }, anchor: { show: aguja, size: 10, itemStyle: { color: x.c.textoTip } },
+      title: { show: true, offsetCenter: [0, '66%'], color: x.c.texto, fontSize: x.letra },
+      detail: { valueAnimation: true, offsetCenter: [0, aguja ? '38%' : '12%'], fontSize: Math.round(26 * x.esc), fontWeight: 700, color: acento === colorDe(cfg, valor, 0, x.paleta) ? x.c.textoTip : acento, formatter: (n) => x.f(n) },
       data: [{ value: v, name: valor }],
     }],
   };

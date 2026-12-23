@@ -3,7 +3,7 @@ import Grafico from './Grafico.jsx';
 import TablaWidget from './TablaWidget.jsx';
 import Texto from './Texto.jsx';
 import ImagenWidget from './ImagenWidget.jsx';
-import { opcionGrafico, opcionTendencia, dibujaConECharts, datosKpi, datosIndicador, datosKpis, datosEstado, datosPodio, escalaLetra, formatear } from '../lib/graficos.js';
+import { opcionGrafico, opcionTendencia, dibujaConECharts, datosKpi, datosIndicador, datosKpis, datosEstado, datosPodio, escalaLetra, fuenteDe, formatear } from '../lib/graficos.js';
 import { useTema } from '../lib/tema.js';
 import { useApariencia } from '../lib/apariencia.js';
 
@@ -203,7 +203,7 @@ export default function WidgetCard({ widget, datos, datosDe, minuto, editando, o
   if (widget.tipo === 'grupo') return <TarjetaPestanas widget={widget} datosDe={datosDe} minuto={minuto} onAmpliar={onAmpliar} />;
   const cfg = widget.config || {};
   return (
-    <section className={`tarjeta${cfg.transparente ? ' tarjeta-transparente' : ''}${widget.tipo === 'texto' ? ' tarjeta-texto' : ''}${widget.tipo === 'imagen' ? ' tarjeta-imagen' : ''}`}>
+    <section style={{ ...(fuenteDe(cfg) ? { fontFamily: fuenteDe(cfg) } : {}), '--kt': escalaLetra(cfg) }} className={`tarjeta${cfg.transparente ? ' tarjeta-transparente' : ''}${widget.tipo === 'texto' ? ' tarjeta-texto' : ''}${widget.tipo === 'imagen' ? ' tarjeta-imagen' : ''}`}>
       <header className="tarjeta-cabecera">
         <h3 title={widget.titulo}>{widget.titulo}</h3>
         {editando && cfg.tarjeta_grupo && <span className="chip-grupo" title="Esta tarjeta se verá con pestañas">▤ {cfg.tarjeta_grupo}</span>}

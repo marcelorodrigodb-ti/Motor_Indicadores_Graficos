@@ -4,7 +4,7 @@ import {
   TIPOS, GRUPOS_TIPO, TAMANO_INICIAL, UNIDADES, AGREGACIONES, OPCIONES_LEYENDA, UMBRALES_INICIALES, UMBRALES_SEMAFORO,
   etiquetaTipo, columnasDe, SIN_CONSULTA, ZONAS_RELOJ,
 } from '../lib/graficos.js';
-import { PALETAS_GRAFICO } from '../lib/apariencia.js';
+import { PALETAS_GRAFICO, FUENTES } from '../lib/apariencia.js';
 import { CuerpoWidget } from './WidgetCard.jsx';
 import IconoTipo from './IconoTipo.jsx';
 import ConstructorConsultas from './ConstructorConsultas.jsx';
@@ -32,7 +32,7 @@ const ETIQUETA_CATEGORIA = {
   tiempo: 'Columna de fecha', torta: 'Categoría (cada parte)', anillo: 'Categoría (cada parte)', embudo: 'Etapa', arbol: 'Categoría', barra_medidor: 'Nombre de cada barra',
   estado: 'Nombre de cada celda', mapa_calor: 'Eje X (columnas)', radar: 'Nombre de cada serie',
 };
-const TAMANOS_LETRA = [['', 'Automático'], ['chica', 'Chica'], ['normal', 'Normal'], ['grande', 'Grande'], ['enorme', 'Muy grande']];
+const TAMANOS_LETRA = [['', 'Automático'], ['minima', 'Mínima'], ['chica', 'Chica'], ['normal', 'Normal'], ['grande', 'Grande'], ['enorme', 'Muy grande'], ['gigante', 'Gigante']];
 
 const configInicial = () => ({
   categoria: '', valores: [], valor: '', formato: 'numero', agregacion: 'primera', umbrales: [], modo_color: 'paleta', leyenda: { mostrar: true, posicion: 'abajo', valores: [] }, tooltip: 'todas',
@@ -250,6 +250,7 @@ export default function EditorPanel({ origenes, inicial, nombreTablero, gruposEx
   </div>);
   op('Panel', 'Alto (unidades de 14 px)', <input type="number" min={10} max={120} value={alto} onChange={(e) => setAlto(Math.min(120, Math.max(10, Number(e.target.value) || 10)))} />);
   if (tipo !== 'imagen') op('Panel', 'Tamaño de letra', sel('tam_letra', TAMANOS_LETRA));
+  if (tipo !== 'imagen') op('Panel', 'Fuente del texto', sel('fuente', [['', 'La de la apariencia general'], ...FUENTES.map((f) => [f.valor, f.etiqueta])]));
 
   if (tipo === 'reloj') {
     op('Reloj', 'Zona horaria', <Selector value={config.reloj_zona || ''} onChange={(ev) => cfg({ reloj_zona: ev.target.value })}>{ZONAS_RELOJ.map(([v, t]) => <option key={v} value={v}>{t}</option>)}</Selector>);
@@ -281,6 +282,10 @@ export default function EditorPanel({ origenes, inicial, nombreTablero, gruposEx
       op('Datos', 'Eje Y', columnas ? columnaSel('y', numericas) : sinColumnas);
       op('Datos', tipo === 'burbujas' ? 'Tamaño de la burbuja' : 'Tamaño del punto', columnas ? columnaSel('tamano', numericas, true) : sinColumnas);
       op('Datos', 'Agrupar por', columnas ? columnaSel('grupo', columnas, true) : sinColumnas);
+    }
+    if (tipo === 'medidor') {
+      op('Gráfico', 'Estilo del medidor', sel('medidor_estilo', [['relleno', 'Relleno de color hasta el valor'], ['aguja', 'Aguja estilo velocímetro']], 'relleno'));
+      op('Gráfico', 'Números de la escala', sel('medidor_escala', [['ninguna', 'Sin números'], ['extremos', 'Solo mínimo y máximo'], ['completa', 'Escala completa']], 'ninguna'));
     }
     if (tipo === 'combinado') {
       op('Datos', 'Columnas que van como línea', columnas ? (

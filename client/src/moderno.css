@@ -1067,3 +1067,7 @@ input.interruptor:disabled { opacity: 0.45; cursor: not-allowed; }
 .login-tarjeta .interruptor-pista { background: #cfd8e8 !important; }
 
 .ed-medida { display: flex; gap: 8px; } .ed-medida input { width: 80px; flex: none; } .ed-medida > * { min-width: 0; }
+
+/* Letra de cada widget: el título también sigue el tamaño elegido */
+.tarjeta-cabecera h3 { font-size: calc(clamp(0.78rem, 0.55rem + 1.6cqw, 0.98rem) * var(--kt, 1)); }
+.tarjeta .tarjeta-hora { font-size: calc(0.72rem * min(var(--kt, 1), 1.3)); }

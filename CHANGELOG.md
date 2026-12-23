@@ -1,5 +1,9 @@
 # Cambios
 
+## 1.0.36
+- **Letra de cada widget:** nueva opción «Fuente del texto» (moderna, Apple, redondeada, técnica, editorial o compacta) y «Tamaño de letra» ampliado (mínima a gigante). El tamaño también agranda el título de la tarjeta.
+- **Medidor:** nuevo «Estilo del medidor» (relleno de color hasta el valor, o aguja estilo velocímetro con zonas de color) y «Números de la escala» (sin números, solo mínimo y máximo, o completa). Por defecto ya no muestra los números de 10 en 10.
+
 ## 1.0.35
 - **Rejilla fina en el diseño de los paneles:** ahora hay 48 columnas y filas de 14 px (antes 12 columnas y filas de 70 px), así que un widget se puede agrandar o achicar de a poco y moverlo con más precisión. En el editor, Ancho (de 48) y Alto (unidades de 14 px) son números, con medidas rápidas.
 - Los tableros guardados se convierten solos al arrancar, sin cambiar cómo se ven; antes de convertir se deja una copia en la carpeta de datos (`respaldo-paneles-antes-rejilla-fina-….json`). Los archivos exportados con la rejilla anterior se convierten al importarlos.
