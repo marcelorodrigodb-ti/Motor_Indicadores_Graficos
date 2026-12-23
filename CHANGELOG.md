@@ -1,5 +1,8 @@
 # Cambios
 
+## 1.0.45
+- Panel con varias pestañas: selector «Rotación» (apagada, 10, 20 o 30 s). En pantalla completa el panel cambia solo de pestaña; cada panel recuerda su intervalo en el navegador.
+
 ## 1.0.44
 - Panel: botón «Pantalla completa» junto a Editar. Oculta el menú y la barra superior y deja solo el panel; se sale con el mismo botón o con Esc.
 

@@ -49,6 +49,17 @@ export default function PanelVer() {
     document.addEventListener('fullscreenchange', cambio);
     return () => { document.removeEventListener('fullscreenchange', cambio); document.documentElement.classList.remove('modo-pantalla'); };
   }, []);
+  // Rotación automática entre las pestañas del panel (solo en pantalla completa); cada panel recuerda su intervalo en este navegador.
+  const [rotacion, setRotacion] = useState(() => Number(localStorage.getItem(`mg_rotacion_${id}`)) || 0);
+  const elegirRotacion = (s) => { setRotacion(s); if (s) localStorage.setItem(`mg_rotacion_${id}`, String(s)); else localStorage.removeItem(`mg_rotacion_${id}`); };
+  const idsPestanas = (panel?.pestanas || []).map((x) => x.id).join('|');
+  useEffect(() => {
+    if (!rotacion || !pantallaCompleta || !idsPestanas) return undefined;
+    const lista = idsPestanas.split('|');
+    if (lista.length < 2) return undefined;
+    const t = setInterval(() => setPestana((actual) => lista[(Math.max(0, lista.indexOf(actual)) + 1) % lista.length]), rotacion * 1000);
+    return () => clearInterval(t);
+  }, [rotacion, pantallaCompleta, idsPestanas]);
   const alternarPantallaCompleta = () => {
     if (document.fullscreenElement) document.exitFullscreen?.(); else document.documentElement.requestFullscreen?.().catch(() => {});
   };
@@ -273,6 +284,11 @@ export default function PanelVer() {
             ) : (
               <>
                 {panel.mi_nivel === 'propietario' && puedeEditar && <button className="btn btn-secundario btn-icono" onClick={() => setConfigurando(true)}><IconoConfig /> Configuración</button>}
+                {(panel.pestanas?.length || 0) > 1 && (
+                  <select className="btn btn-secundario" value={rotacion} onChange={(e) => elegirRotacion(Number(e.target.value))} title="Al ver el panel a pantalla completa, cambia solo de pestaña" aria-label="Rotación automática de pestañas">
+                    <option value={0}>Rotación: apagada</option><option value={10}>Rotar cada 10 s</option><option value={20}>Rotar cada 20 s</option><option value={30}>Rotar cada 30 s</option>
+                  </select>
+                )}
                 <button className="btn btn-secundario" onClick={alternarPantallaCompleta} title="Ver el panel a pantalla completa (Esc para salir)">{pantallaCompleta ? 'Salir de pantalla completa' : '⛶ Pantalla completa'}</button>
                 {puedeEditar && <button className="btn btn-secundario" onClick={() => setEditando(true)}>Editar</button>}
               </>
