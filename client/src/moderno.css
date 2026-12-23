@@ -1077,3 +1077,8 @@ input.interruptor:disabled { opacity: 0.45; cursor: not-allowed; }
 .tarjeta-sin-titulo .tarjeta-cabecera { position: absolute; top: 4px; right: 6px; left: auto; z-index: 3; padding: 0; border: 0; background: transparent; opacity: 0; transition: opacity .15s; }
 .tarjeta-sin-titulo:hover .tarjeta-cabecera { opacity: 1; }
 .tarjeta-sin-titulo .tarjeta-cabecera h3, .tarjeta-sin-titulo .tarjeta-cabecera .tarjeta-hora, .tarjeta-sin-titulo .tarjeta-cabecera .info { display: none; }
+
+/* Pantalla completa dentro de un panel: sin menú lateral ni barra superior. */
+.modo-pantalla .app-lateral, .modo-pantalla .app-lateral.colapsado { grid-template-columns: minmax(0, 1fr); }
+.modo-pantalla .lateral, .modo-pantalla .superior, .modo-pantalla .lateral-velo { display: none; }
+.modo-pantalla .contenido { max-width: none; }

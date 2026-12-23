@@ -1,5 +1,8 @@
 # Cambios
 
+## 1.0.44
+- Panel: botón «Pantalla completa» junto a Editar. Oculta el menú y la barra superior y deja solo el panel; se sale con el mismo botón o con Esc.
+
 ## 1.0.43
 - Widgets: nueva opción «Ocultar el título del widget». En la vista normal no se ve la cabecera (el botón de ampliar aparece al pasar el mouse); al editar el panel el título sigue visible para poder moverlo.
 

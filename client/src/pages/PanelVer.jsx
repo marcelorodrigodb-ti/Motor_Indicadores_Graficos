@@ -39,6 +39,19 @@ export default function PanelVer() {
   const [datos, setDatos] = useState({}); // id de widget -> datos
   const [minuto, setMinuto] = useState(null);
   const [proxima, setProxima] = useState(null); // cuándo el servidor vuelve a leer los datos
+  const [pantallaCompleta, setPantallaCompleta] = useState(!!document.fullscreenElement);
+  useEffect(() => {
+    const cambio = () => {
+      const si = !!document.fullscreenElement;
+      setPantallaCompleta(si);
+      document.documentElement.classList.toggle('modo-pantalla', si);
+    };
+    document.addEventListener('fullscreenchange', cambio);
+    return () => { document.removeEventListener('fullscreenchange', cambio); document.documentElement.classList.remove('modo-pantalla'); };
+  }, []);
+  const alternarPantallaCompleta = () => {
+    if (document.fullscreenElement) document.exitFullscreen?.(); else document.documentElement.requestFullscreen?.().catch(() => {});
+  };
   const [editando, setEditando] = useState(!!ubicacion.state?.editar && rolEdita);
   const [sucio, setSucio] = useState(false);
   const [formulario, setFormulario] = useState(null); // null | { tipo } (nuevo) | widget
@@ -260,6 +273,7 @@ export default function PanelVer() {
             ) : (
               <>
                 {panel.mi_nivel === 'propietario' && puedeEditar && <button className="btn btn-secundario btn-icono" onClick={() => setConfigurando(true)}><IconoConfig /> Configuración</button>}
+                <button className="btn btn-secundario" onClick={alternarPantallaCompleta} title="Ver el panel a pantalla completa (Esc para salir)">{pantallaCompleta ? 'Salir de pantalla completa' : '⛶ Pantalla completa'}</button>
                 {puedeEditar && <button className="btn btn-secundario" onClick={() => setEditando(true)}>Editar</button>}
               </>
             )}
