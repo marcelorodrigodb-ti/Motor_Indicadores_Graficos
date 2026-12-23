@@ -47,7 +47,9 @@ export default function ConfiguracionPanel({ panelId, nombre: nombreInicial, ini
   const [nombre, setNombre] = useState(nombreInicial || '');
   const [descripcion, setDescripcion] = useState('');
   const [actualizar, setActualizar] = useState(1);
-  const [general, setGeneral] = useState({ nombre: nombreInicial || '', descripcion: '', actualizar: 1 });
+  const [grupo, setGrupo] = useState('');
+  const [grupos, setGrupos] = useState([]); // grupos que ya existen, para sugerirlos
+  const [general, setGeneral] = useState({ nombre: nombreInicial || '', descripcion: '', actualizar: 1, grupo: '' });
   const caja = useRef(null);
 
   useEffect(() => {
@@ -63,7 +65,9 @@ export default function ConfiguracionPanel({ panelId, nombre: nombreInicial, ini
       setNombre(a.nombre);
       setDescripcion(a.descripcion);
       setActualizar(a.actualizar_min ?? 1);
-      setGeneral({ nombre: a.nombre, descripcion: a.descripcion, actualizar: a.actualizar_min ?? 1 });
+      setGrupo(a.grupo || '');
+      setGeneral({ nombre: a.nombre, descripcion: a.descripcion, actualizar: a.actualizar_min ?? 1, grupo: a.grupo || '' });
+      get('/paneles').then((r) => setGrupos([...new Set(r.paneles.map((p) => p.grupo).filter(Boolean))].sort((x, y) => x.localeCompare(y, 'es')))).catch(() => {});
       setCargando(false);
     }).catch((err) => { if (vivo) { setError(err.message); setCargando(false); } });
     return () => { vivo = false; };
@@ -80,7 +84,7 @@ export default function ConfiguracionPanel({ panelId, nombre: nombreInicial, ini
   const resumen = resumenDe(filas);
 
   const sucioPermisos = !cargando && !!info && firma(visibilidad, elegidos) !== guardados;
-  const sucioGeneral = !cargando && !!info && (nombre !== general.nombre || descripcion !== general.descripcion || actualizar !== general.actualizar);
+  const sucioGeneral = !cargando && !!info && (nombre !== general.nombre || descripcion !== general.descripcion || actualizar !== general.actualizar || grupo.trim() !== general.grupo);
 
   const poner = (id, nivel) => { setAviso(''); setElegidos((e) => { const n = { ...e }; if (nivel) n[id] = nivel; else delete n[id]; return n; }); };
   const cambiarVisibilidad = (v) => { setAviso(''); setVisibilidad(v); };
@@ -100,11 +104,11 @@ export default function ConfiguracionPanel({ panelId, nombre: nombreInicial, ini
     const d = descripcion.trim();
     setGuardando(true); setError(''); setAviso('');
     try {
-      await patch(`/paneles/${panelId}`, { nombre: n, descripcion: d, actualizar_min: actualizar });
-      setNombre(n); setDescripcion(d);
-      setGeneral({ nombre: n, descripcion: d, actualizar });
+      await patch(`/paneles/${panelId}`, { nombre: n, descripcion: d, actualizar_min: actualizar, grupo: grupo.trim() });
+      setNombre(n); setDescripcion(d); setGrupo(grupo.trim());
+      setGeneral({ nombre: n, descripcion: d, actualizar, grupo: grupo.trim() });
       setInfo((i) => ({ ...i, modificado: new Date().toISOString().slice(0, 19).replace('T', ' ') })); // misma hora (UTC) que guarda el servidor
-      onCambio?.({ nombre: n, descripcion: d, actualizar_min: actualizar });
+      onCambio?.({ nombre: n, descripcion: d, actualizar_min: actualizar, grupo: grupo.trim() });
       setAviso('Datos guardados.');
     } catch (e) { setError(e.message); } finally { setGuardando(false); }
   }
@@ -198,6 +202,11 @@ export default function ConfiguracionPanel({ panelId, nombre: nombreInicial, ini
         <label>Descripción
           <textarea rows={3} maxLength={300} value={descripcion} placeholder="Para qué sirve este panel (opcional)" onChange={(e) => { setAviso(''); setDescripcion(e.target.value); }} />
           <small className="ayuda cfg-contador">{descripcion.length} / 300</small>
+        </label>
+        <label>Grupo
+          <input list="grupos-paneles" value={grupo} maxLength={40} placeholder="Ej.: Producción, Calidad, TI (vacío = sin grupo)" onChange={(e) => { setAviso(''); setGrupo(e.target.value); }} />
+          <datalist id="grupos-paneles">{[...new Set([...grupos, "Producción", "Stock", "Calidad", "Personal", "Otros"])].map((g) => <option key={g} value={g} />)}</datalist>
+          <small className="ayuda">En la lista de Paneles, los tableros se ordenan por sectores según su grupo.</small>
         </label>
         <div className="cfg-bloque">
           <label>Actualización de los datos

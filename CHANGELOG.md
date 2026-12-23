@@ -1,5 +1,8 @@
 # Cambios
 
+## 1.0.11
+- **Grupos de paneles:** la lista de Paneles tiene una fila de pestañas («Todos», cada grupo y «Sin grupo»). Cada panel se mueve a un grupo con el botón «Grupo» de su tarjeta o desde Configuración > General. Se sugieren Producción, Stock, Calidad, Personal y Otros. «Todos» siempre muestra todos los paneles.
+
 ## 1.0.10
 - Al editar un tablero, cada tarjeta tiene el botón **«+ Pestaña»**: la convierte en tarjeta con pestañas y abre el editor para el gráfico de la pestaña nueva. Las tarjetas con pestañas muestran una etiqueta con su nombre.
 

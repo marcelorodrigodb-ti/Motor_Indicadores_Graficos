@@ -796,3 +796,20 @@ input.interruptor:disabled { opacity: 0.45; cursor: not-allowed; }
 
 .icono-pestana { width: auto !important; padding: 0 10px; font-size: 0.74rem !important; font-weight: 650; color: var(--primario) !important; border: 1px solid color-mix(in srgb, var(--primario) 45%, transparent) !important; border-radius: 999px !important; white-space: nowrap; }
 .chip-grupo { font-size: 0.7rem; font-weight: 650; padding: 2px 8px; border-radius: 999px; background: color-mix(in srgb, var(--primario) 14%, transparent); color: var(--primario); white-space: nowrap; max-width: 40%; overflow: hidden; text-overflow: ellipsis; }
+
+/* Lista de paneles por grupos */
+.grupo-seccion { margin-top: 22px; }
+.grupo-titulo { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 10px; width: 100%; cursor: pointer; padding: 8px 4px; margin-bottom: 12px; border-bottom: 1px solid var(--borde); }
+.grupo-titulo:focus-visible { outline: 2px solid var(--primario); border-radius: 6px; }
+.grupo-flecha { color: var(--suave); width: 14px; }
+.grupo-nombre { font-size: 1.02rem; font-weight: 700; letter-spacing: -0.01em; }
+.grupo-cuenta { font-size: 0.74rem; font-weight: 650; padding: 1px 9px; border-radius: 999px; background: color-mix(in srgb, var(--primario) 14%, transparent); color: var(--primario); }
+.grupo-pestanas-lista { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 16px; }
+.grupo-tab { all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 999px; border: 1px solid var(--borde); background: var(--superficie); color: var(--suave); font-size: 0.86rem; font-weight: 600; }
+.grupo-tab span { font-size: 0.72rem; padding: 0 7px; border-radius: 999px; background: var(--campo); }
+.grupo-tab:hover { color: var(--texto); border-color: var(--primario); }
+.grupo-tab.activa { background: var(--primario); border-color: var(--primario); color: #fff; }
+.grupo-tab.activa span { background: rgba(255, 255, 255, 0.22); }
+.grupo-tab:focus-visible { outline: 2px solid var(--primario); outline-offset: 2px; }
+.mover-grupo { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 12px; border-top: 1px solid var(--borde); }
+.mover-grupo input { flex: 1 1 160px; min-width: 0; }
