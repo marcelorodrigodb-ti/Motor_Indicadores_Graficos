@@ -1,5 +1,8 @@
 # Cambios
 
+## 1.0.12
+- **Paneles rediseñado:** portada con saludo, buscador, filtros (Todos, Favoritos, Públicos, Privados, Puedo editar), grupos, tarjetas con franja de color, estrella de favorito y «Abrir →». Tres formas de verlos: tarjetas, con vista previa y lista. Las acciones (Configuración, Mover a un grupo, Duplicar, Exportar, Eliminar) están en el menú «⋯». Los favoritos se guardan en cada navegador.
+
 ## 1.0.11
 - **Grupos de paneles:** la lista de Paneles tiene una fila de pestañas («Todos», cada grupo y «Sin grupo»). Cada panel se mueve a un grupo con el botón «Grupo» de su tarjeta o desde Configuración > General. Se sugieren Producción, Stock, Calidad, Personal y Otros. «Todos» siempre muestra todos los paneles.
 

@@ -34,7 +34,6 @@ export default function Paneles() {
   const [creando, setCreando] = useState(false);
   const [importando, setImportando] = useState(false);
   const [configurando, setConfigurando] = useState(null); // tablero
-  const [filtroDueno, setFiltroDueno] = useState('todos'); // todos | mios | conmigo
   const [origenes, setOrigenes] = useState([]);
   const [tipos, setTipos] = useState([]);
   const [buscar, setBuscar] = useState('');
@@ -76,84 +75,123 @@ export default function Paneles() {
     try { descargar((await get(`/paneles/${p.id}/exportar`)).tablero); setAviso(`«${p.nombre}» se guardó como archivo. No incluye claves ni direcciones de servidores.`); } catch (err) { setError(err.message); }
   }
 
-  const visibles = useMemo(() => {
-    const q = buscar.trim().toLowerCase();
-    return (paneles || [])
-      .filter((p) => (filtroDueno === 'mios' ? p.mi_nivel === 'propietario' && p.propietario === usuario.usuario : filtroDueno === 'conmigo' ? p.propietario !== usuario.usuario : true))
-      .filter((p) => !q || `${p.nombre} ${p.descripcion}`.toLowerCase().includes(q)).sort(ORDENES[orden].comparar);
-  }, [paneles, buscar, orden, filtroDueno, usuario]);
+  // Favoritos: se guardan en este navegador, por persona.
+  const claveFav = `mg_fav_paneles_${usuario.usuario}`;
+  const [favoritos, setFavoritos] = useState(() => { try { return new Set(JSON.parse(localStorage.getItem(claveFav) || '[]')); } catch { return new Set(); } });
+  const alternarFav = (id) => setFavoritos((f) => { const n = new Set(f); if (n.has(id)) n.delete(id); else n.add(id); localStorage.setItem(claveFav, JSON.stringify([...n])); return n; });
+  const [filtro, setFiltro] = useState('todos'); // todos | favoritos | publicos | privados | editar
+  const [vista, setVista] = useState(() => localStorage.getItem('mg_vista_paneles') || 'tarjetas'); // tarjetas | previa | lista
+  const elegirVista = (v) => { setVista(v); localStorage.setItem('mg_vista_paneles', v); };
+  const [menuId, setMenuId] = useState(null);
+  const [grupoVista, setGrupoVista] = useState('__todos'); // '__todos' | '__sin' | nombre del grupo
+  const [moviendo, setMoviendo] = useState(null);
+  const [nuevoGrupo, setNuevoGrupo] = useState('');
 
-  // Etiqueta de quién lo ve, para reconocer de un vistazo qué está compartido.
-  const alcance = (p) => (p.visibilidad === 'lectura' ? 'Todos lo ven' : p.visibilidad === 'edicion' ? 'Todos lo ven · editores editan' : p.n_compartidos > 0 ? `Compartido con ${p.n_compartidos}` : 'Privado');
-
-  // Sectores por grupo (se define en Configuración > General). Sin ningún grupo, la lista se ve plana como siempre.
+  const esPublico = (p) => p.visibilidad !== 'privado';
+  const FILTROS = [
+    ['todos', 'Todos', () => true],
+    ['favoritos', 'Favoritos', (p) => favoritos.has(p.id)],
+    ['publicos', 'Públicos', esPublico],
+    ['privados', 'Privados', (p) => !esPublico(p)],
+    ['editar', 'Puedo editar', (p) => p.mi_nivel !== 'ver'],
+  ];
   const nombresGrupos = useMemo(() => [...new Set((paneles || []).map((p) => p.grupo).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' })), [paneles]);
   const haySinGrupo = (paneles || []).some((p) => !p.grupo);
-  const [grupoVista, setGrupoVista] = useState('__todos'); // '__todos' | '__sin' | nombre del grupo
-  const [moviendo, setMoviendo] = useState(null); // panel al que se le está eligiendo grupo
-  const [nuevoGrupo, setNuevoGrupo] = useState('');
+  const sugeridos = [...new Set([...nombresGrupos, 'Producción', 'Stock', 'Calidad', 'Personal', 'Otros'])];
+
+  const visibles = useMemo(() => {
+    const q = buscar.trim().toLowerCase();
+    const pasa = FILTROS.find((f) => f[0] === filtro)[2];
+    return (paneles || [])
+      .filter(pasa)
+      .filter((p) => grupoVista === '__todos' || (grupoVista === '__sin' ? !p.grupo : p.grupo === grupoVista))
+      .filter((p) => !q || `${p.nombre} ${p.descripcion} ${p.grupo || ''}`.toLowerCase().includes(q)).sort(ORDENES[orden].comparar);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [paneles, buscar, orden, filtro, grupoVista, favoritos]);
+
   async function moverA(p, g) {
     setError(''); setAviso('');
     try { await patch(`/paneles/${p.id}`, { grupo: g.trim() }); setMoviendo(null); setAviso(g.trim() ? `«${p.nombre}» está ahora en el grupo «${g.trim()}».` : `«${p.nombre}» salió de su grupo.`); cargar(); } catch (err) { setError(err.message); }
   }
-  const visiblesGrupo = visibles.filter((x) => grupoVista === '__todos' || (grupoVista === '__sin' ? !x.grupo : x.grupo === grupoVista));
-  // Grupos que se ofrecen siempre, además de los que ya existen.
-  const sugeridos = [...new Set([...nombresGrupos, 'Producción', 'Stock', 'Calidad', 'Personal', 'Otros'])];
 
-  const tarjeta = (p) => (
-          <article key={p.id} className={`panel-resumen ${p.visibilidad === 'privado' && p.n_compartidos === 0 ? 'es-privado' : 'es-compartido'}`}>
-            <Link to={`/paneles/${p.id}`} className="panel-resumen-enlace">
-              <Miniatura bloques={p.miniatura} titulo={p.nombre} />
-              <div className="panel-resumen-texto">
-                <h3>{p.nombre}</h3>
-                <div className="etiquetas">
-                  <span className={`etiqueta ${p.visibilidad === 'privado' && p.n_compartidos === 0 ? 'etiqueta-privado' : 'etiqueta-compartido'}`}>{alcance(p)}</span>
-                  {p.propietario && p.propietario !== usuario.usuario && <span className="etiqueta">de {p.propietario}</span>}
-                  {p.mi_nivel === 'ver' && <span className="etiqueta">Solo lectura</span>}
-                </div>
-                <p>{p.descripcion || 'Sin descripción'}</p>
-                <div className="panel-datos">
-                  <span className="panel-dato d-widgets"><i />{p.n_widgets} {p.n_widgets === 1 ? 'widget' : 'widgets'}</span>
-                  {p.n_pestanas > 1 && <span className="panel-dato d-pestanas"><i />{p.n_pestanas} pestañas</span>}
-                  {p.n_variables > 0 && <span className="panel-dato d-filtros"><i />{p.n_variables} {p.n_variables === 1 ? 'filtro' : 'filtros'}</span>}
-                  <span className="panel-dato d-fecha">modificado {p.modificado}</span>
-                </div>
-              </div>
-            </Link>
-            {puedeEditar && p.mi_nivel !== 'ver' && (
-              <div className="panel-acciones">
-                {p.mi_nivel === 'propietario' && <button className="btn btn-secundario btn-chico btn-icono a-config" onClick={() => setConfigurando(p)}><IconoConfig tam={13} /> Configuración</button>}
-                {p.mi_nivel === 'propietario' && <button className="btn btn-secundario btn-chico" onClick={() => { setMoviendo(moviendo?.id === p.id ? null : p); setNuevoGrupo(p.grupo || ''); }} aria-expanded={moviendo?.id === p.id}>Grupo</button>}
-                <button className="btn btn-secundario btn-chico a-dup" onClick={() => duplicar(p)}>Duplicar</button>
-                <button className="btn btn-secundario btn-chico a-exp" onClick={() => exportar(p)}>Exportar</button>
-                {p.mi_nivel === 'propietario' && <button className="btn btn-peligro btn-chico" onClick={() => eliminar(p)} aria-label={`Eliminar ${p.nombre}`}>Eliminar</button>}
-              </div>
+  const alcance = (p) => (p.visibilidad === 'lectura' ? 'Público' : p.visibilidad === 'edicion' ? 'Público' : p.n_compartidos > 0 ? `Compartido (${p.n_compartidos})` : 'Privado');
+  const saludo = () => { const h = new Date().getHours(); return h < 12 ? 'Buenos días' : h < 20 ? 'Buenas tardes' : 'Buenas noches'; };
+  const COLORES = ['#7c5cdb', '#3b6fd8', '#2f9e6b', '#e5890a', '#1fa3b8', '#d6455d'];
+
+  const tarjeta = (p) => {
+    const color = COLORES[p.id % COLORES.length];
+    const gestiona = puedeEditar && p.mi_nivel !== 'ver';
+    return (
+      <article key={p.id} className={`pn-tarjeta pn-${vista}`} style={{ '--pn': color }}>
+        {vista === 'previa' && <Link to={`/paneles/${p.id}`} tabIndex={-1} aria-hidden="true"><Miniatura bloques={p.miniatura} titulo={p.nombre} /></Link>}
+        <div className="pn-cabeza">
+          <span className="pn-icono" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5" /><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5" /><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5" /><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5" /></svg></span>
+          <button type="button" className={`pn-fav${favoritos.has(p.id) ? ' activa' : ''}`} onClick={() => alternarFav(p.id)} aria-pressed={favoritos.has(p.id)} aria-label={favoritos.has(p.id) ? `Quitar ${p.nombre} de favoritos` : `Marcar ${p.nombre} como favorito`} title="Favorito">{favoritos.has(p.id) ? '★' : '☆'}</button>
+        </div>
+        <div className="pn-texto">
+          <h3><Link to={`/paneles/${p.id}`}>{p.nombre}</Link></h3>
+          <p>{p.descripcion || 'Sin descripción'}</p>
+        </div>
+        <div className="pn-pie">
+          <div className="pn-etiquetas">
+            <span className={`pn-chip ${esPublico(p) ? 'pn-publico' : ''}`}>{alcance(p)}</span>
+            <span className="pn-chip pn-rol">{p.mi_nivel === 'ver' ? 'Lectura' : 'Editor'}</span>
+            {p.grupo && <span className="pn-chip pn-grupo">{p.grupo}</span>}
+            {p.propietario && p.propietario !== usuario.usuario && <span className="pn-chip">de {p.propietario}</span>}
+          </div>
+          <div className="pn-acciones">
+            {gestiona && (
+              <span className="pn-menu-caja">
+                <button type="button" className="pn-mas" aria-haspopup="menu" aria-expanded={menuId === p.id} aria-label={`Más acciones de ${p.nombre}`} onClick={() => setMenuId(menuId === p.id ? null : p.id)}>⋯</button>
+                {menuId === p.id && (
+                  <div className="pn-menu" role="menu" onMouseLeave={() => setMenuId(null)}>
+                    {p.mi_nivel === 'propietario' && <button role="menuitem" onClick={() => { setMenuId(null); setConfigurando(p); }}>Configuración</button>}
+                    {p.mi_nivel === 'propietario' && <button role="menuitem" onClick={() => { setMenuId(null); setMoviendo(p); setNuevoGrupo(p.grupo || ''); }}>Mover a un grupo…</button>}
+                    <button role="menuitem" onClick={() => { setMenuId(null); duplicar(p); }}>Duplicar</button>
+                    <button role="menuitem" onClick={() => { setMenuId(null); exportar(p); }}>Exportar</button>
+                    {p.mi_nivel === 'propietario' && <button role="menuitem" className="peligro" onClick={() => { setMenuId(null); eliminar(p); }}>Eliminar</button>}
+                  </div>
+                )}
+              </span>
             )}
-            {moviendo?.id === p.id && (
-              <form className="mover-grupo" onSubmit={(e) => { e.preventDefault(); moverA(p, nuevoGrupo); }}>
-                <input list="grupos-lista" value={nuevoGrupo} maxLength={40} autoFocus placeholder="Elige o escribe un grupo" onChange={(e) => setNuevoGrupo(e.target.value)} aria-label="Grupo del panel" />
-                <datalist id="grupos-lista">{sugeridos.map((g) => <option key={g} value={g} />)}</datalist>
-                <button className="btn btn-primario btn-chico">Mover</button>
-                {p.grupo && <button type="button" className="btn btn-secundario btn-chico" onClick={() => moverA(p, '')}>Quitar del grupo</button>}
-              </form>
-            )}
-          </article>
-  );
+            <Link to={`/paneles/${p.id}`} className="pn-abrir">Abrir <span aria-hidden="true">→</span></Link>
+          </div>
+        </div>
+        {moviendo?.id === p.id && (
+          <form className="mover-grupo" onSubmit={(e) => { e.preventDefault(); moverA(p, nuevoGrupo); }}>
+            <input list="grupos-lista" value={nuevoGrupo} maxLength={40} autoFocus placeholder="Elige o escribe un grupo" onChange={(e) => setNuevoGrupo(e.target.value)} aria-label="Grupo del panel" />
+            <datalist id="grupos-lista">{sugeridos.map((g) => <option key={g} value={g} />)}</datalist>
+            <button className="btn btn-primario btn-chico">Mover</button>
+            {p.grupo && <button type="button" className="btn btn-secundario btn-chico" onClick={() => moverA(p, '')}>Quitar del grupo</button>}
+            <button type="button" className="btn btn-secundario btn-chico" onClick={() => setMoviendo(null)}>Cancelar</button>
+          </form>
+        )}
+      </article>
+    );
+  };
+
+  const IconoVista = ({ v }) => (v === 'tarjetas'
+    ? <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5" /><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5" /><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5" /><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5" /></svg>
+    : v === 'previa'
+      ? <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><rect x="3" y="4" width="18" height="10" rx="2" /><path d="M3 18h18M3 21h10" strokeLinecap="round" /></svg>
+      : <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01" /></svg>);
+  const NOMBRES_VISTA = { tarjetas: 'Tarjetas', previa: 'Con vista previa', lista: 'Lista' };
 
   return (
-    <div>
-      <div className="encabezado">
-        <div className="titulo-con-icono">
-          <span className="titulo-icono" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="7.5" height="7.5" rx="2" /><rect x="13.5" y="3" width="7.5" height="5" rx="2" /><rect x="3" y="13.5" width="7.5" height="7.5" rx="2" /><rect x="13.5" y="11" width="7.5" height="10" rx="2" /></svg></span>
-          <div><h1>Paneles</h1><p className="ayuda">Tableros con gráficos alimentados por tus orígenes de datos</p></div>
+    <div className="pn-pagina">
+      <section className="pn-hero">
+        <div>
+          <p className="pn-saludo">{saludo()}, {usuario.usuario}</p>
+          <h1>Tus paneles de indicadores</h1>
+          <p className="pn-sub">{paneles ? `Tienes ${paneles.length} ${paneles.length === 1 ? 'panel disponible' : 'paneles disponibles'}. Elige uno para ver los datos en vivo.` : 'Cargando…'}</p>
         </div>
-        {puedeEditar && !creando && (
-          <div className="acciones-encabezado">
-            <button className="btn btn-secundario" onClick={() => setImportando(true)}>Importar</button>
-            <button className="btn btn-primario" onClick={() => setCreando(true)}>+ Nuevo panel</button>
+        {puedeEditar && (
+          <div className="pn-hero-acciones">
+            <button className="pn-boton-claro pn-boton-sutil" onClick={() => setImportando(true)}>Importar</button>
+            <button className="pn-boton-claro" onClick={() => setCreando(true)}>+ Nuevo panel</button>
           </div>
         )}
-      </div>
+      </section>
       {error && <div className="error">{error}</div>}
       {aviso && <div className="aviso" role="status">{aviso}</div>}
       {creando && (
@@ -164,36 +202,42 @@ export default function Paneles() {
         </form>
       )}
       {paneles?.length > 0 && (
-        <div className="barra-galeria">
-          <input className="opciones-buscar buscador" placeholder="Buscar tablero…" value={buscar} onChange={(e) => setBuscar(e.target.value)} aria-label="Buscar tablero" />
-          <label className="orden">Ordenar por
-            <Selector value={orden} onChange={(e) => setOrden(e.target.value)}>
-              {Object.entries(ORDENES).map(([k, o]) => <option key={k} value={k}>{o.etiqueta}</option>)}
-            </Selector>
-          </label>
-          <label className="orden">Mostrar
-            <Selector value={filtroDueno} onChange={(e) => setFiltroDueno(e.target.value)}>
-              <option value="todos">Todos</option>
-              <option value="mios">Los míos</option>
-              <option value="conmigo">Compartidos conmigo</option>
-            </Selector>
-          </label>
-          <span className="ayuda">{visibles.length} de {paneles.length}</span>
-        </div>
+        <>
+          <div className="pn-barra">
+            <input className="pn-buscar" placeholder="Buscar un panel…" value={buscar} onChange={(e) => setBuscar(e.target.value)} aria-label="Buscar un panel" />
+            <label className="orden">Ordenar
+              <Selector value={orden} onChange={(e) => setOrden(e.target.value)}>
+                {Object.entries(ORDENES).map(([k, o]) => <option key={k} value={k}>{o.etiqueta}</option>)}
+              </Selector>
+            </label>
+            <div className="pn-vistas" role="group" aria-label="Forma de la lista">
+              {Object.keys(NOMBRES_VISTA).map((v) => <button key={v} type="button" className={vista === v ? 'activa' : ''} aria-pressed={vista === v} title={NOMBRES_VISTA[v]} aria-label={NOMBRES_VISTA[v]} onClick={() => elegirVista(v)}><IconoVista v={v} /></button>)}
+            </div>
+          </div>
+          <div className="pn-filtros">
+            <div className="grupo-pestanas-lista" role="tablist" aria-label="Filtrar paneles">
+              {FILTROS.map(([k, t, f]) => (
+                <button key={k} type="button" role="tab" aria-selected={filtro === k} className={`grupo-tab${filtro === k ? ' activa' : ''}`} onClick={() => setFiltro(k)}>{t} <span>{(paneles || []).filter(f).length}</span></button>
+              ))}
+            </div>
+            <span className="ayuda">{visibles.length} {visibles.length === 1 ? 'panel' : 'paneles'}</span>
+          </div>
+          {nombresGrupos.length > 0 && (
+            <div className="grupo-pestanas-lista pn-grupos" role="tablist" aria-label="Grupos de paneles">
+              <span className="pn-grupos-titulo">Grupos</span>
+              <button type="button" role="tab" aria-selected={grupoVista === '__todos'} className={`grupo-tab${grupoVista === '__todos' ? ' activa' : ''}`} onClick={() => setGrupoVista('__todos')}>Todos</button>
+              {nombresGrupos.map((g) => (
+                <button key={g} type="button" role="tab" aria-selected={grupoVista === g} className={`grupo-tab${grupoVista === g ? ' activa' : ''}`} onClick={() => setGrupoVista(g)}>{g} <span>{paneles.filter((x) => x.grupo === g).length}</span></button>
+              ))}
+              {haySinGrupo && <button type="button" role="tab" aria-selected={grupoVista === '__sin'} className={`grupo-tab${grupoVista === '__sin' ? ' activa' : ''}`} onClick={() => setGrupoVista('__sin')}>Sin grupo <span>{paneles.filter((x) => !x.grupo).length}</span></button>}
+            </div>
+          )}
+        </>
       )}
       {paneles?.length === 0 && <div className="vacio">Todavía no hay paneles.{puedeEditar && ' Crea el primero con «Nuevo panel» o importa uno desde un archivo.'}</div>}
-      {paneles?.length > 0 && visibles.length === 0 && <div className="vacio">Ningún tablero coincide con «{buscar}».</div>}
-      {nombresGrupos.length > 0 && paneles?.length > 0 && (
-        <div className="grupo-pestanas-lista" role="tablist" aria-label="Grupos de paneles">
-          <button type="button" role="tab" aria-selected={grupoVista === '__todos'} className={`grupo-tab${grupoVista === '__todos' ? ' activa' : ''}`} onClick={() => setGrupoVista('__todos')}>Todos <span>{paneles.length}</span></button>
-          {nombresGrupos.map((g) => (
-            <button key={g} type="button" role="tab" aria-selected={grupoVista === g} className={`grupo-tab${grupoVista === g ? ' activa' : ''}`} onClick={() => setGrupoVista(g)}>{g} <span>{paneles.filter((x) => x.grupo === g).length}</span></button>
-          ))}
-          {haySinGrupo && <button type="button" role="tab" aria-selected={grupoVista === '__sin'} className={`grupo-tab${grupoVista === '__sin' ? ' activa' : ''}`} onClick={() => setGrupoVista('__sin')}>Sin grupo <span>{paneles.filter((x) => !x.grupo).length}</span></button>}
-        </div>
-      )}
-      <div className="lista-paneles galeria">
-        {visiblesGrupo.map(tarjeta)}
+      {paneles?.length > 0 && visibles.length === 0 && <div className="vacio">Ningún panel coincide con el filtro{buscar ? ` «${buscar}»` : ''}.</div>}
+      <div className={`pn-lista pn-lista-${vista}`}>
+        {visibles.map(tarjeta)}
       </div>
       {configurando && <ConfiguracionPanel panelId={configurando.id} nombre={configurando.nombre} onCerrar={() => { setConfigurando(null); cargar(); }} />}
       {importando && (
