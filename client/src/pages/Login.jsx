@@ -42,7 +42,7 @@ function Constelacion() {
       const r = c.parentElement.getBoundingClientRect();
       const d = Math.min(window.devicePixelRatio || 1, 2);
       w = r.width; h = r.height; c.width = w * d; c.height = h * d; ctx.setTransform(d, 0, 0, d, 0, 0);
-      const n = Math.max(18, Math.round(w / 52));
+      const n = Math.max(14, Math.round(w / 64));
       barras = Array.from({ length: n }, (_, i) => ({ f1: 0.6 + Math.random() * 1.4, f2: 1.5 + Math.random() * 2.5, p: Math.random() * 6.28, q: Math.random() * 6.28, nivel: 0, pico: 0, i }));
     };
     const dibujar = () => {
@@ -51,20 +51,17 @@ function Constelacion() {
       ctx.clearRect(0, 0, w, h);
       const n = barras.length; const bw = w / n;
       for (const b of barras) {
-        const ancho = Math.min(14, bw * 0.34);
-        const x = b.i * bw + (bw - ancho) / 2;
+        const x = b.i * bw + bw * 0.2;
         const dxr = (b.i * bw + bw / 2 - raton.x) / 170;
         const cerca = Math.exp(-dxr * dxr) * raton.fuerza;
-        const base = 0.2 + 0.2 * (0.5 + 0.5 * Math.sin(t * 0.3 * b.f1 + b.p)) + 0.1 * (0.5 + 0.5 * Math.sin(t * 0.5 * b.f2 + b.q));
-        b.nivel += (Math.min(1, base + cerca * 0.22) - b.nivel) * 0.04;
-        const alto = b.nivel * h * 0.4;
+        // Movimiento lento y suave, como una gráfica de barras que se actualiza.
+        const base = 0.22 + 0.2 * (0.5 + 0.5 * Math.sin(t * 0.35 * b.f1 + b.p)) + 0.1 * (0.5 + 0.5 * Math.sin(t * 0.6 * b.f2 + b.q));
+        b.nivel += (Math.min(1, base + cerca * 0.25) - b.nivel) * 0.05;
+        const alto = b.nivel * h * 0.42;
         const g = ctx.createLinearGradient(0, h - alto, 0, h);
-        g.addColorStop(0, `rgba(94,226,170,${0.34 + cerca * 0.25})`); g.addColorStop(1, 'rgba(94,226,170,0)');
+        g.addColorStop(0, 'rgba(63,212,150,0.24)'); g.addColorStop(1, 'rgba(63,212,150,0.03)');
         ctx.fillStyle = g;
-        ctx.beginPath(); ctx.roundRect(x, h - alto, ancho, alto + ancho, ancho / 2); ctx.fill();
-        ctx.save(); ctx.shadowColor = 'rgba(94,226,170,0.9)'; ctx.shadowBlur = 12;
-        ctx.fillStyle = `rgba(150,240,200,${0.55 + cerca * 0.4})`;
-        ctx.beginPath(); ctx.arc(x + ancho / 2, h - alto + ancho / 2, ancho / 2.6, 0, 6.2832); ctx.fill(); ctx.restore();
+        ctx.beginPath(); ctx.roundRect(x, h - alto, bw * 0.6, alto, [5, 5, 0, 0]); ctx.fill();
       }
       if (!sinMovimiento()) raf = requestAnimationFrame(dibujar);
     };

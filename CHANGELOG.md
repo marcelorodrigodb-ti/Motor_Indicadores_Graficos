@@ -1,5 +1,8 @@
 # Cambios
 
+## 1.0.29
+- Login: se vuelve al aspecto de la 1.0.27 (barras suaves y tarjeta sin los retoques de la 1.0.28).
+
 ## 1.0.28
 - Login más cuidado: brillo verde suave detrás de la tarjeta, borde y sombra refinados, campos y botones redondeados, y el fondo con barras finas y redondeadas con un punto luminoso arriba.
 
