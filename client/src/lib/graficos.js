@@ -281,12 +281,12 @@ function margen(x, hayLeyenda) {
 }
 
 function ejeCategoria(x, datosEje, esLinea) {
-  return { type: 'category', data: datosEje, boundaryGap: !esLinea, axisLabel: { hideOverlap: true, color: x.c.texto, fontSize: x.letra }, axisLine: { lineStyle: { color: x.c.eje } }, axisTick: { lineStyle: { color: x.c.eje } } };
+  return { type: 'category', data: datosEje, boundaryGap: !esLinea, axisLabel: { hideOverlap: true, color: x.c.texto, fontSize: x.letra, rotate: x.cfg.categoria_inclinacion || 0 }, axisLine: { lineStyle: { color: x.c.eje } }, axisTick: { lineStyle: { color: x.c.eje } } };
 }
 function ejeNumero(x, extra = {}) {
   return {
     type: x.cfg.escala === 'log' ? 'log' : 'value', min: x.cfg.min ?? undefined, max: x.cfg.max ?? undefined,
-    axisLabel: { formatter: (v) => formatearEje(v, x.cfg), color: x.c.texto, fontSize: x.letra }, splitLine: { lineStyle: { color: x.c.linea } }, ...extra,
+    axisLabel: { formatter: (v) => formatearEje(v, x.cfg), color: x.c.texto, fontSize: x.letra, hideOverlap: true, rotate: x.cfg.eje_inclinacion || 0 }, splitLine: { lineStyle: { color: x.c.linea } }, ...extra,
   };
 }
 

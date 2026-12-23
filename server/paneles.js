@@ -79,6 +79,8 @@ function limpiarVisual(c) {
     etiquetas: c.etiquetas === true,
     escala: uno(c.escala, ['lineal', 'log'], 'lineal'),
     tam_letra: uno(c.tam_letra, ['', 'minima', 'chica', 'normal', 'grande', 'enorme', 'gigante'], ''),
+    eje_inclinacion: entero(c.eje_inclinacion, 0, -90, 90),
+    categoria_inclinacion: entero(c.categoria_inclinacion, 0, -90, 90),
     eje_abreviado: c.eje_abreviado === true,
     etiquetas_minimo: entero(c.etiquetas_minimo, 6, 0, 50),
     medidor_estilo: uno(c.medidor_estilo, ['relleno', 'aguja', 'zonas'], 'relleno'),

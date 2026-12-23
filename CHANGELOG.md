@@ -1,5 +1,8 @@
 # Cambios
 
+## 1.0.40
+- Gráficos cartesianos: se puede inclinar los números del eje y los nombres de las categorías (horizontal, 30°, 45°, 60° o vertical). Los números del eje que se encimaban ahora se ocultan solos.
+
 ## 1.0.39
 - Los números del eje se ven completos (70.000) en vez de abreviados (70 k). Quien prefiera la forma corta activa «Abreviar los números del eje» en las opciones del gráfico.
 
