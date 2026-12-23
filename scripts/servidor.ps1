@@ -1,7 +1,7 @@
 ﻿# Manejo del servidor de Motor Gráfico como tarea programada de Windows (inicia con tu sesión y se vuelve a levantar si cae).
 #   .\scripts\servidor.ps1 instalar   registra la tarea «MotorGrafico»: arranca al iniciar sesión (solo tu usuario, sin administrador)
 #   .\scripts\servidor.ps1 instalar -ConElPc   arranca con el encendido del PC, sin que nadie inicie sesión (PowerShell como administrador;
-#                                               pide la contraseña de Windows de tu usuario, que solo usa Windows para programar la tarea)
+#                                               corre como cuenta del sistema (SYSTEM): no pide contraseñas)
 #   .\scripts\servidor.ps1 iniciar | detener | reiniciar | estado
 #   .\scripts\servidor.ps1 quitar     elimina la tarea
 param([Parameter(Position = 0)][ValidateSet('instalar', 'quitar', 'iniciar', 'detener', 'reiniciar', 'estado')][string]$Accion = 'estado', [switch]$ConElPc)
@@ -30,10 +30,12 @@ switch ($Accion) {
       if (-not ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
         throw 'Para que arranque con el encendido del PC abre PowerShell «como administrador» y repite el comando.'
       }
-      $cred = Get-Credential -UserName $yo -Message 'Contraseña de Windows de este usuario (Windows la usa solo para programar la tarea; no se guarda en el proyecto)'
-      if (-not $cred) { throw 'Cancelado.' }
-      Register-ScheduledTask -TaskName $nombre -Action $paso -Trigger $gatillo -Settings $ajustes -User $cred.UserName -Password $cred.GetNetworkCredential().Password -RunLevel Limited -Description $desc -Force | Out-Null
-      Write-Output "Tarea «$nombre» registrada para ${yo}: arranca con el encendido del PC, aunque nadie inicie sesión."
+      # Corre como la cuenta del sistema (SYSTEM): no necesita contraseña de nadie ni que alguien inicie sesión.
+      # Además del arranque, un vigilante cada 5 minutos la vuelve a lanzar si por cualquier motivo no está corriendo.
+      $vigilante = New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes(2) -RepetitionInterval (New-TimeSpan -Minutes 5)
+      $sistema = New-ScheduledTaskPrincipal -UserId 'SYSTEM' -LogonType ServiceAccount -RunLevel Highest
+      Register-ScheduledTask -TaskName $nombre -Action $paso -Trigger @($gatillo, $vigilante) -Settings $ajustes -Principal $sistema -Description $desc -Force | Out-Null
+      Write-Output "Tarea «$nombre» registrada como servicio del sistema: arranca con el encendido del PC, aunque nadie inicie sesión, y se vuelve a levantar sola si falla."
     } else {
       Register-ScheduledTask -TaskName $nombre -Action $paso -Trigger $gatillo -Settings $ajustes -Principal $quien -Description $desc -Force | Out-Null
       Write-Output "Tarea «$nombre» registrada para $yo (inicia al abrir sesión)."

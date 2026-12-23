@@ -1,5 +1,15 @@
 # Cambios
 
+## 1.0.52
+- Instalación limpia más robusta (INSTALAR.bat), pensada para un PC que ya tiene otros sistemas:
+  - Valida lo que ya hay (Node.js, Git, PostgreSQL y su puerto) y solo instala lo que falta; un Node de la carpeta de un usuario no sirve para el arranque con el PC y se instala el global.
+  - Revisa el espacio en C: y deja un registro en `data\instalacion.log`.
+  - Si el puerto 3502 ya lo usa otro programa, elige el siguiente libre. Si PostgreSQL escucha en otro puerto, lo detecta; si estaba en inicio manual, lo deja automático.
+  - La base se crea de forma repetible (no falla si ya existe el usuario o la base y no toca otras bases).
+  - Por defecto queda abierto a otras VLAN con HTTPS; el firewall usa todos los perfiles de red.
+  - El arranque con el PC corre como servicio del sistema: sin iniciar sesión y sin pedir contraseñas; se vuelve a levantar solo si falla (reintentos y un vigilante cada 5 minutos).
+  - `.env` y `certs` quedan legibles solo para el sistema y los administradores.
+
 ## 1.0.51
 - Configuración del panel: nueva opción «Filtros e historial en tamaño completo» (barra a todo el ancho con controles más grandes).
 

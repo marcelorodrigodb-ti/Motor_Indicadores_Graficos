@@ -6,7 +6,7 @@
 #   .\scripts\instalar.ps1 -CrearBase         crea solo el usuario y la base (necesita la clave del usuario «postgres»: variable PGPASSWORD o la pide psql)
 #   .\scripts\instalar.ps1 -DatabaseUrl "postgresql://usuario:clave@127.0.0.1:5432/base"   si ya tienes la base creada
 # Se puede repetir sin riesgo: no pisa un .env que ya existe ni vuelve a generar claves.
-param([string]$DatabaseUrl, [switch]$InicioAutomatico, [switch]$InicioConElPc, [switch]$AccesoRed, [switch]$Https, [switch]$CrearBase, [switch]$Forzar, [switch]$SinConstruir)
+param([string]$DatabaseUrl, [int]$PuertoPg = 5432, [switch]$InicioAutomatico, [switch]$InicioConElPc, [switch]$AccesoRed, [switch]$Https, [switch]$CrearBase, [switch]$Forzar, [switch]$SinConstruir)
 $ErrorActionPreference = 'Stop'
 $raiz = Split-Path -Parent $PSScriptRoot
 Set-Location $raiz
@@ -43,9 +43,15 @@ $archivo = Join-Path $raiz '.env'
 $nuevo = -not (Test-Path $archivo)
 $texto = if ($nuevo) { Get-Content (Join-Path $raiz '.env.example') -Raw -Encoding UTF8 } else { Get-Content $archivo -Raw -Encoding UTF8 }
 $claveAdmin = $null; $claveBase = $null
+# Si el puerto del sistema ya lo usa otro programa (otro sistema en este PC), se elige el siguiente libre.
+if ($nuevo) {
+  $pu = [int](Leer-Env $texto 'PORT'); if (-not $pu) { $pu = 3502 }
+  $libre = $pu; while ((Get-NetTCPConnection -LocalPort $libre -State Listen -ErrorAction SilentlyContinue) -and $libre -lt $pu + 50) { $libre++ }
+  if ($libre -ne $pu) { Write-Host "El puerto $pu ya lo usa otro programa de este equipo: Motor Gráfico usará el $libre." -ForegroundColor Yellow; $texto = Poner-Env $texto 'PORT' "$libre" }
+}
 if (-not (Leer-Env $texto 'ADMIN_PASSWORD')) { $claveAdmin = Clave-Al-Azar; $texto = Poner-Env $texto 'ADMIN_PASSWORD' $claveAdmin }
 if ($DatabaseUrl) { $texto = Poner-Env $texto 'DATABASE_URL' $DatabaseUrl }
-elseif ((Leer-Env $texto 'DATABASE_URL') -match ':CLAVE@') { $claveBase = Clave-Al-Azar; $texto = Poner-Env $texto 'DATABASE_URL' "postgresql://motor_grafico:$claveBase@127.0.0.1:5432/motor_grafico" }
+elseif ((Leer-Env $texto 'DATABASE_URL') -match ':CLAVE@') { $claveBase = Clave-Al-Azar; $texto = Poner-Env $texto 'DATABASE_URL' "postgresql://motor_grafico:$claveBase@127.0.0.1:$PuertoPg/motor_grafico" }
 [IO.File]::WriteAllText($archivo, $texto, (New-Object Text.UTF8Encoding $false))
 Write-Host ($(if ($nuevo) { '.env creado.' } else { '.env actualizado (lo que ya tenías se respetó).' }))
 if ($claveAdmin) { Write-Host "Usuario administrador: admin    Clave inicial: $claveAdmin   (también está en .env; el sistema te pedirá cambiarla al entrar)" -ForegroundColor Yellow }
@@ -69,7 +75,7 @@ if ($AccesoRed -or $Https) {
   [IO.File]::WriteAllText($archivo, $texto, (New-Object Text.UTF8Encoding $false))
   $puertoRed = Leer-Env $texto 'PORT'; if (-not $puertoRed) { $puertoRed = '3502' }
   Write-Host 'Servidor abierto a la red (HOST=0.0.0.0). Falta permitir el puerto en el firewall de Windows; con PowerShell como administrador:'
-  Write-Host "  New-NetFirewallRule -DisplayName 'Motor Grafico' -Direction Inbound -Protocol TCP -LocalPort $puertoRed -Action Allow -Profile Domain,Private" -ForegroundColor White
+  Write-Host "  New-NetFirewallRule -DisplayName 'Motor Grafico' -Direction Inbound -Protocol TCP -LocalPort $puertoRed -Action Allow -Profile Any" -ForegroundColor White
   Write-Host '  (para limitarlo a ciertas redes añade -RemoteAddress 192.168.10.0/24,192.168.20.0/24). Entre VLAN, además, el enrutador o el firewall de la red debe permitir ese puerto hacia este equipo.'
   Write-Host ('Otros equipos entran por: ' + $(if ($Https) { 'https' } else { 'http' }) + "://$env:COMPUTERNAME`:$puertoRed" + $(if ($ips) { '  o  ' + (($ips | ForEach-Object { ($(if ($Https) { 'https' } else { 'http' })) + "://$_`:$puertoRed" }) -join '  ') } else { '' }))
 }

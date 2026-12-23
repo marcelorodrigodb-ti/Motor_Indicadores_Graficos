@@ -43,6 +43,21 @@ function Buscar-Psql {
 }
 function Esperar-Puerto($puerto, $seg) { $t = 0; while ($t -lt $seg) { if (Get-NetTCPConnection -LocalPort $puerto -State Listen -ErrorAction SilentlyContinue) { return $true }; Start-Sleep 1; $t++ }; return $false }
 
+function Puerto-Libre($desde) { $p = $desde; while ((Get-NetTCPConnection -LocalPort $p -State Listen -ErrorAction SilentlyContinue) -and $p -lt $desde + 50) { $p++ }; return $p }
+# Puerto en el que escucha PostgreSQL: el 5432 si responde; si no, el de cualquier proceso postgres (otro sistema puede tenerlo en otro puerto).
+function Puerto-Postgres {
+  if (Get-NetTCPConnection -LocalPort 5432 -State Listen -ErrorAction SilentlyContinue) { return 5432 }
+  $ids = @(Get-Process -Name postgres -ErrorAction SilentlyContinue | ForEach-Object { $_.Id })
+  $c = Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue | Where-Object { $ids -contains $_.OwningProcess } | Sort-Object LocalPort | Select-Object -First 1
+  if ($c) { return [int]$c.LocalPort }
+  return 5432
+}
+function Node-Global {
+  # El arranque con el PC corre como cuenta del sistema: necesita un Node instalado para todos los usuarios, no uno de la carpeta de un usuario.
+  $n = (Get-Command node.exe -ErrorAction SilentlyContinue).Source
+  return ($n -and ($n -notlike (Join-Path $env:SystemDrive 'Users\*')))
+}
+
 $resumen = New-Object System.Collections.Generic.List[string]
 function Anotar($t) { $resumen.Add($t) }
 function Conecta-Env {
@@ -58,6 +73,11 @@ try {
     throw 'Este instalador necesita permisos de administrador. Cierra esta ventana y abre INSTALAR.bat de nuevo (acepta el aviso de Windows).'
   }
   Write-Host 'Motor Gráfico · instalación' -ForegroundColor Green
+  $null = New-Item -ItemType Directory -Force (Join-Path $raiz 'data')
+  try { Start-Transcript -Path (Join-Path $raiz 'data\instalacion.log') -Append | Out-Null } catch { }   # queda registro de todo lo que hizo el instalador
+  $libreGB = [math]::Round((Get-PSDrive -Name $env:SystemDrive.TrimEnd(':')).Free / 1GB, 1)
+  if ($libreGB -lt 2) { throw "Queda poco espacio en $env:SystemDrive ($libreGB GB). Se necesitan al menos 2 GB libres." }
+  Write-Host "Espacio libre en ${env:SystemDrive}: $libreGB GB" -ForegroundColor Green
   . (Join-Path $PSScriptRoot 'comun.ps1')
   # Si se ejecuta desde Descargas/Escritorio, el programa se instala en una carpeta fija y se sigue desde ahí.
   $destino = Destino-Programa
@@ -81,19 +101,20 @@ try {
   $pgExe = Buscar-Psql
   $pgV = if ($pgExe) { ((& $pgExe --version) -replace '.*\) ', '') } else { $null }
   $pgSrv = Get-Service -Name 'postgresql*' -ErrorAction SilentlyContinue | Select-Object -First 1
-  Write-Host ('  Node.js      : ' + $(if ($nodeV) { "$nodeV  " + $(if (Node-Ok) { '(sirve, se deja)' } else { '(muy antiguo: se instalará la LTS)' }) } else { 'no está (se instalará)' }))
+  $nodeEstado = if (-not $nodeV) { 'no está (se instalará)' } elseif (-not (Node-Ok)) { '(muy antiguo: se instalará la LTS)' } elseif (-not (Node-Global)) { '(es de la carpeta de un usuario: se instalará la LTS para todo el equipo, la tuya no se toca)' } else { '(sirve, se deja)' }
+  Write-Host ('  Node.js      : ' + $(if ($nodeV) { "$nodeV  $nodeEstado" } else { $nodeEstado }))
   Write-Host ('  Git          : ' + $(if ($gitV) { "$gitV  (se deja)" } else { 'no está (se instalará)' }))
   Write-Host ('  PostgreSQL   : ' + $(if ($pgV) { "$pgV  (se deja)" } elseif ($pgSrv) { 'servicio encontrado (se deja)' } else { 'no está (se instalará la 18)' }))
 
   # 1) Programas necesarios
   Paso 'Node.js'
-  if (Node-Ok) { Anotar ('Node.js ' + (& node --version) + ': ya estaba instalado, no se tocó') }
+  if ((Node-Ok) -and (Node-Global)) { Anotar ('Node.js ' + (& node --version) + ': ya estaba instalado, no se tocó') }
   else {
     if (Get-Command node -ErrorAction SilentlyContinue) { Write-Host ('Hay Node.js ' + (& node --version) + ', pero se necesita 22.13 o más nuevo: se instala la versión LTS.') -ForegroundColor Yellow }
     Write-Host 'Instalando Node.js (LTS)…'
     $c = Winget 'install --id OpenJS.NodeJS.LTS -e --silent --accept-package-agreements --accept-source-agreements'
     Actualizar-Ruta
-    if (-not (Node-Ok)) { throw "No se pudo instalar Node.js (código $c). Instálalo desde https://nodejs.org y vuelve a ejecutar INSTALAR.bat." }
+    if (-not (Node-Ok) -or -not (Node-Global)) { throw "No se pudo instalar Node.js para todo el equipo (código $c). Instálalo desde https://nodejs.org (instalación para todos los usuarios) y vuelve a ejecutar INSTALAR.bat." }
     Anotar ('Node.js ' + (& node --version) + ': instalado ahora')
   }
   Write-Host ("Node.js " + (& node --version)) -ForegroundColor Green
@@ -128,9 +149,13 @@ try {
     Anotar 'PostgreSQL 18: instalado ahora'
   }
   if ($servicio -and $servicio.Status -ne 'Running') { Write-Host 'Encendiendo el servicio de PostgreSQL…'; Start-Service $servicio.Name }
-  if (-not (Esperar-Puerto 5432 90)) { throw 'PostgreSQL no responde en el puerto 5432. Revisa el servicio en «services.msc».' }
+  # Que PostgreSQL arranque solo con el PC (si estaba en manual, el sistema no encendería tras un reinicio)
+  if ($servicio -and $servicio.StartType -ne 'Automatic') { try { Set-Service -Name $servicio.Name -StartupType Automatic; Anotar "Servicio $($servicio.Name): se dejó en inicio automático (estaba en $($servicio.StartType))" } catch { } }
+  $t = 0; while ($t -lt 90 -and -not (Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue | Where-Object { (Get-Process -Id $_.OwningProcess -ErrorAction SilentlyContinue).ProcessName -eq 'postgres' })) { Start-Sleep 1; $t++ }
+  $pgPuerto = Puerto-Postgres
+  if (-not (Esperar-Puerto $pgPuerto 10)) { throw 'PostgreSQL no responde. Revisa el servicio en «services.msc».' }
   $psql = Buscar-Psql
-  Write-Host 'PostgreSQL en marcha.' -ForegroundColor Green
+  Write-Host "PostgreSQL en marcha (puerto $pgPuerto)." -ForegroundColor Green
 
   # Clave del administrador de PostgreSQL: la generada si lo instalamos ahora; si ya existía, la pregunta
   $baseLista = (-not $claveNuevaPg) -and (Conecta-Env)
@@ -142,7 +167,7 @@ try {
       $s = Read-Host 'Clave del usuario «postgres» de tu PostgreSQL (solo se usa ahora para crear la base; no se guarda)' -AsSecureString
       $env:PGPASSWORD = [Runtime.InteropServices.Marshal]::PtrToStringAuto([Runtime.InteropServices.Marshal]::SecureStringToBSTR($s))
       $prev = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
-      & $psql -h 127.0.0.1 -U postgres -X -w -t -A -c 'select 1' 2>&1 | Out-Null
+      & $psql -h 127.0.0.1 -p $pgPuerto -U postgres -X -w -t -A -c 'select 1' 2>&1 | Out-Null
       $listo = ($LASTEXITCODE -eq 0); $ErrorActionPreference = $prev
       if (-not $listo) { Write-Host 'Esa clave no funcionó.' -ForegroundColor Yellow }
     }
@@ -151,13 +176,14 @@ try {
 
   # 2) Opciones
   Paso 'Opciones'
-  $red = Preguntar '¿Abrirlo a otros equipos de la red (otras VLAN), con HTTPS?' $false
-  $conPc = Preguntar '¿Encenderlo con el PC, aunque nadie inicie sesión? (Windows pedirá la contraseña de tu usuario)' $true
+  $red = Preguntar '¿Abrirlo a otros equipos de la red (otras VLAN), con HTTPS?' $true
+  $conPc = Preguntar '¿Encenderlo con el PC, aunque nadie inicie sesión? (corre como servicio del sistema; no pide contraseñas)' $true
 
   # 3) Instalación del sistema
   Paso 'Instalando Motor Gráfico'
   $opciones = @{}
   if (-not $baseLista) { $opciones['CrearBase'] = $true }
+  $opciones['PuertoPg'] = $pgPuerto
   if ($red) { $opciones['AccesoRed'] = $true; $opciones['Https'] = $true }
   & (Join-Path $PSScriptRoot 'instalar.ps1') @opciones
   $env:PGPASSWORD = $null
@@ -181,9 +207,13 @@ try {
   foreach ($l in Get-Content (Join-Path $raiz '.env') -Encoding UTF8) { if ($l -match '^\s*PORT\s*=\s*(\d+)') { $puerto = [int]$Matches[1] } }
   if ($red) {
     Paso 'Firewall de Windows'
-    if (-not (Get-NetFirewallRule -DisplayName 'Motor Grafico' -ErrorAction SilentlyContinue)) {
-      New-NetFirewallRule -DisplayName 'Motor Grafico' -Direction Inbound -Protocol TCP -LocalPort $puerto -Action Allow -Profile Domain,Private | Out-Null
-      Write-Host "Puerto $puerto permitido para redes de dominio y privadas."
+    # Perfil «Any»: una VLAN puede quedar clasificada como red pública y la regla solo para dominio/privada no dejaría pasar a nadie.
+    $reglaPuerto = Get-NetFirewallRule -DisplayName 'Motor Grafico' -ErrorAction SilentlyContinue | Where-Object { ($_ | Get-NetFirewallPortFilter).LocalPort -eq "$puerto" }
+    if (-not $reglaPuerto) {
+      Get-NetFirewallRule -DisplayName 'Motor Grafico' -ErrorAction SilentlyContinue | Remove-NetFirewallRule
+      New-NetFirewallRule -DisplayName 'Motor Grafico' -Direction Inbound -Protocol TCP -LocalPort $puerto -Action Allow -Profile Any | Out-Null
+      Write-Host "Puerto $puerto permitido en el firewall de Windows (todas las redes)."
+      Anotar "Firewall: regla «Motor Grafico» para el puerto $puerto"
     } else { Write-Host 'La regla del firewall ya existía.' }
     Write-Host 'Entre VLAN, el enrutador o firewall de la red también debe permitir ese puerto hacia este equipo.' -ForegroundColor Yellow
   }
@@ -191,6 +221,10 @@ try {
   # 5) Claves a mano del administrador
   $claveApp = ''
   foreach ($l in Get-Content (Join-Path $raiz '.env') -Encoding UTF8) { if ($l -match '^ADMIN_PASSWORD=(.*)$') { $claveApp = $Matches[1] } }
+  # El .env y los certificados guardan claves: solo el sistema y los administradores los leen (otros usuarios o sistemas del mismo PC, no).
+  foreach ($f in @((Join-Path $raiz '.env'), (Join-Path $raiz 'certs'))) {
+    if (Test-Path $f) { & icacls $f /inheritance:r /grant:r 'SYSTEM:(OI)(CI)F' 'Administrators:(OI)(CI)F' | Out-Null }
+  }
   $datos = Join-Path $raiz 'data'; New-Item -ItemType Directory -Force $datos | Out-Null
   $archivo = Join-Path $datos 'claves-instalacion.txt'
   $lineas = @('Claves de la instalación de Motor Gráfico (guárdalas en un administrador de contraseñas y borra este archivo).', '', "Sistema · usuario admin · clave inicial (se cambia al primer ingreso): $claveApp")
@@ -208,7 +242,8 @@ try {
   Write-Host "Usuario: admin     Clave inicial: $claveApp   (al entrar, el sistema te pedirá elegir tu propio usuario y contraseña)" -ForegroundColor Yellow
   if ($claveNuevaPg) { Write-Host "PostgreSQL (usuario postgres): $claveNuevaPg" -ForegroundColor Yellow }
   Write-Host "Estas claves quedaron también en: $archivo   (guárdalas y borra ese archivo)"
-  if (Esperar-Puerto $puerto 30) { Start-Process $url }
+  if (Esperar-Puerto $puerto 30) { Start-Process $url } else { Write-Host "El servidor aún no responde en el puerto ${puerto}: revisa data\supervisor.log y data\server.err.log." -ForegroundColor Yellow }
+  try { Stop-Transcript | Out-Null } catch { }
 } catch {
   Write-Host "`nNo se pudo terminar la instalación: $($_.Exception.Message)" -ForegroundColor Red
   exit 1
