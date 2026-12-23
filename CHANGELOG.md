@@ -1,5 +1,8 @@
 # Cambios
 
+## 1.0.48
+- Menú lateral reducido: el nombre de cada opción aparece hacia la derecha del icono (antes salía hacia arriba y se cortaba).
+
 ## 1.0.47
 - Cabecera del panel: el icono de salir queda a la izquierda del título, al mismo nivel que los iconos de la derecha.
 

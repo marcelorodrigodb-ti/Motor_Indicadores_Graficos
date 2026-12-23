@@ -1091,3 +1091,5 @@ input.interruptor:disabled { opacity: 0.45; cursor: not-allowed; }
 .encabezado-titulo { display: flex; align-items: center; gap: 14px; min-width: 0; }
 .encabezado-titulo .boton-salir { flex: none; margin: 0; }
 .encabezado-texto { min-width: 0; }
+
+.globo-ayuda.derecha { transform: translateY(-50%); white-space: nowrap; }

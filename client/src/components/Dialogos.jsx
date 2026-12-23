@@ -131,6 +131,7 @@ function Ayudas() {
       t.removeAttribute('title');
       espera = setTimeout(() => {
         const r = t.getBoundingClientRect();
+        if (t.closest('.lateral')) { setGlobo({ texto, derecha: true, x: r.right + 10, y: r.top + r.height / 2 }); return; } // menú lateral: el nombre sale hacia la derecha
         setGlobo({ texto, x: Math.max(8, Math.min(r.left + r.width / 2, window.innerWidth - 8)), arriba: r.top > 70, y: r.top > 70 ? r.top - 8 : r.bottom + 8 });
       }, 400);
     };
@@ -143,7 +144,7 @@ function Ayudas() {
     return () => { devolver(); document.removeEventListener('mouseover', entra, true); document.removeEventListener('mouseout', sale, true); document.removeEventListener('mousedown', devolver, true); document.removeEventListener('keydown', devolver, true); window.removeEventListener('scroll', devolver, true); };
   }, []);
   if (!globo) return null;
-  return <div className={`globo-ayuda${globo.arriba ? ' arriba' : ''}`} role="tooltip" style={{ left: globo.x, top: globo.y }}>{globo.texto}</div>;
+  return <div className={`globo-ayuda${globo.arriba ? ' arriba' : ''}${globo.derecha ? ' derecha' : ''}`} role="tooltip" style={{ left: globo.x, top: globo.y }}>{globo.texto}</div>;
 }
 
 export default function Dialogos() {
