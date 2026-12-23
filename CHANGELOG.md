@@ -1,5 +1,8 @@
 # Cambios
 
+## 1.0.16
+- 16 iconos nuevos para los paneles, del mundo agroindustrial: cereza, naranja, manzana, uva, cajas, pallet, avión, barco, campo, contenedor, frío, riego, clima, planta, peso y cosecha.
+
 ## 1.0.15
 - Paneles: se quitaron las vistas «Con vista previa» y «Lista»; queda solo la de tarjetas.
 

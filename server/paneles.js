@@ -271,7 +271,8 @@ const NOMBRE_VARIABLE = /^[a-z_][a-z0-9_]{0,30}$/;
 export const ACTUALIZACIONES = [1, 2, 5, 10, 15, 30, 60];
 
 export const COLORES_PANEL = ['azul', 'violeta', 'verde', 'naranja', 'turquesa', 'rojo', 'rosa', 'dorado'];
-export const ICONOS_PANEL = ['tablero', 'barras', 'linea', 'torta', 'caja', 'camion', 'personas', 'fabrica', 'escudo', 'termometro', 'carpeta', 'dinero', 'reloj', 'globo', 'engranaje', 'hoja'];
+export const ICONOS_PANEL = ['tablero', 'barras', 'linea', 'torta', 'caja', 'camion', 'personas', 'fabrica', 'escudo', 'termometro', 'carpeta', 'dinero', 'reloj', 'globo', 'engranaje', 'hoja',
+  'cereza', 'naranja', 'manzana', 'uva', 'cajas', 'pallet', 'avion', 'barco', 'tractor', 'contenedor', 'frio', 'gota', 'sol', 'planta', 'balanza', 'canasto'];
 export function limpiarAjustes(a) {
   const x = a && typeof a === 'object' && !Array.isArray(a) ? a : {};
   const entrada = Array.isArray(x.variables) ? x.variables : [];
