@@ -1,5 +1,8 @@
 # Cambios
 
+## 1.0.15
+- Paneles: se quitaron las vistas «Con vista previa» y «Lista»; queda solo la de tarjetas.
+
 ## 1.0.14
 - Tarjetas de Paneles: la franja de color sigue la curva del borde, todas las de una fila tienen la misma altura y las etiquetas usan el color del panel con tonos más suaves.
 

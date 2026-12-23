@@ -2,7 +2,6 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { get, post, del, patch } from '../lib/api.js';
 import { useAuth } from '../lib/AuthContext.jsx';
-import Miniatura from '../components/Miniatura.jsx';
 import ImportarTablero from '../components/ImportarTablero.jsx';
 import ConfiguracionPanel, { IconoConfig } from '../components/ConfiguracionPanel.jsx';
 import Selector from '../components/Selector.jsx';
@@ -81,8 +80,6 @@ export default function Paneles() {
   const [favoritos, setFavoritos] = useState(() => { try { return new Set(JSON.parse(localStorage.getItem(claveFav) || '[]')); } catch { return new Set(); } });
   const alternarFav = (id) => setFavoritos((f) => { const n = new Set(f); if (n.has(id)) n.delete(id); else n.add(id); localStorage.setItem(claveFav, JSON.stringify([...n])); return n; });
   const [filtro, setFiltro] = useState('todos'); // todos | favoritos | publicos | privados | editar
-  const [vista, setVista] = useState(() => localStorage.getItem('mg_vista_paneles') || 'tarjetas'); // tarjetas | previa | lista
-  const elegirVista = (v) => { setVista(v); localStorage.setItem('mg_vista_paneles', v); };
   const [menuId, setMenuId] = useState(null);
   const [grupoVista, setGrupoVista] = useState('__todos'); // '__todos' | '__sin' | nombre del grupo
   const [moviendo, setMoviendo] = useState(null);
@@ -122,8 +119,7 @@ export default function Paneles() {
     const color = colorDe(p);
     const gestiona = puedeEditar && p.mi_nivel !== 'ver';
     return (
-      <article key={p.id} className={`pn-tarjeta pn-${vista}`} style={{ '--pn': color }}>
-        {vista === 'previa' && <Link to={`/paneles/${p.id}`} tabIndex={-1} aria-hidden="true"><Miniatura bloques={p.miniatura} titulo={p.nombre} /></Link>}
+      <article key={p.id} className="pn-tarjeta" style={{ '--pn': color }}>
         <div className="pn-cabeza">
           <span className="pn-icono" aria-hidden="true"><IconoPanel nombre={p.icono} /></span>
           <button type="button" className={`pn-fav${favoritos.has(p.id) ? ' activa' : ''}`} onClick={() => alternarFav(p.id)} aria-pressed={favoritos.has(p.id)} aria-label={favoritos.has(p.id) ? `Quitar ${p.nombre} de favoritos` : `Marcar ${p.nombre} como favorito`} title="Favorito">{favoritos.has(p.id) ? '★' : '☆'}</button>
@@ -171,12 +167,6 @@ export default function Paneles() {
     );
   };
 
-  const IconoVista = ({ v }) => (v === 'tarjetas'
-    ? <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5" /><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5" /><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5" /><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5" /></svg>
-    : v === 'previa'
-      ? <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><rect x="3" y="4" width="18" height="10" rx="2" /><path d="M3 18h18M3 21h10" strokeLinecap="round" /></svg>
-      : <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01" /></svg>);
-  const NOMBRES_VISTA = { tarjetas: 'Tarjetas', previa: 'Con vista previa', lista: 'Lista' };
 
   return (
     <div className="pn-pagina">
@@ -211,9 +201,6 @@ export default function Paneles() {
                 {Object.entries(ORDENES).map(([k, o]) => <option key={k} value={k}>{o.etiqueta}</option>)}
               </Selector>
             </label>
-            <div className="pn-vistas" role="group" aria-label="Forma de la lista">
-              {Object.keys(NOMBRES_VISTA).map((v) => <button key={v} type="button" className={vista === v ? 'activa' : ''} aria-pressed={vista === v} title={NOMBRES_VISTA[v]} aria-label={NOMBRES_VISTA[v]} onClick={() => elegirVista(v)}><IconoVista v={v} /></button>)}
-            </div>
           </div>
           <div className="pn-filtros">
             <div className="grupo-pestanas-lista" role="tablist" aria-label="Filtrar paneles">
@@ -237,7 +224,7 @@ export default function Paneles() {
       )}
       {paneles?.length === 0 && <div className="vacio">Todavía no hay paneles.{puedeEditar && ' Crea el primero con «Nuevo panel» o importa uno desde un archivo.'}</div>}
       {paneles?.length > 0 && visibles.length === 0 && <div className="vacio">Ningún panel coincide con el filtro{buscar ? ` «${buscar}»` : ''}.</div>}
-      <div className={`pn-lista pn-lista-${vista}`}>
+      <div className="pn-lista">
         {visibles.map(tarjeta)}
       </div>
       {configurando && <ConfiguracionPanel panelId={configurando.id} nombre={configurando.nombre} onCerrar={() => { setConfigurando(null); cargar(); }} />}
