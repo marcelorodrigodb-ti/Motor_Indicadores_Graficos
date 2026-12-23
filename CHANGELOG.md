@@ -1,5 +1,8 @@
 # Cambios
 
+## 1.0.55
+- Actualizador: la comprobación de la versión en marcha usa curl.exe; en equipos con HTTPS propio daba «sin respuesta» aunque el servidor ya estuviera con la versión nueva.
+
 ## 1.0.54
 - Corrección: en las pantallas públicas el botón de volver quedó vacío (se ocultaba también el logo); ahora muestra el icono del sistema.
 

@@ -63,11 +63,21 @@ function Puerto { $p = 3502; $f = Join-Path $raiz '.env'; if (Test-Path $f) { fo
 function Https-Activo { $f = Join-Path $raiz '.env'; (Test-Path $f) -and [bool](Select-String -Path $f -Pattern '^\s*(TLS_PFX|TLS_CERT)\s*=\s*\S' -Quiet) }
 # Pregunta al servidor en marcha qué versión tiene (certificado propio: solo para esta consulta a 127.0.0.1).
 function Version-En-Marcha {
+  # Se usa curl.exe (viene con Windows 10/11): con -k acepta el certificado propio sin depender de un bloque de PowerShell,
+  # que en Windows PowerShell 5.1 falla al validar el certificado desde otro hilo y daba «sin respuesta» aunque el servidor estuviera bien.
+  $esquema = if (Https-Activo) { 'https' } else { 'http' }
+  $url = "${esquema}://127.0.0.1:$(Puerto)/api/version"
+  $curl = Join-Path $env:SystemRoot 'System32\curl.exe'
+  if (Test-Path $curl) {
+    try {
+      $txt = (& $curl -s -k --max-time 8 $url 2>$null) -join ''
+      if ($txt) { $v = ($txt | ConvertFrom-Json).version; if ($v) { return $v } }
+    } catch { }
+    return $null
+  }
   try {
-    $esquema = if (Https-Activo) { 'https' } else { 'http' }
     if ($esquema -eq 'https') { [Net.ServicePointManager]::ServerCertificateValidationCallback = { $true } }
-    $r = Invoke-RestMethod -Uri "${esquema}://127.0.0.1:$(Puerto)/api/version" -TimeoutSec 8
-    return $r.version
+    return (Invoke-RestMethod -Uri $url -TimeoutSec 8).version
   } catch { return $null } finally { [Net.ServicePointManager]::ServerCertificateValidationCallback = $null }
 }
 
