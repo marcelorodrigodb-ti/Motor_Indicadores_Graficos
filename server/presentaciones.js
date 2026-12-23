@@ -25,7 +25,9 @@ function estado(f) {
 const nombresDe = async (ids) => new Map((await db.todas('select id, nombre from paneles where id = any($1::int[])', [ids])).map((p) => [p.id, p.nombre]));
 
 // Nombre de cada pestaña de cada panel: id de panel -> Map(id de pestaña -> nombre).
-const pestanasNombres = async (ids) => new Map((await db.todas('select id, pestanas from paneles where id = any($1::int[])', [ids])).map((p) => [p.id, new Map(JSON.parse(p.pestanas || '[]').map((t) => [t.id, t.nombre]))]));
+// Un panel sin pestañas guardadas tiene una sola, «Principal» (id t1), igual que en el editor de paneles.
+const leerPestanas = (json) => { let l; try { l = JSON.parse(json || '[]'); } catch { l = []; } return Array.isArray(l) && l.length ? l : [{ id: 't1', nombre: 'Principal' }]; };
+const pestanasNombres = async (ids) => new Map((await db.todas('select id, pestanas from paneles where id = any($1::int[])', [ids])).map((p) => [p.id, new Map(leerPestanas(p.pestanas).map((t) => [t.id, t.nombre]))]));
 
 const aSalida = async (f) => {
   const ids = JSON.parse(f.paneles);
@@ -51,7 +53,7 @@ async function fila(id) {
 }
 
 const detalleDe = (f) => { try { const d = JSON.parse(f.detalle || '{}'); return d && typeof d === 'object' ? d : {}; } catch { return {}; } };
-const pestanasDe = async (id) => JSON.parse((await db.una('select pestanas from paneles where id = $1', [id]))?.pestanas || '[]');
+const pestanasDe = async (id) => leerPestanas((await db.una('select pestanas from paneles where id = $1', [id]))?.pestanas);
 
 // Una presentación es una lista ordenada de «diapositivas»: cada una es un panel con UNA de sus pestañas y, si se quiere, su propio tiempo.
 // El mismo panel puede aparecer varias veces con pestañas distintas. Se guarda en «detalle» como {"items":[{panel, pestana, seg?}]}.

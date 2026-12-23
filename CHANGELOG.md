@@ -1,5 +1,8 @@
 # Cambios
 
+## 1.0.64
+- Presentaciones: corregido el error «Un panel no tiene pestañas» al guardar paneles antiguos que solo tienen la pestaña «Principal» implícita.
+
 ## 1.0.63
 - Presentaciones públicas: en el modo oscuro, «activa» y «pantallas conectadas» usan un verde claro y se distinguen bien (el tema claro conserva el verde profundo).
 
