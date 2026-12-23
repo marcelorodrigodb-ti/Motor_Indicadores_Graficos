@@ -1,5 +1,8 @@
 # Cambios
 
+## 1.0.59
+- Selector de fecha: ya no se ve como un recuadro alto; tiene la altura de un campo normal.
+
 ## 1.0.58
 - Editor de presentaciones: ventana más ancha y cada diapositiva en una sola fila ordenada (número, panel, pestaña, segundos y botones), con encabezados de columna.
 

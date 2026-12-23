@@ -360,7 +360,7 @@ button.selector:hover:not(:disabled) { border-color: var(--borde-hover); }
 button.selector[aria-expanded='true'] { border-color: var(--primario); box-shadow: 0 0 0 3px color-mix(in srgb, var(--primario) 22%, transparent); }
 button.selector:disabled { opacity: 0.55; cursor: not-allowed; }
 .selector-texto { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; flex: 1; }
-.selector-texto.vacio { color: var(--suave); }
+.selector-texto.vacio { color: var(--suave); padding: 0; background: none; border: 0; border-radius: 0; text-align: left; }
 .selector-flecha { flex-shrink: 0; color: var(--suave); transition: transform 0.15s; }
 button.selector[aria-expanded='true'] .selector-flecha { transform: rotate(180deg); color: var(--primario-texto); }
 
