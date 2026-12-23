@@ -4,6 +4,7 @@ import { get, post, put } from '../lib/api.js';
 import { useAuth } from '../lib/AuthContext.jsx';
 import WidgetCard from '../components/WidgetCard.jsx';
 import EditorPanel from '../components/EditorPanel.jsx';
+import { agruparPestanas } from '../lib/grupos.js';
 import Rejilla from '../components/Rejilla.jsx';
 import Pestanas from '../components/Pestanas.jsx';
 import Ampliado from '../components/Ampliado.jsx';
@@ -271,10 +272,10 @@ export default function PanelVer() {
         <div className="vacio">Esta pestaña no tiene widgets.{editando ? ' Pulsa «+ Widget» para agregar el primero.' : puedeEditar ? ' Pulsa «Editar» para agregarlos.' : ''}</div>
       )}
       {editando && delPestana.length > 0 && <p className="ayuda">Arrastra un widget por su título para moverlo y tira de la esquina inferior derecha para cambiar su tamaño.</p>}
-      <Rejilla widgets={delPestana} editando={editando} onCambio={mover}
+      <Rejilla widgets={editando ? delPestana : agruparPestanas(delPestana)} editando={editando} onCambio={mover}
         dibujar={(w) => (
-          <WidgetCard widget={w} datos={datos[w.id]} minuto={minuto} editando={editando}
-            onEditar={() => setFormulario(w)} onEliminar={() => quitar(w)} onDuplicar={() => duplicar(w)} onAmpliar={() => setAmpliado(w)} />
+          <WidgetCard widget={w} datos={datos[w.id]} datosDe={(id) => datos[id]} minuto={minuto} editando={editando}
+            onEditar={() => setFormulario(w)} onEliminar={() => quitar(w)} onDuplicar={() => duplicar(w)} onAmpliar={(m) => setAmpliado(m?.tipo ? m : w)} />
         )} />
       {configurando && (
         <ConfiguracionPanel panelId={panel.id} nombre={panel.nombre} onCerrar={() => setConfigurando(false)}

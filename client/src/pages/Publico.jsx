@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { get, post } from '../lib/api.js';
-import { useTema } from '../lib/tema.js';
+import { useTema, cambiarTema } from '../lib/tema.js';
+import { agruparPestanas } from '../lib/grupos.js';
+import { cambiarApariencia } from '../lib/apariencia.js';
 import WidgetCard from '../components/WidgetCard.jsx';
 import Rejilla from '../components/Rejilla.jsx';
 import { ContextoImagenes, urlImagenPublica } from '../lib/imagenes.js';
@@ -32,6 +34,12 @@ function Temporizador({ segundos, pausado, reinicio, onFin }) {
 export default function Publico() {
   const { token } = useParams();
   const [tema, alternarTema] = useTema();
+  // Enlace para pantallas de sala: ...?estilo=corporativo&tema=claro deja ese aspecto guardado en ese navegador.
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    if (q.get('estilo') === 'corporativo' || q.get('estilo') === 'moderno') cambiarApariencia({ estilo: q.get('estilo') });
+    if (q.get('tema') === 'claro' || q.get('tema') === 'oscuro') cambiarTema(q.get('tema'));
+  }, []);
   const urlImagen = useMemo(() => urlImagenPublica(token), [token]); // las imágenes de una presentación se piden por su propio enlace
   const [meta, setMeta] = useState(null); // respuesta de /publico/:token
   const [fallo, setFallo] = useState('');
@@ -194,8 +202,8 @@ export default function Publico() {
               </div>
             )}
             {widgetsVisibles.length === 0 && <div className="vacio">Esta pestaña no tiene widgets.</div>}
-            <Rejilla key={pestActiva?.id} widgets={widgetsVisibles} editando={false}
-              dibujar={(w) => <WidgetCard widget={w} datos={vista.widgets[w.id]} editando={false} />} />
+            <Rejilla key={pestActiva?.id} widgets={agruparPestanas(widgetsVisibles)} editando={false}
+              dibujar={(w) => <WidgetCard widget={w} datos={vista.widgets[w.id]} datosDe={(id) => vista.widgets[id]} editando={false} />} />
           </div>
         )}
       </main>

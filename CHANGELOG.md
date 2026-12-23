@@ -1,5 +1,9 @@
 # Cambios
 
+## 1.0.8
+- **Estilo «Corporativo»** (Apariencia > Estilo de las tarjetas): tarjetas planas con franja de color en el título, números grandes, tablas con encabezado en mayúsculas y cabecera de presentación con botones redondos. Para pantallas de sala: `/p/<token>?estilo=corporativo&tema=claro`.
+- **Gráficos por pestañas:** en el editor, el campo «Grupo de pestañas» une varios widgets con el mismo nombre en una sola tarjeta, con una pestaña por gráfico (al editar siguen separados).
+
 ## 1.0.7
 - **Gráficos de torta, anillo, embudo, mapa de árbol y mapa de calor sin marco oscuro:** las porciones se separan con el color de la tarjeta, así se ven limpias.
 - Colores de la paleta clásica más suaves (menos saturados) y anillos más finos.

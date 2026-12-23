@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import Grafico from './Grafico.jsx';
 import TablaWidget from './TablaWidget.jsx';
 import Texto from './Texto.jsx';
@@ -113,7 +113,30 @@ export function CuerpoWidget({ widget, datos }) {
   );
 }
 
-export default function WidgetCard({ widget, datos, minuto, editando, onEditar, onEliminar, onDuplicar, onAmpliar }) {
+// Varios gráficos en una tarjeta, uno por pestaña (ver lib/grupos.js). `datosDe(id)` entrega los datos de cada miembro.
+function TarjetaPestanas({ widget, datosDe, minuto, onAmpliar }) {
+  const [activa, setActiva] = useState(widget.miembros[0].id);
+  const m = widget.miembros.find((x) => x.id === activa) || widget.miembros[0];
+  return (
+    <section className="tarjeta tarjeta-grupo">
+      <header className="tarjeta-cabecera">
+        <div className="grupo-pestanas" role="tablist" aria-label={widget.titulo}>
+          {widget.miembros.map((x) => (
+            <button key={x.id} type="button" role="tab" aria-selected={x.id === m.id} className={`grupo-pestana${x.id === m.id ? ' activa' : ''}`} onClick={() => setActiva(x.id)} title={x.titulo}>{x.titulo}</button>
+          ))}
+        </div>
+        <div className="tarjeta-acciones">
+          {minuto && <time className="tarjeta-hora" title={`Datos actualizados a las ${hora(minuto)}`}>{hora(minuto).slice(0, 5)}</time>}
+          {onAmpliar && <button className="icono icono-ampliar" title="Ampliar" aria-label={`Ampliar ${m.titulo}`} onClick={() => onAmpliar(m)}>⤢</button>}
+        </div>
+      </header>
+      <div className="tarjeta-cuerpo"><CuerpoWidget key={m.id} widget={m} datos={datosDe(m.id)} /></div>
+    </section>
+  );
+}
+
+export default function WidgetCard({ widget, datos, datosDe, minuto, editando, onEditar, onEliminar, onDuplicar, onAmpliar }) {
+  if (widget.tipo === 'grupo') return <TarjetaPestanas widget={widget} datosDe={datosDe} minuto={minuto} onAmpliar={onAmpliar} />;
   const cfg = widget.config || {};
   return (
     <section className={`tarjeta${cfg.transparente ? ' tarjeta-transparente' : ''}${widget.tipo === 'texto' ? ' tarjeta-texto' : ''}${widget.tipo === 'imagen' ? ' tarjeta-imagen' : ''}`}>

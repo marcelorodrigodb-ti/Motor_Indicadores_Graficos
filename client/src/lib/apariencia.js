@@ -54,7 +54,13 @@ export const PALETAS_GRAFICO = [
   { valor: 'monocromo', etiqueta: 'Un solo color', oscuro: ['#5b95ff', '#7aa9ff', '#99bdff', '#b8d1ff', '#3f78e0', '#2c62c8', '#d6e4ff', '#1f4fae'], claro: ['#1d4ed8', '#3b6fe0', '#6590ec', '#8fb0f4', '#163fa6', '#0f3188', '#bcd0f8', '#0b2563'] },
 ];
 
-const POR_DEFECTO = { acento: 'azul', fondo: 'oceano', paleta: 'clasica', fuente: 'moderna', escala: 'normal', densidad: 'comoda' };
+// Estilo de las tarjetas: «moderno» (el de siempre) o «corporativo» (tarjetas planas con franja de color en el título y números grandes).
+export const ESTILOS = [
+  { valor: 'moderno', etiqueta: 'Moderno', detalle: 'Tarjetas con brillo suave' },
+  { valor: 'corporativo', etiqueta: 'Corporativo', detalle: 'Planas, con franja en el título' },
+];
+
+const POR_DEFECTO = { estilo: 'moderno', acento: 'azul', fondo: 'oceano', paleta: 'clasica', fuente: 'moderna', escala: 'normal', densidad: 'comoda' };
 
 function leer() {
   try {
@@ -72,6 +78,7 @@ export function aplicarApariencia(a = actual) {
   r.dataset.fondo = a.fondo;
   r.dataset.fuente = a.fuente;
   r.dataset.densidad = a.densidad;
+  r.dataset.estilo = ESTILOS.some((e) => e.valor === a.estilo) ? a.estilo : 'moderno';
   const esc = ESCALAS.find((e) => e.valor === a.escala) || ESCALAS[1];
   r.style.setProperty('--tam-base', `${esc.px}px`);
   const f = FUENTES.find((x) => x.valor === a.fuente) || FUENTES[0];

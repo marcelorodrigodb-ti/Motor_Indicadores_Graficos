@@ -1,5 +1,5 @@
 import { useTema } from '../lib/tema.js';
-import { ACENTOS, FONDOS, FUENTES, ESCALAS, DENSIDADES, PALETAS_GRAFICO, useApariencia, cambiarApariencia, restablecerApariencia } from '../lib/apariencia.js';
+import { ESTILOS, ACENTOS, FONDOS, FUENTES, ESCALAS, DENSIDADES, PALETAS_GRAFICO, useApariencia, cambiarApariencia, restablecerApariencia } from '../lib/apariencia.js';
 
 // Colores, fuentes y tamaños de la interfaz. Se guardan en este navegador.
 export default function Apariencia({ onCerrar }) {
@@ -20,6 +20,14 @@ export default function Apariencia({ onCerrar }) {
             <button type="button" className={tema === 'oscuro' ? 'activo' : ''} onClick={() => tema !== 'oscuro' && alternarTema()}>☾ Oscuro</button>
             <button type="button" className={tema === 'claro' ? 'activo' : ''} onClick={() => tema !== 'claro' && alternarTema()}>☀ Claro</button>
           </div>
+        </section>
+
+        <section className="ap-seccion">
+          <h3>Estilo de las tarjetas</h3>
+          <div className="segmentado">
+            {ESTILOS.map((e) => <button key={e.valor} type="button" className={(a.estilo || 'moderno') === e.valor ? 'activo' : ''} onClick={() => cambiarApariencia({ estilo: e.valor })} title={e.detalle}>{e.etiqueta}</button>)}
+          </div>
+          <p className="ayuda">«Corporativo» se ve mejor con el tema claro, como en las pantallas de sala.</p>
         </section>
 
         <section className="ap-seccion">

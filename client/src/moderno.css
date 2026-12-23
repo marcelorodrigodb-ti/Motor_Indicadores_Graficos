@@ -758,3 +758,38 @@ input.interruptor:disabled { opacity: 0.45; cursor: not-allowed; }
 .panel-acciones .a-config { color: var(--n-datos); } .panel-acciones .a-dup { color: var(--n-paneles); } .panel-acciones .a-exp { color: var(--n-origenes); }
 .panel-acciones .btn-secundario:hover { border-color: currentColor; box-shadow: 0 0 12px -4px currentColor; }
 .barra-galeria { padding: 10px 12px; border: 1px solid var(--borde); border-radius: var(--radio); background: var(--superficie); }
+
+/* ---------- Estilo corporativo: tarjetas planas, franja de color en el título, números grandes ---------- */
+[data-estilo='corporativo'] .tarjeta { background: var(--superficie); border-radius: 10px; border: 1px solid color-mix(in srgb, var(--borde) 70%, transparent); box-shadow: 0 1px 3px rgba(20, 40, 90, 0.08); }
+:root[data-tema='claro'][data-estilo='corporativo'] body, :root[data-tema='claro'][data-estilo='corporativo'] .pub { background: linear-gradient(180deg, #eef3fb, #e6edf8); }
+[data-estilo='corporativo'] .tarjeta-cabecera { padding: 10px 14px; min-height: 0; border-bottom: 1px solid var(--borde); }
+[data-estilo='corporativo'] .tarjeta-cabecera h3 { position: relative; padding-left: 10px; font-size: 0.86rem; font-weight: 650; letter-spacing: 0.005em; }
+[data-estilo='corporativo'] .tarjeta-cabecera h3::before { content: ''; position: absolute; left: 0; top: 12%; bottom: 12%; width: 3px; border-radius: 2px; background: var(--primario); }
+[data-estilo='corporativo'] .tarjeta-hora { background: transparent; border: 1px solid var(--borde); }
+[data-estilo='corporativo'] .tarjeta-cuerpo { padding: 10px 14px 12px; }
+[data-estilo='corporativo'] .tarjeta-texto .tarjeta-cabecera, [data-estilo='corporativo'] .tarjeta-imagen .tarjeta-cabecera { border-bottom: 0; }
+/* KPI: número grande con degradado y la etiqueta en mayúsculas debajo */
+[data-estilo='corporativo'] .kpi-valor { font-weight: 800; letter-spacing: -0.02em; background: linear-gradient(90deg, var(--primario), color-mix(in srgb, var(--primario) 55%, #22b8cf)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+[data-estilo='corporativo'] .kpi-valor[style*='color'] { background: none; -webkit-background-clip: border-box; background-clip: border-box; }
+[data-estilo='corporativo'] .kpi-columna { text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.72rem; color: var(--suave); }
+/* Tablas: encabezado en mayúsculas sobre fondo suave, filas con línea fina */
+[data-estilo='corporativo'] .tabla-widget .tabla th { text-transform: uppercase; font-size: 0.7rem; letter-spacing: 0.06em; color: var(--suave); background: color-mix(in srgb, var(--primario) 6%, var(--superficie)); border-bottom: 1px solid var(--borde); }
+[data-estilo='corporativo'] .tabla-widget .tabla td { border-bottom: 1px solid color-mix(in srgb, var(--borde) 60%, transparent); }
+/* Vista pública: cabecera como tarjeta, título arriba y el nombre de la presentación en naranja debajo, botones redondos */
+[data-estilo='corporativo'] .pub-barra { margin: 18px 24px 0; padding: 14px 22px; border: 1px solid color-mix(in srgb, var(--borde) 70%, transparent); border-radius: 14px; box-shadow: 0 1px 4px rgba(20, 40, 90, 0.1); }
+[data-estilo='corporativo'] .pub-titulos { display: flex; flex-direction: column-reverse; }
+[data-estilo='corporativo'] .pub-titulos h1 { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.02em; }
+[data-estilo='corporativo'] .pub-presentacion { color: #e8890c; font-weight: 700; font-size: 0.74rem; letter-spacing: 0.1em; }
+[data-estilo='corporativo'] .pub-controles { gap: 8px; }
+[data-estilo='corporativo'] .pub-controles .icono { width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--borde); background: var(--superficie); color: var(--suave); box-shadow: 0 1px 2px rgba(20, 40, 90, 0.08); }
+[data-estilo='corporativo'] .pub-controles .icono:hover { color: var(--primario); border-color: var(--primario); }
+[data-estilo='corporativo'] .pub-cuerpo { padding: 16px 24px 24px; }
+
+/* Gráficos por pestañas dentro de una tarjeta */
+.tarjeta-grupo .tarjeta-cabecera { padding-bottom: 0; align-items: flex-end; }
+.grupo-pestanas { display: flex; gap: 2px; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.grupo-pestana { all: unset; cursor: pointer; padding: 6px 12px; font-size: 0.85rem; font-weight: 600; color: var(--suave); border-bottom: 2px solid transparent; white-space: nowrap; border-radius: 6px 6px 0 0; }
+.grupo-pestana:hover { color: var(--texto); background: var(--campo); }
+.grupo-pestana.activa { color: var(--primario-texto, var(--primario)); border-bottom-color: var(--primario); }
+.grupo-pestana:focus-visible { outline: 2px solid var(--primario); }
+[data-estilo='corporativo'] .tarjeta-grupo .tarjeta-cabecera { border-bottom: 1px solid var(--borde); }

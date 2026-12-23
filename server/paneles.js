@@ -51,6 +51,7 @@ function limpiarVisual(c) {
   return {
     descripcion: texto(c.descripcion, 300),
     transparente: c.transparente === true,
+    grupo: texto(c.grupo, 40),
     unidad: uno(c.unidad, UNIDADES, ''),
     unidad_texto: texto(c.unidad_texto, 12),
     decimales: Number.isInteger(c.decimales) ? Math.min(Math.max(c.decimales, 0), 6) : null,

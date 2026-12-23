@@ -237,6 +237,7 @@ export default function EditorPanel({ origenes, inicial, nombreTablero, ajustes,
 
   op('Panel', 'Título', <input value={titulo} onChange={(e) => setTitulo(e.target.value)} maxLength={80} placeholder="Título del panel" />);
   op('Panel', 'Descripción', <textarea rows={2} value={config.descripcion || ''} maxLength={300} onChange={(e) => cfg({ descripcion: e.target.value })} placeholder="Se muestra al pasar el mouse sobre ⓘ" />);
+  op('Panel', 'Grupo de pestañas', <input value={config.grupo || ''} onChange={(e) => cfg({ grupo: e.target.value })} maxLength={40} placeholder="Ej.: Recepción (igual en varios gráficos)" />);
   op('Panel', 'Fondo transparente', interruptor(config.transparente, (v) => cfg({ transparente: v })), { linea: true });
   op('Panel', 'Ancho', <Selector value={ancho} onChange={(e) => setAncho(Number(e.target.value))}>{ANCHOS.map(([v, t]) => <option key={v} value={v}>{t}</option>)}</Selector>);
   op('Panel', 'Alto (filas)', <input type="number" min={2} max={24} value={alto} onChange={(e) => setAlto(Math.min(24, Math.max(2, Number(e.target.value) || 2)))} />);
