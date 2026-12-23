@@ -254,7 +254,7 @@ export default function PanelVer() {
     <div className="panel-vista">
       <div className="encabezado">
         <div>
-          <Link to="/" className="migas">← Paneles</Link>
+          <Link to="/" className="boton-salir" title="Salir a Paneles" aria-label="Salir a Paneles"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" /><path d="M10 17l-5-5 5-5" /><path d="M5 12h12" /></svg></Link>
           {editando
             ? <input className="titulo-editable" value={panel.nombre} maxLength={80} onChange={(e) => cambiar({ nombre: e.target.value })} />
             : <h1>{panel.nombre}</h1>}
@@ -283,14 +283,14 @@ export default function PanelVer() {
               </>
             ) : (
               <>
-                {panel.mi_nivel === 'propietario' && puedeEditar && <button className="btn btn-secundario btn-icono" onClick={() => setConfigurando(true)}><IconoConfig /> Configuración</button>}
+                {panel.mi_nivel === 'propietario' && puedeEditar && <button className="btn btn-secundario btn-solo-icono" onClick={() => setConfigurando(true)} title="Configuración" aria-label="Configuración"><IconoConfig tam={18} /></button>}
                 {(panel.pestanas?.length || 0) > 1 && (
                   <select className="btn btn-secundario" value={rotacion} onChange={(e) => elegirRotacion(Number(e.target.value))} title="Al ver el panel a pantalla completa, cambia solo de pestaña" aria-label="Rotación automática de pestañas">
                     <option value={0}>Rotación: apagada</option><option value={10}>Rotar cada 10 s</option><option value={20}>Rotar cada 20 s</option><option value={30}>Rotar cada 30 s</option>
                   </select>
                 )}
-                <button className="btn btn-secundario" onClick={alternarPantallaCompleta} title="Ver el panel a pantalla completa (Esc para salir)">{pantallaCompleta ? 'Salir de pantalla completa' : '⛶ Pantalla completa'}</button>
-                {puedeEditar && <button className="btn btn-secundario" onClick={() => setEditando(true)}>Editar</button>}
+                <button className="btn btn-secundario btn-solo-icono" onClick={alternarPantallaCompleta} title={pantallaCompleta ? 'Salir de pantalla completa (Esc)' : 'Pantalla completa'} aria-label="Pantalla completa"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{pantallaCompleta ? <path d="M9 3v4a2 2 0 0 1-2 2H3M21 9h-4a2 2 0 0 1-2-2V3M3 15h4a2 2 0 0 1 2 2v4M15 21v-4a2 2 0 0 1 2-2h4" /> : <path d="M3 9V5a2 2 0 0 1 2-2h4M15 3h4a2 2 0 0 1 2 2v4M21 15v4a2 2 0 0 1-2 2h-4M9 21H5a2 2 0 0 1-2-2v-4" />}</svg></button>
+                {puedeEditar && <button className="btn btn-secundario btn-solo-icono" onClick={() => setEditando(true)} title="Editar el panel" aria-label="Editar el panel"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" /></svg></button>}
               </>
             )}
         </div>

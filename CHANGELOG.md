@@ -1,5 +1,8 @@
 # Cambios
 
+## 1.0.46
+- Cabecera del panel: «← Paneles» pasa a ser un icono de salir, y Configuración, Pantalla completa y Editar quedan solo con icono (con su descripción al pasar el mouse).
+
 ## 1.0.45
 - Panel con varias pestañas: selector «Rotación» (apagada, 10, 20 o 30 s). En pantalla completa el panel cambia solo de pestaña; cada panel recuerda su intervalo en el navegador.
 

@@ -1082,3 +1082,8 @@ input.interruptor:disabled { opacity: 0.45; cursor: not-allowed; }
 .modo-pantalla .app-lateral, .modo-pantalla .app-lateral.colapsado { grid-template-columns: minmax(0, 1fr); }
 .modo-pantalla .lateral, .modo-pantalla .superior, .modo-pantalla .lateral-velo { display: none; }
 .modo-pantalla .contenido { max-width: none; }
+
+/* Cabecera del panel: acciones solo con icono. */
+.btn-solo-icono { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; padding: 0; }
+.boton-salir { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; margin-bottom: 4px; border-radius: 10px; color: var(--texto-suave, inherit); border: 1px solid var(--borde); background: var(--superficie); text-decoration: none; }
+.boton-salir:hover { color: var(--acento); border-color: var(--acento); }
