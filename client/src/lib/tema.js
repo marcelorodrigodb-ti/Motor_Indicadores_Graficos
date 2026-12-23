@@ -29,7 +29,7 @@ export function useTema() {
 }
 
 // Colores de los gráficos: más claros sobre fondo oscuro para que se lean bien. Los del tema oscuro dependen del fondo elegido.
-const SERIES_OSCURO = ['#5b95ff', '#ffa94d', '#34d399', '#ff6b81', '#a78bfa', '#2dd4d4', '#e5d34a', '#c89b6a'];
+const SERIES_OSCURO = ['#6f9cf2', '#f0b266', '#4fc9a2', '#ee8294', '#a99af0', '#55c6c6', '#dccb6b', '#c4a07b'];
 const OSCURO = {
   medianoche: { texto: '#93a1bb', eje: '#34425f', linea: '#1d2940', fondoTip: '#0e1627', bordeTip: '#27344f', textoTip: '#e6ebf5' },
   oceano: { texto: '#b3c0d6', eje: '#5b729a', linea: '#364763', fondoTip: '#152032', bordeTip: '#475e85', textoTip: '#f2f6fd' },

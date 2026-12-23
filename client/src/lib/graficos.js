@@ -1,5 +1,8 @@
 // De los datos de un widget a lo que se dibuja: tipos, formatos, unidades, umbrales, colores y opciones de ECharts.
 import { PALETAS } from './tema.js';
+
+// Color de la tarjeta donde va el gráfico: los separadores de porciones lo usan para verse como un hueco limpio (no como un marco oscuro).
+const marcoDe = () => (typeof document !== 'undefined' && getComputedStyle(document.documentElement).getPropertyValue('--superficie').trim()) || '#ffffff';
 import { PALETAS_GRAFICO, paletaGlobal, fuenteActual, fondoActual } from './apariencia.js';
 
 // ---------------------------------------------------------------- Tipos de visualización
@@ -415,7 +418,7 @@ function circular(widget, datos, x, dona) {
   const pos = cfg.leyenda?.posicion || 'derecha';
   const oculta = cfg.leyenda?.mostrar === false;
   const centro = oculta ? ['50%', '50%'] : { derecha: ['34%', '50%'], izquierda: ['66%', '50%'], abajo: ['50%', '43%'], arriba: ['50%', '57%'] }[pos] || ['34%', '50%'];
-  const radio = dona ? ['54%', '78%'] : ['0%', '76%'];
+  const radio = dona ? ['58%', '78%'] : ['0%', '76%'];
   const lateral = pos === 'derecha' || pos === 'izquierda';
   const conTotal = dona && cfg.centro !== 'nada';
   return {
@@ -428,7 +431,7 @@ function circular(widget, datos, x, dona) {
       data: partes.map((d, i) => ({ ...d, itemStyle: { color: colorDe(cfg, d.name, i, x.paleta) } })),
       label: cfg.etiquetas ? { show: true, color: x.c.texto, fontSize: x.letra, formatter: (p) => `${p.name}  ${p.percent.toFixed(0)}%` } : { show: false },
       labelLine: { show: !!cfg.etiquetas },
-      itemStyle: { borderColor: x.c.fondoTip, borderWidth: 2, borderRadius: dona ? 5 : 3 },
+      itemStyle: { borderColor: marcoDe(), borderWidth: 3, borderRadius: dona ? 4 : 3 },
       emphasis: { scaleSize: 5 },
     }],
   };
@@ -448,7 +451,7 @@ function embudo(widget, datos, x) {
       type: 'funnel', left: '8%', width: '84%', top: 8, bottom: 8, minSize: '12%', gap: 3, sort: 'descending',
       data: partes.map((d, i) => ({ ...d, itemStyle: { color: colorDe(x.cfg, d.name, i, x.paleta) } })),
       label: { show: true, position: 'inside', color: '#fff', fontSize: x.letra, formatter: (p) => `${p.name}  ${x.f(p.value)}` },
-      itemStyle: { borderColor: x.c.fondoTip, borderWidth: 1 },
+      itemStyle: { borderColor: marcoDe(), borderWidth: 2 },
     }],
   };
 }
@@ -474,7 +477,7 @@ function arbol(widget, datos, x) {
       type: 'treemap', data, roam: false, nodeClick: false, breadcrumb: { show: false }, left: 4, right: 4, top: 4, bottom: 4,
       label: { show: true, color: '#fff', fontSize: x.letra, formatter: (p) => `${p.name}\n${x.f(p.value)}` },
       upperLabel: { show: !!cfg.grupo, color: '#fff', height: 22 },
-      itemStyle: { borderColor: x.c.fondoTip, borderWidth: 2, gapWidth: 2, borderRadius: 4 },
+      itemStyle: { borderColor: marcoDe(), borderWidth: 2, gapWidth: 2, borderRadius: 4 },
     }],
   };
 }
@@ -529,7 +532,7 @@ function mapaCalor(widget, datos, x) {
     visualMap: umbrales
       ? { ...umbrales, dimension: 2 }
       : { type: 'continuous', dimension: 2, min: Math.min(...vals), max: Math.max(...vals), calculable: true, orient: 'horizontal', left: 'center', bottom: 6, itemHeight: 140, textStyle: { color: x.c.texto }, show: cfg.leyenda?.mostrar !== false, inRange: { color: [x.c.linea, x.paleta[0]] } },
-    series: [{ type: 'heatmap', data, itemStyle: { borderColor: x.c.fondoTip, borderWidth: 2, borderRadius: 3 }, label: cfg.etiquetas ? { show: true, color: '#fff', fontSize: Math.max(9, x.letra - 2), formatter: (p) => x.f(p.value[2]) } : { show: false }, emphasis: { itemStyle: { borderColor: x.c.textoTip } } }],
+    series: [{ type: 'heatmap', data, itemStyle: { borderColor: marcoDe(), borderWidth: 2, borderRadius: 3 }, label: cfg.etiquetas ? { show: true, color: '#fff', fontSize: Math.max(9, x.letra - 2), formatter: (p) => x.f(p.value[2]) } : { show: false }, emphasis: { itemStyle: { borderColor: x.c.textoTip } } }],
   };
 }
 

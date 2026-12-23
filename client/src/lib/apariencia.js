@@ -45,7 +45,7 @@ export const DENSIDADES = [
 
 // Colores de las series de los gráficos. Cada paleta tiene versión para fondo oscuro y para fondo claro.
 export const PALETAS_GRAFICO = [
-  { valor: 'clasica', etiqueta: 'Clásica', oscuro: ['#5b95ff', '#ffa94d', '#34d399', '#ff6b81', '#a78bfa', '#2dd4d4', '#e5d34a', '#c89b6a'], claro: ['#2458d1', '#f28c00', '#1f8a53', '#c41230', '#7a5cff', '#00a3a3', '#b8a600', '#8a5a2b'] },
+  { valor: 'clasica', etiqueta: 'Clásica', oscuro: ['#6f9cf2', '#f0b266', '#4fc9a2', '#ee8294', '#a99af0', '#55c6c6', '#dccb6b', '#c4a07b'], claro: ['#2458d1', '#f28c00', '#1f8a53', '#c41230', '#7a5cff', '#00a3a3', '#b8a600', '#8a5a2b'] },
   { valor: 'fria', etiqueta: 'Fría', oscuro: ['#4f8cff', '#22d3c5', '#8b7bff', '#38bdf8', '#2dd4a0', '#a5b4fc', '#67e8f9', '#7dd3a8'], claro: ['#1d4ed8', '#0f9b8e', '#6d4aff', '#0284c7', '#0f9d6b', '#4f46e5', '#0e7490', '#3f8f66'] },
   { valor: 'calida', etiqueta: 'Cálida', oscuro: ['#ff9f43', '#ff6b81', '#ffd166', '#f97316', '#fb7185', '#fbbf24', '#e879a8', '#d6a36a'], claro: ['#e67300', '#c41230', '#c79100', '#c2410c', '#be185d', '#b45309', '#a21caf', '#8a5a2b'] },
   { valor: 'vivida', etiqueta: 'Vívida', oscuro: ['#ff4d6d', '#ffd60a', '#2ee6a6', '#3a86ff', '#c77dff', '#ff9e00', '#00d1ff', '#9ef01a'], claro: ['#e0103a', '#d4a800', '#0aa874', '#1f6feb', '#9333ea', '#e07b00', '#0891b2', '#5ea800'] },

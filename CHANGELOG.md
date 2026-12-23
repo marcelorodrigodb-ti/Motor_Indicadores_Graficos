@@ -1,5 +1,9 @@
 # Cambios
 
+## 1.0.7
+- **Gráficos de torta, anillo, embudo, mapa de árbol y mapa de calor sin marco oscuro:** las porciones se separan con el color de la tarjeta, así se ven limpias.
+- Colores de la paleta clásica más suaves (menos saturados) y anillos más finos.
+
 ## 1.0.6
 - **El programa ya no queda en Descargas.** El instalador y el actualizador, si se ejecutan desde una carpeta de usuario (Descargas, Escritorio…), copian el programa a una carpeta fija (`C:\MotorGrafico`) y siguen desde ahí. Una instalación ya hecha en Descargas se **migra sola** con `ACTUALIZAR.bat`: se detiene el servidor, se copian el programa, el `.env`, los datos y los certificados, y la tarea de arranque pasa a apuntar a la carpeta nueva. Después la carpeta descargada se puede borrar.
 - Los `.bat` ya no dejan la carpeta de Descargas «en uso» (no se quedan posicionados en ella).
