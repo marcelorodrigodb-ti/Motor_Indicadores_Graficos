@@ -1,5 +1,8 @@
 # Cambios
 
+## 1.0.41
+- Reloj: nueva opción «Incluir número de semana» (semana ISO, según la zona horaria elegida).
+
 ## 1.0.40
 - Gráficos cartesianos: se puede inclinar los números del eje y los nombres de las categorías (horizontal, 30°, 45°, 60° o vertical). Los números del eje que se encimaban ahora se ocultan solos.
 

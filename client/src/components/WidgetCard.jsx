@@ -173,6 +173,15 @@ function TarjetaPestanas({ widget, datosDe, minuto, onAmpliar }) {
 }
 
 // Hora y fecha en la zona elegida (o la del equipo). Se actualiza sola cada segundo, o cada medio minuto sin segundos.
+// Número de semana ISO (lunes a domingo; la semana 1 contiene el primer jueves del año), según la zona horaria elegida.
+function semanaIso(fecha, zona) {
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: zona, year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(fecha).map((q) => [q.type, q.value]));
+  const d = new Date(Date.UTC(+p.year, +p.month - 1, +p.day));
+  const dia = d.getUTCDay() || 7;
+  d.setUTCDate(d.getUTCDate() + 4 - dia);
+  return Math.ceil(((d - Date.UTC(d.getUTCFullYear(), 0, 1)) / 86400000 + 1) / 7);
+}
+
 function RelojWidget({ config = {}, tam }) {
   const [ahora, setAhora] = useState(() => new Date());
   const seg = config.reloj_segundos !== false;
@@ -194,6 +203,7 @@ function RelojWidget({ config = {}, tam }) {
     <div className="wg-reloj" style={{ '--k': tam }}>
       <div className="wg-reloj-hora">{hora}</div>
       {config.reloj_fecha !== false && <div className="wg-reloj-fecha">{fecha}</div>}
+      {config.reloj_semana && <div className="wg-reloj-fecha">Semana {semanaIso(ahora, zona)}</div>}
       {config.reloj_etiqueta && <div className="wg-reloj-etiqueta">{config.reloj_etiqueta}</div>}
     </div>
   );

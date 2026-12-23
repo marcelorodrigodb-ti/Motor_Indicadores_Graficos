@@ -257,6 +257,7 @@ export default function EditorPanel({ origenes, inicial, nombreTablero, gruposEx
     op('Reloj', 'Formato de hora', sel('reloj_formato', [['24', '24 horas'], ['12', '12 horas (a. m. / p. m.)']], '24'));
     op('Reloj', 'Mostrar segundos', interruptor(config.reloj_segundos !== false, (v) => cfg({ reloj_segundos: v })), { linea: true });
     op('Reloj', 'Mostrar la fecha', interruptor(config.reloj_fecha !== false, (v) => cfg({ reloj_fecha: v })), { linea: true });
+    op('Reloj', 'Incluir número de semana', interruptor(config.reloj_semana, (v) => cfg({ reloj_semana: v })), { linea: true });
     op('Reloj', 'Etiqueta', <input value={config.reloj_etiqueta || ''} maxLength={40} placeholder="Ej.: Hora planta, Hora Madrid" onChange={(ev) => cfg({ reloj_etiqueta: ev.target.value })} />);
   }
   if (tipo === 'imagen') {
