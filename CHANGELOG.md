@@ -1,5 +1,8 @@
 # Cambios
 
+## 1.0.53
+- Pantallas públicas: el botón de volver a Presentaciones muestra solo el icono del sistema (con la descripción al pasar el mouse).
+
 ## 1.0.52
 - Instalación limpia más robusta (INSTALAR.bat), pensada para un PC que ya tiene otros sistemas:
   - Valida lo que ya hay (Node.js, Git, PostgreSQL y su puerto) y solo instala lo que falta; un Node de la carpeta de un usuario no sirve para el arranque con el PC y se instala el global.

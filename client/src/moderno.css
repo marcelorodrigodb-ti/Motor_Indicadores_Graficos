@@ -1104,3 +1104,7 @@ input.interruptor:disabled { opacity: 0.45; cursor: not-allowed; }
 .barra-filtros-completa .desplegable-boton, .barra-filtros-completa .variable select, .barra-filtros-completa .btn { min-height: 44px; padding: 10px 16px; font-size: 1.02rem; }
 .barra-filtros-completa .variable { flex: 1 1 220px; font-size: 1rem; }
 .barra-filtros-completa .variable span { font-size: 0.85rem; }
+
+/* Lista pública: el botón de volver es solo el icono del sistema. */
+.pub-volver span { display: none; }
+.pub-volver { padding: 8px; }
