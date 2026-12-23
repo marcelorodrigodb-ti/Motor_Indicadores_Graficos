@@ -1,5 +1,8 @@
 // Paneles (tableros) con sus widgets. Los widgets se guardan como JSON dentro de cada panel; cada
 // cambio exige la versión vigente, para no pisar lo que otra persona guardó antes.
+import fs from 'node:fs';
+import path from 'node:path';
+import { DATOS } from './config.js';
 import { db, transaccion } from './store.js';
 import { falla } from './errores.js';
 import { ejecutarConsulta } from './consultas.js';
@@ -116,7 +119,38 @@ function limpiarVisual(c) {
 const AGREGACIONES = ['primera', 'suma', 'promedio', 'minimo', 'maximo', 'ultima', 'cuenta'];
 const MAX_WIDGETS = 60;
 const MAX_PESTANAS = 12;
-const COLUMNAS = 12;
+// Rejilla fina: 48 columnas y filas de 14 px (antes 12 columnas y filas de 70 px: cada celda vieja son 4 de ancho y 5 de alto).
+const COLUMNAS = 48;
+const ESCALA_X = 4;
+const ESCALA_Y = 5;
+export const aRejillaFina = (widgets) => widgets.map((w) => ({
+  ...w,
+  pos: {
+    ...(Number.isInteger(w.pos?.x) && Number.isInteger(w.pos?.y) ? { x: w.pos.x * ESCALA_X, y: w.pos.y * ESCALA_Y } : {}),
+    w: (Number.isInteger(w.pos?.w) ? w.pos.w : 6) * ESCALA_X, h: (Number.isInteger(w.pos?.h) ? w.pos.h : 4) * ESCALA_Y,
+  },
+}));
+
+// Una sola vez al arrancar: los tableros guardados con la rejilla gruesa pasan a la fina (sin cambiar cómo se ven).
+export async function migrarRejilla() {
+  const filas = await db.todas('select id, widgets, ajustes from paneles');
+  const pendientes = filas.filter((f) => { try { return JSON.parse(f.ajustes || '{}').rejilla !== 2; } catch { return true; } });
+  if (!pendientes.length) return;
+  // Copia de seguridad de lo que se va a convertir, por si hiciera falta volver atrás.
+  try {
+    fs.mkdirSync(DATOS, { recursive: true });
+    fs.writeFileSync(path.join(DATOS, `respaldo-paneles-antes-rejilla-fina-${Date.now()}.json`), JSON.stringify(pendientes));
+  } catch (e) { console.warn(`No se pudo guardar la copia previa a la rejilla fina: ${e.message}`); }
+  let n = 0;
+  for (const f of filas) {
+    let aj; try { aj = JSON.parse(f.ajustes || '{}'); } catch { aj = {}; }
+    if (aj.rejilla === 2) continue;
+    let w; try { w = JSON.parse(f.widgets || '[]'); } catch { w = []; }
+    await db.ejecutar('update paneles set widgets = $1, ajustes = $2 where id = $3', [JSON.stringify(aRejillaFina(Array.isArray(w) ? w : [])), JSON.stringify({ ...aj, rejilla: 2 }), f.id]);
+    n += 1;
+  }
+  if (n) console.log(`Rejilla fina: ${n} tablero(s) convertido(s).`);
+}
 const PESTANA_INICIAL = [{ id: 't1', nombre: 'Principal' }];
 const MAX_VARIABLES = 8;
 const MAX_OPCIONES = 500;
@@ -245,7 +279,7 @@ function limpiarWidgets(lista, pestanas) {
     vistos.add(w.id);
     if (!TIPOS_WIDGET.includes(w.tipo)) throw falla(400, 'Tipo de gráfico no válido.');
     const config = w.config && typeof w.config === 'object' && !Array.isArray(w.config) ? w.config : {};
-    const ancho = entero(w.pos?.w, 6, 2, COLUMNAS);
+    const ancho = entero(w.pos?.w, 24, 8, COLUMNAS);
     return {
       id: w.id,
       titulo: texto(w.titulo, 80) || 'Sin título',
@@ -274,7 +308,7 @@ function limpiarWidgets(lista, pestanas) {
       // Sin x/y (cliente antiguo o API) no se guardan: al leer se acomodan en filas, sin solapes.
       pos: {
         ...(Number.isInteger(w.pos?.x) && Number.isInteger(w.pos?.y) ? { x: entero(w.pos.x, 0, 0, COLUMNAS - ancho), y: entero(w.pos.y, 0, 0, 9999) } : {}),
-        w: ancho, h: entero(w.pos?.h, 4, 2, 24),
+        w: ancho, h: entero(w.pos?.h, 20, 10, 120),
       },
     };
   });
@@ -313,7 +347,7 @@ export function limpiarAjustes(a) {
       defecto: Array.isArray(v.defecto) ? v.defecto.filter((d) => typeof d === 'string').slice(0, 50) : 'todos',
     };
   });
-  return { rango: Object.hasOwn(RANGOS, x.rango) ? x.rango : RANGO_INICIAL, variables, actualizar_min: ACTUALIZACIONES.includes(x.actualizar_min) ? x.actualizar_min : 1, grupo: texto(x.grupo, 40),
+  return { rejilla: 2, rango: Object.hasOwn(RANGOS, x.rango) ? x.rango : RANGO_INICIAL, variables, actualizar_min: ACTUALIZACIONES.includes(x.actualizar_min) ? x.actualizar_min : 1, grupo: texto(x.grupo, 40),
     color: COLORES_PANEL.includes(x.color) ? x.color : '', icono: ICONOS_PANEL.includes(x.icono) ? x.icono : '',
     etiquetas: Array.isArray(x.etiquetas) ? [...new Set(x.etiquetas.map((e) => texto(e, 20)).filter(Boolean))].slice(0, 5) : [] };
 }

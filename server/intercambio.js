@@ -4,7 +4,7 @@
 import { db, transaccion } from './store.js';
 import { falla } from './errores.js';
 import { listar as listarOrigenes } from './origenes.js';
-import { obtener, crear, guardar } from './paneles.js';
+import { aRejillaFina, obtener, crear, guardar } from './paneles.js';
 
 export const FORMATO = 'motor-grafico/tablero';
 const VERSION_FORMATO = 1;
@@ -28,7 +28,7 @@ export async function exportar(id) {
   return {
     formato: FORMATO, version: VERSION_FORMATO, exportado: new Date().toISOString(),
     nombre: p.nombre, descripcion: p.descripcion, pestanas: p.pestanas,
-    ajustes: { rango: p.ajustes.rango, variables }, widgets, origenes: lista,
+    ajustes: { rango: p.ajustes.rango, variables, rejilla: 2 }, widgets, origenes: lista,
   };
 }
 
@@ -54,7 +54,8 @@ export async function importar(datos, mapa, usuarioId) {
   }
   const idLocal = (ref) => (typeof ref === 'string' && resueltos.has(ref) ? resueltos.get(ref) : null);
 
-  const widgets = datos.widgets.map((w) => {
+  const viejos = !(esObjeto(datos.ajustes) && datos.ajustes.rejilla === 2); // archivos anteriores a la rejilla fina
+  const widgets = (viejos ? aRejillaFina(datos.widgets.filter(esObjeto)) : datos.widgets).map((w) => {
     if (!esObjeto(w)) throw falla(400, 'El archivo tiene un widget mal formado.');
     const { origen_ref, origen_id: _descartado, ...resto } = w;
     return { ...resto, origen_id: idLocal(origen_ref) };

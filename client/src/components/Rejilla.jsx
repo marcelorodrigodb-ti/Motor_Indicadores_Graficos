@@ -98,7 +98,7 @@ export default function Rejilla({ widgets, editando, onCambio, dibujar }) {
         return (
           <div key={w.id} className={`celda${propio ? ` celda-${activo.modo}` : ''}`}
             style={{
-              '--cx': p.x + 1, '--cy': p.y + 1, '--w': p.w, '--h': p.h, '--m': p.w >= 7 ? 2 : 1,
+              '--cx': p.x + 1, '--cy': p.y + 1, '--w': p.w, '--h': p.h, '--m': p.w >= 28 ? 2 : 1,
               ...(propio && activo.modo === 'mover' ? { transform: `translate(${activo.ox}px, ${activo.oy}px)` } : {}),
             }}
             onPointerDown={editando ? (e) => alPresionar(e, w) : undefined}>

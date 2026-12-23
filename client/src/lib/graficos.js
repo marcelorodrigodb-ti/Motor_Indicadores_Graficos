@@ -51,11 +51,11 @@ export const SIN_CONSULTA = ['texto', 'imagen', 'reloj']; // no leen datos: su c
 
 // Tamaño inicial (en celdas) de cada tipo cuando se agrega a la rejilla.
 export const TAMANO_INICIAL = {
-  barras: { w: 6, h: 7 }, barras_h: { w: 6, h: 7 }, lineas: { w: 6, h: 7 }, area: { w: 6, h: 7 }, tiempo: { w: 8, h: 7 }, dispersion: { w: 6, h: 7 }, histograma: { w: 6, h: 7 },
-  torta: { w: 4, h: 7 }, anillo: { w: 4, h: 7 }, embudo: { w: 5, h: 7 }, arbol: { w: 6, h: 7 },
-  kpi: { w: 3, h: 4 }, indicador: { w: 4, h: 5 }, kpis: { w: 6, h: 4 }, medidor: { w: 3, h: 6 }, barra_medidor: { w: 5, h: 6 }, estado: { w: 6, h: 5 },
-  apilado: { w: 6, h: 7 }, combinado: { w: 6, h: 7 }, cascada: { w: 6, h: 7 }, burbujas: { w: 6, h: 7 }, velas: { w: 6, h: 7 }, sankey: { w: 8, h: 8 }, podio: { w: 5, h: 8 }, velocimetro: { w: 4, h: 6 }, sparkline: { w: 4, h: 4 },
-  tabla: { w: 12, h: 8 }, mapa_calor: { w: 8, h: 7 }, radar: { w: 5, h: 7 }, texto: { w: 4, h: 3 }, imagen: { w: 4, h: 5 }, reloj: { w: 3, h: 4 },
+  barras: { w: 24, h: 35 }, barras_h: { w: 24, h: 35 }, lineas: { w: 24, h: 35 }, area: { w: 24, h: 35 }, tiempo: { w: 32, h: 35 }, dispersion: { w: 24, h: 35 }, histograma: { w: 24, h: 35 },
+  torta: { w: 16, h: 35 }, anillo: { w: 16, h: 35 }, embudo: { w: 20, h: 35 }, arbol: { w: 24, h: 35 },
+  kpi: { w: 12, h: 20 }, indicador: { w: 16, h: 25 }, kpis: { w: 24, h: 20 }, medidor: { w: 12, h: 30 }, barra_medidor: { w: 20, h: 30 }, estado: { w: 24, h: 25 },
+  apilado: { w: 24, h: 35 }, combinado: { w: 24, h: 35 }, cascada: { w: 24, h: 35 }, burbujas: { w: 24, h: 35 }, velas: { w: 24, h: 35 }, sankey: { w: 32, h: 40 }, podio: { w: 20, h: 40 }, velocimetro: { w: 16, h: 30 }, sparkline: { w: 16, h: 20 },
+  tabla: { w: 48, h: 40 }, mapa_calor: { w: 32, h: 35 }, radar: { w: 20, h: 35 }, texto: { w: 16, h: 15 }, imagen: { w: 16, h: 25 }, reloj: { w: 12, h: 20 },
 };
 
 // ---------------------------------------------------------------- Unidades y formatos

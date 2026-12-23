@@ -633,11 +633,11 @@ input.interruptor:disabled { opacity: 0.45; cursor: not-allowed; }
 /* ---- Paneles responsivos: el diseño sigue el ancho que tiene el panel (no el de la pantalla) y los textos, el tamaño de cada tarjeta ---- */
 .rejilla-caja { container-type: inline-size; container-name: rejilla; min-width: 0; }
 @container rejilla (max-width: 1000px) {
-  .rejilla:not(.rejilla-edicion) { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: row dense; }
-  .rejilla:not(.rejilla-edicion) .celda { grid-column: span var(--m); grid-row: span var(--h); }
+  .rejilla:not(.rejilla-edicion) { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: auto; grid-auto-flow: row dense; }
+  .rejilla:not(.rejilla-edicion) .celda { grid-column: span var(--m); grid-row: auto; height: calc(var(--h) * 14px); }
 }
 @container rejilla (max-width: 560px) {
-  .rejilla:not(.rejilla-edicion) { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .rejilla:not(.rejilla-edicion) { grid-template-columns: minmax(0, 1fr); }
   .rejilla:not(.rejilla-edicion) .celda { grid-column: 1 / -1; }
 }
 .tarjeta { container-type: inline-size; container-name: tarjeta; }
@@ -1065,3 +1065,5 @@ input.interruptor:disabled { opacity: 0.45; cursor: not-allowed; }
 .login-version, .login-version b { color: #5d6a80; }
 .flotante-seguridad .icono-redondo { background: #fff; color: #2f6bb8; border-color: #d5ddeb; }
 .login-tarjeta .interruptor-pista { background: #cfd8e8 !important; }
+
+.ed-medida { display: flex; gap: 8px; } .ed-medida input { width: 80px; flex: none; } .ed-medida > * { min-width: 0; }

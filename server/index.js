@@ -8,12 +8,14 @@ import { destino, cerrarBase } from './store.js'; // conecta con PostgreSQL y pr
 import { crearAdministradorInicial } from './auth.js';
 import { crearApp } from './app.js';
 import { iniciarAlertas } from './alertas.js';
+import { migrarRejilla } from './paneles.js';
 
 // Fuera de la propia máquina, sin cifrado la contraseña viaja en claro.
 if (!LOCAL && !HTTPS) console.warn('Aviso: sin HTTPS (TLS_PFX o TLS_CERT y TLS_KEY) la contraseña viaja sin cifrar por la red.');
 
 console.log(`Base de datos: PostgreSQL ${destino()}`);
 await crearAdministradorInicial();
+await migrarRejilla();
 
 const archivo = (p) => fs.readFileSync(path.resolve(RAIZ, p));
 const app = crearApp();

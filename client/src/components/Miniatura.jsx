@@ -1,7 +1,7 @@
 // Esquema de un tablero: dibuja cada widget de la primera pestaña en su lugar de la rejilla, con un icono según su tipo.
 // No usa datos reales, así que es instantáneo y nunca muestra información del negocio.
-const COL = 10; // ancho de una columna de la rejilla, en unidades del dibujo
-const FILA = 9; // alto de una fila
+const COL = 2.5; // ancho de una columna de la rejilla (48), en unidades del dibujo
+const FILA = 1.8; // alto de una fila
 const MARGEN = 2;
 
 const COLORES = { barras: '#4d9dff', lineas: '#2ee6a6', area: '#2ee6a6', anillo: '#ffb84d', medidor: '#ffb84d', tabla: '#8ea2c9', kpi: '#b794ff', imagen: '#4fd1ff' };
@@ -79,7 +79,7 @@ function Glifo({ tipo: tipoReal, w, h, color }) {
 export default function Miniatura({ bloques, titulo }) {
   if (!bloques?.length) return <div className="miniatura miniatura-vacia" role="img" aria-label={`${titulo}: panel vacío`}>Panel vacío</div>;
   const filas = Math.max(...bloques.map((b) => b.y + b.h));
-  const ancho = 12 * COL + 2 * MARGEN;
+  const ancho = 48 * COL + 2 * MARGEN;
   const alto = filas * FILA + 2 * MARGEN;
   return (
     <div className="miniatura" role="img" aria-label={`${titulo}: ${bloques.length} ${bloques.length === 1 ? 'widget' : 'widgets'}`}>

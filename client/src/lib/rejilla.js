@@ -1,9 +1,10 @@
 // Geometría de la rejilla de 12 columnas. Cada elemento es { id, x, y, w, h } en celdas.
-export const COLUMNAS = 12;
-export const FILA = 56; // alto de una celda, en píxeles
-export const HUECO = 14; // separación entre celdas, en píxeles
-export const MIN_W = 2;
-export const MIN_H = 2;
+// Rejilla fina: 48 columnas y filas de 14 px; la separación entre tarjetas (14 px) va como relleno de cada celda.
+export const COLUMNAS = 48;
+export const FILA = 14; // alto de una celda, en píxeles
+export const HUECO = 14; // separación visible entre tarjetas, en píxeles
+export const MIN_W = 8;
+export const MIN_H = 10;
 
 export const choca = (a, b) => a.id !== b.id && a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
 
@@ -38,8 +39,7 @@ export function lugarLibre(items, w, h) {
 
 // Cálculo de movimiento y cambio de tamaño a partir del desplazamiento del puntero en píxeles.
 export function medidas(anchoCaja) {
-  const columna = (anchoCaja - HUECO * (COLUMNAS - 1)) / COLUMNAS;
-  return { pasoX: columna + HUECO, pasoY: FILA + HUECO };
+  return { pasoX: anchoCaja / COLUMNAS, pasoY: FILA };
 }
 
 export function mover(base, dx, dy, { pasoX, pasoY }) {

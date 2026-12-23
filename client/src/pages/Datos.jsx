@@ -266,7 +266,7 @@ export default function Datos() {
       const panel = await get(`/paneles/${id}`);
       await put(`/paneles/${id}`, {
         nombre, descripcion: panel.panel?.descripcion || panel.descripcion || '', version: (panel.panel || panel).version,
-        widgets: [{ id: 'w1', titulo: nombre, tipo: 'tabla', origen_id: seleccion.origen_id, consulta: seleccion.consulta, config: {}, pos: { w: 12, h: 8 } }],
+        widgets: [{ id: 'w1', titulo: nombre, tipo: 'tabla', origen_id: seleccion.origen_id, consulta: seleccion.consulta, config: {}, pos: { w: 48, h: 40 } }],
       });
       navegar(`/paneles/${id}`, { state: { editar: true } });
     } catch (err) { setError(err.message); setCreando(false); }

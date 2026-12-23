@@ -1,5 +1,9 @@
 # Cambios
 
+## 1.0.35
+- **Rejilla fina en el diseño de los paneles:** ahora hay 48 columnas y filas de 14 px (antes 12 columnas y filas de 70 px), así que un widget se puede agrandar o achicar de a poco y moverlo con más precisión. En el editor, Ancho (de 48) y Alto (unidades de 14 px) son números, con medidas rápidas.
+- Los tableros guardados se convierten solos al arrancar, sin cambiar cómo se ven; antes de convertir se deja una copia en la carpeta de datos (`respaldo-paneles-antes-rejilla-fina-….json`). Los archivos exportados con la rejilla anterior se convierten al importarlos.
+
 ## 1.0.34
 - Login en tema claro con los colores vivos del módulo Paneles: fondo celeste y violeta suave, tarjeta blanca con franja azul, botón azul degradado, mini gráficas con colores vivos y base continua en azul.
 

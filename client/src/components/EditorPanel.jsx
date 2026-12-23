@@ -15,7 +15,7 @@ import { confirmar, pedirTexto } from './Dialogos.jsx';
 import SelectorImagen from './SelectorImagen.jsx';
 import { urlImagen } from '../lib/imagenes.js';
 
-const ANCHOS = [[2, 'Muy angosto'], [3, 'Un cuarto'], [4, 'Un tercio'], [6, 'Mitad'], [8, 'Dos tercios'], [12, 'Todo el ancho']];
+const ANCHOS = [[8, 'Muy angosto'], [12, 'Un cuarto'], [16, 'Un tercio'], [24, 'Mitad'], [32, 'Dos tercios'], [36, 'Tres cuartos'], [48, 'Todo el ancho']];
 const nuevoId = () => `w${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 const hora = (ms) => new Date(ms).toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 
@@ -244,8 +244,11 @@ export default function EditorPanel({ origenes, inicial, nombreTablero, gruposEx
   </>);
   if (config.tarjeta_grupo) op('Panel', 'Nombre de la pestaña', <input value={config.tarjeta_pestana || ''} onChange={(e) => cfg({ tarjeta_pestana: e.target.value })} maxLength={40} placeholder={titulo || 'Nombre de esta pestaña'} />);
   op('Panel', 'Fondo transparente', interruptor(config.transparente, (v) => cfg({ transparente: v })), { linea: true });
-  op('Panel', 'Ancho', <Selector value={ancho} onChange={(e) => setAncho(Number(e.target.value))}>{ANCHOS.map(([v, t]) => <option key={v} value={v}>{t}</option>)}</Selector>);
-  op('Panel', 'Alto (filas)', <input type="number" min={2} max={24} value={alto} onChange={(e) => setAlto(Math.min(24, Math.max(2, Number(e.target.value) || 2)))} />);
+  op('Panel', 'Ancho (de 48)', <div className="ed-medida">
+    <input type="number" min={8} max={48} value={ancho} onChange={(e) => setAncho(Math.min(48, Math.max(8, Number(e.target.value) || 8)))} />
+    <Selector value="" onChange={(e) => e.target.value && setAncho(Number(e.target.value))}><option value="">Medidas…</option>{ANCHOS.map(([v, t]) => <option key={v} value={v}>{t}</option>)}</Selector>
+  </div>);
+  op('Panel', 'Alto (unidades de 14 px)', <input type="number" min={10} max={120} value={alto} onChange={(e) => setAlto(Math.min(120, Math.max(10, Number(e.target.value) || 10)))} />);
   if (tipo !== 'imagen') op('Panel', 'Tamaño de letra', sel('tam_letra', TAMANOS_LETRA));
 
   if (tipo === 'reloj') {
