@@ -915,8 +915,9 @@ input.interruptor:disabled { opacity: 0.45; cursor: not-allowed; }
 
 /* Widget Reloj */
 .wg-reloj { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; container-type: size; gap: 2px; padding: 4px; }
-.wg-reloj-hora { font-weight: 750; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; line-height: 1.05; white-space: nowrap; color: var(--primario); font-size: calc(var(--k, 1) * clamp(1.2rem, min(24cqmin, 11cqw), 5rem)); }
-.wg-reloj-fecha { color: var(--suave); font-size: clamp(0.7rem, 5cqmin, 1rem); }
+.wg-reloj-hora { font-weight: 750; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; line-height: 1.05; white-space: nowrap; color: var(--reloj-color, var(--color-texto-reloj, var(--primario))); font-size: calc(var(--k, 1) * clamp(1.2rem, min(24cqmin, 11cqw), 5rem)); }
+.wg-reloj-fecha { color: var(--reloj-color-fecha, var(--suave)); font-size: calc(var(--kf, 1) * clamp(0.7rem, 5cqmin, 1rem)); }
+.wg-reloj-semana { font-size: calc(var(--ks, 1) * clamp(0.7rem, 5cqmin, 1rem)); }
 .wg-reloj-fecha::first-letter { text-transform: uppercase; }
 .wg-reloj-etiqueta { margin-top: 4px; font-size: clamp(0.62rem, 4cqmin, 0.8rem); font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--suave); }
 

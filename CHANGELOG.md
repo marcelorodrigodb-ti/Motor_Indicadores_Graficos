@@ -1,5 +1,8 @@
 # Cambios
 
+## 1.0.65
+- Reloj: el color del texto del widget ahora sí se aplica; además hay color propio para la hora y para la fecha/semana, tamaño propio para la hora, la fecha y la semana, y formato de fecha a elegir (larga, sin día, abreviada, dd/mm/aaaa, dd-mm-aaaa, aaaa-mm-dd, mm/dd/aaaa).
+
 ## 1.0.64
 - Presentaciones: corregido el error «Un panel no tiene pestañas» al guardar paneles antiguos que solo tienen la pestaña «Principal» implícita.
 

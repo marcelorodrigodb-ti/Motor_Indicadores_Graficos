@@ -182,6 +182,21 @@ function semanaIso(fecha, zona) {
   return Math.ceil(((d - Date.UTC(d.getUTCFullYear(), 0, 1)) / 86400000 + 1) / 7);
 }
 
+// Fecha del reloj en el formato elegido (siempre en la zona horaria del reloj).
+function formatoFecha(ahora, zona, formato = 'larga') {
+  const f = (o) => new Intl.DateTimeFormat('es-CL', { timeZone: zona, ...o });
+  if (formato === 'larga_sin_dia') return f({ day: 'numeric', month: 'long', year: 'numeric' }).format(ahora);
+  if (formato === 'abreviada') return f({ weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }).format(ahora).replace(/\./g, '');
+  if (['dmy_barra', 'dmy_guion', 'iso', 'mdy_barra'].includes(formato)) {
+    const p = Object.fromEntries(f({ day: '2-digit', month: '2-digit', year: 'numeric' }).formatToParts(ahora).map((x) => [x.type, x.value]));
+    if (formato === 'dmy_barra') return `${p.day}/${p.month}/${p.year}`;
+    if (formato === 'dmy_guion') return `${p.day}-${p.month}-${p.year}`;
+    if (formato === 'iso') return `${p.year}-${p.month}-${p.day}`;
+    return `${p.month}/${p.day}/${p.year}`;
+  }
+  return f({ weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(ahora);
+}
+
 function RelojWidget({ config = {}, tam }) {
   const [ahora, setAhora] = useState(() => new Date());
   const seg = config.reloj_segundos !== false;
@@ -195,15 +210,21 @@ function RelojWidget({ config = {}, tam }) {
   let hora, fecha;
   try {
     hora = new Intl.DateTimeFormat('es-CL', opcionesHora).format(ahora);
-    fecha = new Intl.DateTimeFormat('es-CL', { timeZone: zona, weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(ahora);
+    fecha = formatoFecha(ahora, zona, config.reloj_fecha_formato);
   } catch {
     hora = ahora.toLocaleTimeString('es-CL'); fecha = ahora.toLocaleDateString('es-CL');
   }
   return (
-    <div className="wg-reloj" style={{ '--k': tam }}>
+    <div className="wg-reloj" style={{
+      '--k': config.reloj_tam_hora ? escalaLetra({ tam_letra: config.reloj_tam_hora }) : tam,
+      '--kf': config.reloj_tam_fecha ? escalaLetra({ tam_letra: config.reloj_tam_fecha }) : tam,
+      '--ks': config.reloj_tam_semana ? escalaLetra({ tam_letra: config.reloj_tam_semana }) : tam,
+      ...((config.reloj_color || config.color_texto) ? { '--reloj-color': config.reloj_color || config.color_texto } : {}),
+      ...((config.reloj_color_fecha || config.color_texto) ? { '--reloj-color-fecha': config.reloj_color_fecha || config.color_texto } : {}),
+    }}>
       <div className="wg-reloj-hora">{hora}</div>
       {config.reloj_fecha !== false && <div className="wg-reloj-fecha">{fecha}</div>}
-      {config.reloj_semana && <div className="wg-reloj-fecha">Semana {semanaIso(ahora, zona)}</div>}
+      {config.reloj_semana && <div className="wg-reloj-fecha wg-reloj-semana">Semana {semanaIso(ahora, zona)}</div>}
       {config.reloj_etiqueta && <div className="wg-reloj-etiqueta">{config.reloj_etiqueta}</div>}
     </div>
   );

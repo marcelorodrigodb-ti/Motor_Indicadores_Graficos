@@ -32,6 +32,7 @@ const ETIQUETA_CATEGORIA = {
   tiempo: 'Columna de fecha', torta: 'Categoría (cada parte)', anillo: 'Categoría (cada parte)', embudo: 'Etapa', arbol: 'Categoría', barra_medidor: 'Nombre de cada barra',
   estado: 'Nombre de cada celda', mapa_calor: 'Eje X (columnas)', radar: 'Nombre de cada serie',
 };
+const FORMATOS_FECHA = [['larga', 'Miércoles, 23 de diciembre de 2026'], ['larga_sin_dia', '23 de diciembre de 2026'], ['abreviada', 'mié, 23 dic 2026'], ['dmy_barra', '23/12/2026'], ['dmy_guion', '23-12-2026'], ['iso', '2026-12-23'], ['mdy_barra', '12/23/2026']];
 const TAMANOS_LETRA = [['', 'Automático'], ['minima', 'Mínima'], ['chica', 'Chica'], ['normal', 'Normal'], ['grande', 'Grande'], ['enorme', 'Muy grande'], ['gigante', 'Gigante']];
 
 const configInicial = () => ({
@@ -267,7 +268,13 @@ export default function EditorPanel({ origenes, inicial, nombreTablero, gruposEx
     op('Reloj', 'Formato de hora', sel('reloj_formato', [['24', '24 horas'], ['12', '12 horas (a. m. / p. m.)']], '24'));
     op('Reloj', 'Mostrar segundos', interruptor(config.reloj_segundos !== false, (v) => cfg({ reloj_segundos: v })), { linea: true });
     op('Reloj', 'Mostrar la fecha', interruptor(config.reloj_fecha !== false, (v) => cfg({ reloj_fecha: v })), { linea: true });
+    if (config.reloj_fecha !== false) op('Reloj', 'Formato de la fecha', sel('reloj_fecha_formato', FORMATOS_FECHA, 'larga'));
     op('Reloj', 'Incluir número de semana', interruptor(config.reloj_semana, (v) => cfg({ reloj_semana: v })), { linea: true });
+    op('Reloj', 'Tamaño de la hora', sel('reloj_tam_hora', TAMANOS_LETRA));
+    if (config.reloj_fecha !== false) op('Reloj', 'Tamaño de la fecha', sel('reloj_tam_fecha', TAMANOS_LETRA));
+    if (config.reloj_semana) op('Reloj', 'Tamaño de la semana', sel('reloj_tam_semana', TAMANOS_LETRA));
+    op('Reloj', 'Color de la hora', selectorColor('reloj_color', '#4f8cff'));
+    op('Reloj', 'Color de la fecha y semana', selectorColor('reloj_color_fecha', '#93a1bb'));
     op('Reloj', 'Etiqueta', <input value={config.reloj_etiqueta || ''} maxLength={40} placeholder="Ej.: Hora planta, Hora Madrid" onChange={(ev) => cfg({ reloj_etiqueta: ev.target.value })} />);
   }
   if (tipo === 'imagen') {
@@ -517,7 +524,7 @@ export default function EditorPanel({ origenes, inicial, nombreTablero, gruposEx
                 <span className="ayuda">Elige una de la biblioteca o sube una nueva desde la misma ventana. Cada imagen se guarda una vez y se puede usar en todos los paneles que quieras.</span>
               </div>
             )}
-            {tipo === 'reloj' && <div className="pila"><span className="ayuda">El reloj se ve en la vista previa de arriba. Elige la zona horaria, el formato y lo que muestra en el panel de opciones. El tamaño de letra y el ancho también se ajustan ahí.</span></div>}
+            {tipo === 'reloj' && <div className="pila"><span className="ayuda">El reloj se ve en la vista previa de arriba. Elige la zona horaria, el formato y lo que muestra en el panel de opciones. El tamaño y el color de la hora, la fecha y la semana, y el formato de la fecha, también están ahí.</span></div>}
             {tipo === 'texto' && (
               <div className="pila">
                 <label>Texto (admite Markdown)
