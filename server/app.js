@@ -133,6 +133,12 @@ export function crearApp() {
     await presentaciones.contarVista(f);
     res.json({ ok: true, ...(await presentaciones.resumenPublico(f, true)) });
   }));
+  api.post('/publico/:token/latido', asincrono(async (req, res) => {
+    const f = await presentaciones.porToken(req.params.token);
+    if (!presentaciones.tieneAcceso(f, req)) throw falla(401, 'Esta presentación pide contraseña.');
+    presentaciones.latido(f, req.body?.id);
+    res.json({ ok: true });
+  }));
   api.get('/publico/:token/paneles/:panel', asincrono(async (req, res) => {
     const f = await presentaciones.porToken(req.params.token);
     if (!presentaciones.tieneAcceso(f, req)) throw falla(401, 'Esta presentación pide contraseña.');

@@ -34,7 +34,7 @@ const aSalida = async (f) => {
   const items = (await itemsDe(f)).map((i) => ({ panel: i.panel, nombre: nombres.get(i.panel) ?? null, pestana: i.pestana, pestana_nombre: tabs.get(i.panel)?.get(i.pestana) ?? null, seg: i.seg ?? null }));
   return {
     id: f.id, token: f.token, nombre: f.nombre, segundos: f.segundos, items, expira: f.expira, activo: !!f.activo,
-    tiene_clave: !!f.clave_hash, listada: !!f.listada, vistas: f.vistas, ultima_vista: f.ultima_vista, creado: f.creado, estado: estado(f),
+    tiene_clave: !!f.clave_hash, listada: !!f.listada, vistas: f.vistas, pantallas: pantallasConectadas(f.id), ultima_vista: f.ultima_vista, creado: f.creado, estado: estado(f),
     paneles: ids.map((id) => ({ id, nombre: nombres.get(id) ?? null })), // null: el panel ya no existe
   };
 };
@@ -226,6 +226,23 @@ export async function resumenPublico(f, acceso) {
   });
   return { ...base, segundos: f.segundos, paneles: diapositivas };
 }
+
+// Pantallas conectadas ahora: cada pantalla avisa cada ~30 s con un identificador propio; cuenta si avisó en los últimos 75 s.
+const latidos = new Map(); // id de presentación -> Map(id de pantalla -> última hora)
+const VIGENCIA_LATIDO = 75000;
+export function latido(f, idPantalla) {
+  const id = typeof idPantalla === 'string' ? idPantalla.replace(/[^\w-]/g, '').slice(0, 40) : '';
+  if (!id) return;
+  if (!latidos.has(f.id)) latidos.set(f.id, new Map());
+  latidos.get(f.id).set(id, Date.now());
+}
+const pantallasConectadas = (presentacionId) => {
+  const m = latidos.get(presentacionId);
+  if (!m) return 0;
+  const limite = Date.now() - VIGENCIA_LATIDO;
+  for (const [k, t] of m) if (t < limite) m.delete(k);
+  return m.size;
+};
 
 export async function contarVista(f) {
   await db.ejecutar('update presentaciones set vistas = vistas + 1, ultima_vista = ahora_utc() where id = $1', [f.id]);

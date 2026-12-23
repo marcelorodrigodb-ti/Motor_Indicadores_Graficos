@@ -28,6 +28,11 @@ export default function Presentaciones() {
     get('/paneles').then((r) => setPaneles(r.paneles)).catch(() => {});
     get('/red').then(setRed).catch(() => {});
   }, [cargar]);
+  // Las pantallas conectadas cambian solas: se vuelve a leer la lista cada 20 s (sin molestar si hay un cuadro abierto).
+  useEffect(() => {
+    const t = setInterval(() => { if (!document.hidden && !form) cargar(); }, 20000);
+    return () => clearInterval(t);
+  }, [cargar, form]);
 
   // Enlace con la dirección IP de este equipo (no «localhost»), para compartirlo con otros PC de la red.
   const enlaceExterno = (p, ip) => {
@@ -80,7 +85,7 @@ export default function Presentaciones() {
               <header>
                 <h3>{p.nombre}</h3>
                 <span className="pantalla-cab-der">
-                  <span className={`etiqueta ${ETIQUETA[p.estado]}`}>{p.estado}</span>
+                  <span className={`etiqueta ${ETIQUETA[p.estado]} ${p.estado === 'activa' ? 'etiqueta-viva' : ''}`}>{p.estado}</span>
                   <span className="pn-menu-caja">
                     <button type="button" className="pn-mas" aria-haspopup="menu" aria-expanded={menuId === p.id} aria-label={`Más acciones de ${p.nombre}`} onClick={() => setMenuId(menuId === p.id ? null : p.id)}>⋯</button>
                     {menuId === p.id && (
@@ -99,6 +104,10 @@ export default function Presentaciones() {
                 {p.items.map((x, i) => <li key={i}><span>{i + 1}.</span> {x.nombre ?? '(eliminado)'}{x.pestana_nombre && p.items.some((y) => y.panel === x.panel && y.pestana !== x.pestana) ? ` · ${x.pestana_nombre}` : ''} <small className="pantalla-seg">{x.seg || p.segundos} s</small></li>)}
                 {p.items.length > 1 && <li className="pantalla-seg">Rota por las diapositivas en este orden</li>}
               </ul>
+              <p className={`pantalla-conectadas${p.pantallas ? ' hay' : ''}`} title="Pantallas que tienen abierta esta presentación en este momento">
+                <span className="punto-vivo" aria-hidden="true" />
+                {p.pantallas ? `${p.pantallas} ${p.pantallas === 1 ? 'pantalla conectada' : 'pantallas conectadas'}` : 'Ninguna pantalla conectada'}
+              </p>
               <p className="pantalla-meta">
                 {p.tiene_clave ? '🔒 Con contraseña' : 'Solo el enlace'} · {p.expira ? `vence ${fechaCorta(p.expira)}` : 'sin vencimiento'} · {p.vistas} {p.vistas === 1 ? 'vista' : 'vistas'}{p.listada ? ' · en la lista pública' : ''}
               </p>

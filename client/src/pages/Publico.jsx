@@ -61,6 +61,15 @@ export default function Publico() {
 
   const cargarMeta = useCallback(() => get(`/publico/${token}`).then(setMeta).catch((err) => setFallo(err.message)), [token]);
   useEffect(() => { cargarMeta(); }, [cargarMeta]);
+  // Avisa al servidor cada 30 s de que esta pantalla sigue abierta (para contar pantallas conectadas).
+  useEffect(() => {
+    if (!meta?.acceso) return undefined;
+    const idPantalla = Math.random().toString(36).slice(2, 12) + Date.now().toString(36);
+    const avisar = () => { if (!document.hidden) post(`/publico/${token}/latido`, { id: idPantalla }).catch(() => {}); };
+    avisar();
+    const t = setInterval(avisar, 30000);
+    return () => clearInterval(t);
+  }, [meta?.acceso, token]);
   useEffect(() => { if (meta?.nombre) document.title = meta.nombre; }, [meta?.nombre]);
 
   const paneles = meta?.acceso ? meta.paneles : [];

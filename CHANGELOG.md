@@ -1,5 +1,8 @@
 # Cambios
 
+## 1.0.61
+- Presentaciones públicas: el estado «activa» se ve en verde y cada tarjeta indica cuántas pantallas la tienen abierta ahora (cada pantalla avisa cada 30 s; se cuenta si avisó en el último minuto y medio). La lista se actualiza sola cada 20 s.
+
 ## 1.0.60
 - Presentaciones públicas: tarjetas más limpias. Solo quedan «Abrir» y «Copiar enlace» a la vista, con una sola dirección (la de la red si existe); Editar, Ocultar/Activar, Renovar y Eliminar pasan al menú ⋯.
 
