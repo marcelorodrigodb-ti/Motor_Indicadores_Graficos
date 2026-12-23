@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom';
 import { get } from '../lib/api.js';
 import { useTema } from '../lib/tema.js';
 import Marca from '../components/Marca.jsx';
-import Miniatura from '../components/Miniatura.jsx';
 import Reloj from '../components/Reloj.jsx';
 
 const Icono = ({ children, tam = 18 }) => <svg width={tam} height={tam} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{children}</svg>;
@@ -21,9 +20,7 @@ function Carta({ p, i }) {
   return (
     <Link to={`/p/${p.token}`} className="pub-carta" style={{ '--i': i }}>
       <div className="pub-carta-vista" aria-hidden="true">
-        {p.protegida
-          ? <span className="pub-carta-candado"><Candado tam={44} /></span>
-          : <Miniatura bloques={p.miniatura} titulo={p.nombre} />}
+        <span className="pub-carta-icono">{p.protegida ? <Candado tam={30} /> : <Pantalla />}</span>
       </div>
       <div className="pub-carta-pie">
         <span className="pub-carta-nombre">{conSaltos(p.nombre)}</span>
@@ -36,7 +33,7 @@ function Carta({ p, i }) {
             </>}
         </span>
       </div>
-      <span className="pub-carta-ir"><Flecha /></span>
+      <span className="pub-carta-ir"><span>Abrir</span><Flecha /></span>
     </Link>
   );
 }

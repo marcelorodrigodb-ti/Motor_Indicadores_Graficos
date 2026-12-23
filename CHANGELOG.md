@@ -1,5 +1,9 @@
 # Cambios
 
+## 1.0.19
+- Pantallas públicas: al abrir una presentación hay un botón «Presentaciones» para volver a la lista.
+- Las tarjetas de la lista pública usan el mismo estilo que las de Paneles (franja de color, icono y «Abrir»).
+
 ## 1.0.18
 - **Tipos de gráfico nuevos:** barras apiladas, barras y línea (segundo eje), cascada, burbujas, velas, flujo (Sankey), velocímetro, tarjeta con tendencia y **Ranking / Podio** (1.º, 2.º y 3.º con color propio, el resto en lista, orden de más alto a más bajo o al revés).
 - **Números en las barras:** nueva opción «Dónde van los números»: fuera de la barra, dentro de ella o solo al pasar el mouse. Los ceros ya no se escriben (antes se amontonaban al final de la barra).

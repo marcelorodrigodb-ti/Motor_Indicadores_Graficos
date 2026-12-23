@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import { get, post } from '../lib/api.js';
 import { useTema, cambiarTema } from '../lib/tema.js';
 import { agruparPestanas } from '../lib/grupos.js';
@@ -170,6 +170,10 @@ export default function Publico() {
     <ContextoImagenes.Provider value={urlImagen}>
     <div className={`pub${quieto ? ' pub-quieto' : ''}`}>
       <header className="pub-barra">
+        <Link className="pub-volver" to="/p" title="Volver a las presentaciones" aria-label="Volver a las presentaciones">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6" /></svg>
+          <span>Presentaciones</span>
+        </Link>
         <div className="pub-titulos">
           <span className="pub-presentacion">{meta.nombre}</span>
           <h1>{vista?.panel.nombre || actual.nombre}</h1>
