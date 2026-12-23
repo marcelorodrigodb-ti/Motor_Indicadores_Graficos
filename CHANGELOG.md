@@ -1,5 +1,8 @@
 # Cambios
 
+## 1.0.58
+- Editor de presentaciones: ventana más ancha y cada diapositiva en una sola fila ordenada (número, panel, pestaña, segundos y botones), con encabezados de columna.
+
 ## 1.0.57
 - Presentaciones públicas: ahora son una lista ordenada de diapositivas. Cada una es un panel con la pestaña que elijas (si el panel tiene una sola, queda esa) y, si quieres, su propio tiempo. El mismo panel se puede agregar varias veces con pestañas distintas. Las presentaciones anteriores se convierten solas: una diapositiva por cada pestaña.
 

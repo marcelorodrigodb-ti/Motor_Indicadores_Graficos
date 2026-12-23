@@ -1116,3 +1116,21 @@ input.interruptor:disabled { opacity: 0.45; cursor: not-allowed; }
 .item-orden-detalle label { display: inline-flex; align-items: center; gap: 8px; font-size: 0.85rem; }
 .item-orden-detalle input[type='number'] { width: 90px; padding: 5px 8px; }
 .item-orden-pestanas { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; }
+
+/* Editor de presentaciones: ventana más ancha y cada diapositiva en una sola fila ordenada. */
+.modal.modal-ancho { width: min(780px, 100%); }
+.diapositivas { gap: 8px; padding: 12px 14px 14px; }
+.diapositivas legend { padding: 0 6px; font-weight: 600; }
+.diap-fila { display: grid; grid-template-columns: 26px minmax(0, 1.5fr) minmax(0, 1fr) 96px auto; align-items: center; gap: 8px 10px; }
+.diap-cabecera { font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--suave); padding: 0 11px 2px; }
+.diap-fila:not(.diap-cabecera) { padding: 8px 10px; background: var(--campo); border: 1px solid var(--borde); border-radius: 10px; }
+.diap-num { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--primario-suave, var(--superficie-2)); color: var(--primario-texto, var(--texto)); font-size: 0.78rem; font-weight: 700; }
+.diap-unica { font-size: 0.88rem; color: var(--suave); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.diap-fila input[type='number'] { width: 100%; text-align: center; }
+.diap-acciones { display: inline-flex; gap: 2px; }
+@media (max-width: 640px) {
+  .diap-cabecera { display: none; }
+  .diap-fila { grid-template-columns: 26px minmax(0, 1fr) auto; }
+  .diap-fila > :nth-child(3), .diap-fila > :nth-child(4) { grid-column: 2; }
+  .diap-fila > .diap-acciones { grid-column: 3; grid-row: 1; }
+}

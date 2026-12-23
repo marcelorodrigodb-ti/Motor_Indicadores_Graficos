@@ -169,7 +169,7 @@ function PresentacionForm({ inicial, paneles, onCerrar, onGuardado }) {
 
   return (
     <div className="modal-fondo">
-      <form className="modal" onSubmit={guardar}>
+      <form className="modal modal-ancho" onSubmit={guardar}>
         <h2>{editando ? 'Editar presentación' : 'Nueva presentación pública'}</h2>
         {error && <div className="error" role="alert">{error}</div>}
         <div className="cuadricula-form">
@@ -177,34 +177,31 @@ function PresentacionForm({ inicial, paneles, onCerrar, onGuardado }) {
             <input value={nombre} onChange={(e) => setNombre(e.target.value)} maxLength={80} placeholder="Indicadores de planta" required autoFocus />
           </label>
 
-          <fieldset className="ancho-completo">
+          <fieldset className="ancho-completo diapositivas">
             <legend>Diapositivas, en el orden en que rotan</legend>
             {items.length === 0 && <p className="ayuda">Agrega un panel con el selector de abajo. Después elige su pestaña y cuánto tiempo se muestra. El mismo panel se puede agregar otra vez con otra pestaña.</p>}
+            {items.length > 0 && (
+              <div className="diap-fila diap-cabecera" aria-hidden="true">
+                <span /><span>Panel</span><span>Pestaña</span><span>Segundos</span><span />
+              </div>
+            )}
             {items.map((it, i) => (
-              <div key={it.k} className="item-orden">
-                <span className="item-orden-nombre">{i + 1}.</span>
-                <span className="tarjeta-acciones">
+              <div key={it.k} className="diap-fila">
+                <span className="diap-num">{i + 1}</span>
+                <Selector value={String(it.panel)} onChange={(e) => cambiarPanel(it.k, Number(e.target.value))} aria-label={`Panel de la diapositiva ${i + 1}`}>
+                  {paneles.map((p) => <option key={p.id} value={p.id}>{p.nombre}</option>)}
+                </Selector>
+                {(pestanasDe[it.panel]?.length || 0) > 1 ? (
+                  <Selector value={it.pestana} onChange={(e) => cambiar(it.k, { pestana: e.target.value })} aria-label={`Pestaña de la diapositiva ${i + 1}`}>
+                    {pestanasDe[it.panel].map((t) => <option key={t.id} value={t.id}>{t.nombre}</option>)}
+                  </Selector>
+                ) : <span className="diap-unica" title="Este panel tiene una sola pestaña">{pestanasDe[it.panel]?.[0]?.nombre ?? '…'}</span>}
+                <input type="number" min={5} max={600} value={it.seg} placeholder={String(segundos)} aria-label={`Segundos de la diapositiva ${i + 1}`} onChange={(e) => cambiar(it.k, { seg: e.target.value })} />
+                <span className="diap-acciones">
                   <button type="button" className="icono" title="Subir" disabled={i === 0} onClick={() => mover(i, -1)}>↑</button>
                   <button type="button" className="icono" title="Bajar" disabled={i === items.length - 1} onClick={() => mover(i, 1)}>↓</button>
                   <button type="button" className="icono peligro" title="Quitar" onClick={() => setItems(items.filter((x) => x.k !== it.k))}>✕</button>
                 </span>
-                <div className="item-orden-detalle">
-                  <label>Panel
-                    <Selector value={String(it.panel)} onChange={(e) => cambiarPanel(it.k, Number(e.target.value))} aria-label="Panel">
-                      {paneles.map((p) => <option key={p.id} value={p.id}>{p.nombre}</option>)}
-                    </Selector>
-                  </label>
-                  {(pestanasDe[it.panel]?.length || 0) > 1 ? (
-                    <label>Pestaña
-                      <Selector value={it.pestana} onChange={(e) => cambiar(it.k, { pestana: e.target.value })} aria-label="Pestaña">
-                        {pestanasDe[it.panel].map((t) => <option key={t.id} value={t.id}>{t.nombre}</option>)}
-                      </Selector>
-                    </label>
-                  ) : <span className="ayuda">{pestanasDe[it.panel]?.[0] ? `Pestaña única: ${pestanasDe[it.panel][0].nombre}` : ''}</span>}
-                  <label>Segundos
-                    <input type="number" min={5} max={600} value={it.seg} placeholder={String(segundos)} onChange={(e) => cambiar(it.k, { seg: e.target.value })} />
-                  </label>
-                </div>
               </div>
             ))}
             {paneles.length > 0 && (
