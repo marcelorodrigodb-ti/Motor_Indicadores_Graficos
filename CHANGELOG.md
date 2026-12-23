@@ -1,5 +1,8 @@
 # Cambios
 
+## 1.0.34
+- Login en tema claro con los colores vivos del módulo Paneles: fondo celeste y violeta suave, tarjeta blanca con franja azul, botón azul degradado, mini gráficas con colores vivos y base continua en azul.
+
 ## 1.0.33
 - Login con paleta nueva: índigo oscuro con violeta y rosa suave en todo (fondo, tarjeta, icono, botón y mini gráficas).
 - Las barras de abajo pasan a ser un solo cuerpo continuo, de un solo color, que ondula despacio.

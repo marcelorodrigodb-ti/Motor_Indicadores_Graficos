@@ -64,7 +64,7 @@ function Constelacion() {
       for (let k = 0; k < pts.length - 1; k++) { const mx = (pts[k][0] + pts[k + 1][0]) / 2; const my = (pts[k][1] + pts[k + 1][1]) / 2; ctx.quadraticCurveTo(pts[k][0], pts[k][1], mx, my); }
       ctx.lineTo(w, pts[pts.length - 1][1]); ctx.lineTo(w, h); ctx.closePath();
       const g = ctx.createLinearGradient(0, h * 0.6, 0, h);
-      g.addColorStop(0, 'rgba(155,140,245,0.34)'); g.addColorStop(1, 'rgba(155,140,245,0.05)');
+      g.addColorStop(0, 'rgba(47,107,184,0.5)'); g.addColorStop(1, 'rgba(10,159,189,0.14)');
       ctx.fillStyle = g; ctx.fill();
       if (!sinMovimiento()) raf = requestAnimationFrame(dibujar);
     };
@@ -83,19 +83,19 @@ function Decoracion() {
     <div className="login-deco" aria-hidden="true">
       <div className="deco deco-1">
         <small>Producción</small>
-        <svg viewBox="0 0 120 50"><defs><linearGradient id="dg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#c4b8ff" stopOpacity="0.45" /><stop offset="1" stopColor="#f0b266" stopOpacity="0" /></linearGradient></defs>
-          <path d="M0 38 L15 30 L30 34 L45 18 L60 24 L75 10 L90 16 L105 6 L120 12 L120 50 L0 50Z" fill="url(#dg1)" /><path d="M0 38 L15 30 L30 34 L45 18 L60 24 L75 10 L90 16 L105 6 L120 12" fill="none" stroke="#d8ceff" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" /></svg>
+        <svg viewBox="0 0 120 50"><defs><linearGradient id="dg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#f0a52c" stopOpacity="0.45" /><stop offset="1" stopColor="#f0b266" stopOpacity="0" /></linearGradient></defs>
+          <path d="M0 38 L15 30 L30 34 L45 18 L60 24 L75 10 L90 16 L105 6 L120 12 L120 50 L0 50Z" fill="url(#dg1)" /><path d="M0 38 L15 30 L30 34 L45 18 L60 24 L75 10 L90 16 L105 6 L120 12" fill="none" stroke="#2f6bb8" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" /></svg>
       </div>
       <div className="deco deco-2">
-        <svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="20" fill="none" stroke="rgba(255,255,255,0.12)" strokeWidth="9" /><circle cx="30" cy="30" r="20" fill="none" stroke="#9b8cf5" strokeWidth="9" strokeDasharray="60 126" strokeLinecap="round" transform="rotate(-90 30 30)" /><circle cx="30" cy="30" r="20" fill="none" stroke="#f5c987" strokeWidth="9" strokeDasharray="20 126" strokeDashoffset="-102" strokeLinecap="round" transform="rotate(-90 30 30)" /><circle cx="30" cy="30" r="20" fill="none" stroke="#f0a5c8" strokeWidth="9" strokeDasharray="34 126" strokeDashoffset="-64" strokeLinecap="round" transform="rotate(-90 30 30)" /></svg>
+        <svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="20" fill="none" stroke="rgba(30,50,90,0.1)" strokeWidth="9" /><circle cx="30" cy="30" r="20" fill="none" stroke="#0a9fbd" strokeWidth="9" strokeDasharray="60 126" strokeLinecap="round" transform="rotate(-90 30 30)" /><circle cx="30" cy="30" r="20" fill="none" stroke="#d6338a" strokeWidth="9" strokeDasharray="20 126" strokeDashoffset="-102" strokeLinecap="round" transform="rotate(-90 30 30)" /><circle cx="30" cy="30" r="20" fill="none" stroke="#7c4dff" strokeWidth="9" strokeDasharray="34 126" strokeDashoffset="-64" strokeLinecap="round" transform="rotate(-90 30 30)" /></svg>
         <small>Por servicio</small>
       </div>
       <div className="deco deco-3">
         <small>Recepciones</small>
-        <svg viewBox="0 0 100 50"><g><rect x="4" y="26" width="10" height="24" rx="3" fill="#9b8cf5" /><rect x="22" y="14" width="10" height="36" rx="3" fill="#c4b8ff" /><rect x="40" y="22" width="10" height="28" rx="3" fill="#f0a5c8" /><rect x="58" y="6" width="10" height="44" rx="3" fill="#8678e8" /><rect x="76" y="18" width="10" height="32" rx="3" fill="#e6c4ef" /></g></svg>
+        <svg viewBox="0 0 100 50"><g><rect x="4" y="26" width="10" height="24" rx="3" fill="#2563eb" /><rect x="22" y="14" width="10" height="36" rx="3" fill="#17a266" /><rect x="40" y="22" width="10" height="28" rx="3" fill="#f0a52c" /><rect x="58" y="6" width="10" height="44" rx="3" fill="#7c4dff" /><rect x="76" y="18" width="10" height="32" rx="3" fill="#d6338a" /></g></svg>
       </div>
       <div className="deco deco-4">
-        <svg viewBox="0 0 80 48"><path d="M8 44 A32 32 0 0 1 72 44" fill="none" stroke="rgba(255,255,255,0.14)" strokeWidth="8" strokeLinecap="round" /><path d="M8 44 A32 32 0 0 1 58 16" fill="none" stroke="#f0a5c8" strokeWidth="8" strokeLinecap="round" /></svg>
+        <svg viewBox="0 0 80 48"><path d="M8 44 A32 32 0 0 1 72 44" fill="none" stroke="rgba(30,50,90,0.12)" strokeWidth="8" strokeLinecap="round" /><path d="M8 44 A32 32 0 0 1 58 16" fill="none" stroke="#17a266" strokeWidth="8" strokeLinecap="round" /></svg>
         <strong>72%</strong>
       </div>
     </div>

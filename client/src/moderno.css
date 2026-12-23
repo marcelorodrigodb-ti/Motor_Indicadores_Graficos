@@ -1040,3 +1040,28 @@ input.interruptor:disabled { opacity: 0.45; cursor: not-allowed; }
 @keyframes deco-flota { 50% { transform: translateY(-12px); } }
 @media (max-width: 880px) { .login-deco { display: none; } }
 @media (prefers-reduced-motion: reduce) { .deco { animation: none; } }
+
+/* Login claro y vivo, con los colores del módulo Paneles en tema claro */
+.escena { --vidrio: #ffffff !important; --vidrio-borde: #e1e6ef !important; --campo: #f7f9fc !important; --borde: #d5ddeb !important; --borde-hover: #8fb0e6 !important; --texto: #18202f !important; --suave: #5d6a80 !important; --superficie-2: #f1f4f9 !important; --hover: #eef2f8 !important;
+  background: radial-gradient(50vmax circle at 12% 8%, rgb(74 190 200 / 0.3), transparent 60%), radial-gradient(55vmax circle at 92% 12%, rgb(124 77 255 / 0.16), transparent 62%), radial-gradient(60vmax circle at 80% 100%, rgb(47 107 184 / 0.22), transparent 60%), #eef3fb !important; }
+.escena-centro .login-tarjeta { background: #fff !important; border: 1px solid #e1e6ef; border-top: 5px solid #2f6bb8; border-radius: 18px; backdrop-filter: none;
+  box-shadow: 0 30px 60px -30px rgba(40, 74, 147, 0.45), 0 2px 6px rgba(24, 32, 47, 0.06); }
+.escena-centro .login-cabecera h1 { color: #18202f; }
+.login-saludo { color: #0a9fbd !important; }
+.login-avatar { background: linear-gradient(145deg, #4abec8, #2f6bb8); border: 4px solid #fff; box-shadow: 0 12px 26px -10px rgba(47, 107, 184, 0.65); }
+.login-tarjeta .flotante input { background: #f7f9fc; color: #18202f; border-color: #d5ddeb; }
+.login-tarjeta .flotante label { color: #5d6a80; }
+.login-tarjeta .flotante input:focus { border-color: #2f6bb8; box-shadow: 0 0 0 3px rgba(47, 107, 184, 0.2); }
+.login-tarjeta .flotante input:focus + label, .login-tarjeta .flotante.con-icono:focus-within .campo-icono { color: #2f6bb8; }
+.login-tarjeta .campo-icono { color: #5d6a80; }
+.login-tarjeta .btn-primario { background: linear-gradient(110deg, #284a93, #2f6bb8 55%, #2a9bc0); color: #fff; box-shadow: 0 12px 24px -12px rgba(47, 107, 184, 0.8); }
+.login-tarjeta .btn-publico { background: #f1f4f9; color: #284a93; border-color: #d5ddeb; }
+.login-tarjeta .btn-publico:hover { background: #e6edf8; }
+.login-tarjeta .enlace-ayuda { color: #2f6bb8; }
+.login-tarjeta .ayuda, .login-tarjeta .interruptor-texto { color: #5d6a80; }
+.login-tarjeta input:-webkit-autofill, .login-tarjeta input:-webkit-autofill:hover { -webkit-text-fill-color: #18202f; }
+.deco { background: #fff; border: 1px solid #e1e6ef; color: #18202f; box-shadow: 0 18px 36px -22px rgba(40, 74, 147, 0.45); backdrop-filter: none; }
+.deco small { color: #5d6a80; } .deco strong { color: #18202f; }
+.login-version, .login-version b { color: #5d6a80; }
+.flotante-seguridad .icono-redondo { background: #fff; color: #2f6bb8; border-color: #d5ddeb; }
+.login-tarjeta .interruptor-pista { background: #cfd8e8 !important; }
