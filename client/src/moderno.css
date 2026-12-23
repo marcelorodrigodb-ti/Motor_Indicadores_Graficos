@@ -1071,3 +1071,9 @@ input.interruptor:disabled { opacity: 0.45; cursor: not-allowed; }
 /* Letra de cada widget: el título también sigue el tamaño elegido */
 .tarjeta-cabecera h3 { font-size: calc(clamp(0.78rem, 0.55rem + 1.6cqw, 0.98rem) * var(--kt, 1)); }
 .tarjeta .tarjeta-hora { font-size: calc(0.72rem * min(var(--kt, 1), 1.3)); }
+
+/* Widget sin título: la cabecera sale de la vista y solo aparece (con «ampliar») al pasar el mouse. */
+.tarjeta-sin-titulo { position: relative; }
+.tarjeta-sin-titulo .tarjeta-cabecera { position: absolute; top: 4px; right: 6px; left: auto; z-index: 3; padding: 0; border: 0; background: transparent; opacity: 0; transition: opacity .15s; }
+.tarjeta-sin-titulo:hover .tarjeta-cabecera { opacity: 1; }
+.tarjeta-sin-titulo .tarjeta-cabecera h3, .tarjeta-sin-titulo .tarjeta-cabecera .tarjeta-hora, .tarjeta-sin-titulo .tarjeta-cabecera .info { display: none; }

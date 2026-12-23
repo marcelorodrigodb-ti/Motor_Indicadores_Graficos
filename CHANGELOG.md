@@ -1,5 +1,8 @@
 # Cambios
 
+## 1.0.43
+- Widgets: nueva opción «Ocultar el título del widget». En la vista normal no se ve la cabecera (el botón de ampliar aparece al pasar el mouse); al editar el panel el título sigue visible para poder moverlo.
+
 ## 1.0.42
 - Diseño del panel: se quitan las líneas horizontales de fondo del modo edición; los widgets siguen encajando en la rejilla fina.
 

@@ -112,6 +112,7 @@ function limpiarVisual(c) {
     reloj_formato: uno(c.reloj_formato, ['24', '12'], '24'),
     reloj_segundos: c.reloj_segundos !== false,
     reloj_fecha: c.reloj_fecha !== false,
+    ocultar_titulo: c.ocultar_titulo === true,
     reloj_semana: c.reloj_semana === true,
     reloj_etiqueta: texto(c.reloj_etiqueta, 40),
     ajuste_imagen: uno(c.ajuste_imagen, ['contener', 'cubrir', 'estirar'], 'contener'),

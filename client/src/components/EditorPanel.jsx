@@ -250,6 +250,7 @@ export default function EditorPanel({ origenes, inicial, nombreTablero, gruposEx
   </div>);
   op('Panel', 'Alto (unidades de 14 px)', <input type="number" min={10} max={120} value={alto} onChange={(e) => setAlto(Math.min(120, Math.max(10, Number(e.target.value) || 10)))} />);
   if (tipo !== 'imagen') op('Panel', 'Tamaño de letra', sel('tam_letra', TAMANOS_LETRA));
+  op('Panel', 'Ocultar el título del widget', interruptor(config.ocultar_titulo, (v) => cfg({ ocultar_titulo: v })), { linea: true });
   if (tipo !== 'imagen') op('Panel', 'Fuente del texto', sel('fuente', [['', 'La de la apariencia general'], ...FUENTES.map((f) => [f.valor, f.etiqueta])]));
 
   if (tipo === 'reloj') {
