@@ -365,6 +365,7 @@ export default function EditorPanel({ origenes, inicial, nombreTablero, gruposEx
   }
   if (CON_ETIQUETAS.includes(tipo)) op('Gráfico', 'Mostrar valores sobre el gráfico', interruptor(config.etiquetas, (v) => cfg({ etiquetas: v })), { linea: true });
   if (config.etiquetas && CART.includes(tipo) && config.etiquetas_modo === 'dentro' || config.etiquetas && config.apilado || config.etiquetas && tipo === 'apilado') op('Gráfico', 'Ocultar números de segmentos chicos (% del eje)', <input type="number" min={0} max={50} value={config.etiquetas_minimo ?? 6} onChange={(e) => cfg({ etiquetas_minimo: Math.min(50, Math.max(0, Number(e.target.value) || 0)) })} />);
+  if ([...CART, 'cascada', 'velas', 'dispersion', 'burbujas', 'histograma'].includes(tipo)) op('Gráfico', 'Abreviar los números del eje (70 mil)', interruptor(config.eje_abreviado, (v) => cfg({ eje_abreviado: v })), { linea: true });
   if (config.etiquetas && [...CART, 'cascada'].includes(tipo)) op('Gráfico', 'Dónde van los números', sel('etiquetas_modo', [['fuera', 'Fuera de la barra'], ['dentro', 'Dentro de la barra'], ['hover', 'Solo al pasar el mouse']], 'fuera'));
   if (CART.includes(tipo)) {
     op('Gráfico', 'Escala del eje', sel('escala', [['lineal', 'Lineal'], ['log', 'Logarítmica']], 'lineal'));

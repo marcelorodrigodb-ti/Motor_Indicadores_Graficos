@@ -1,5 +1,8 @@
 # Cambios
 
+## 1.0.39
+- Los números del eje se ven completos (70.000) en vez de abreviados (70 k). Quien prefiera la forma corta activa «Abreviar los números del eje» en las opciones del gráfico.
+
 ## 1.0.38
 - Barras con números dentro (apiladas o no): los segmentos muy chicos ya no escriben su número encima de los demás. Nueva opción «Ocultar números de segmentos chicos (% del eje)», 6 % por defecto; el número sigue saliendo al pasar el mouse.
 

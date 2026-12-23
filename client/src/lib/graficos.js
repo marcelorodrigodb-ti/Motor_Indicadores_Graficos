@@ -124,7 +124,7 @@ export function formatear(valor, cfg) {
 const compacto = (v) => Intl.NumberFormat('es-CL', { notation: 'compact', maximumFractionDigits: 1 }).format(v);
 function formatearEje(v, cfg) {
   const u = unidadDe(cfg);
-  if (u === 'numero') return compacto(v);
+  if (u === 'numero') return cfg?.eje_abreviado ? compacto(v) : formatear(v, { ...cfg, decimales: cfg?.decimales ?? (Number.isInteger(v) ? 0 : 1) }); // 70.000 (o 70 mil si se pide abreviado)
   return formatear(v, { ...cfg, decimales: cfg.decimales ?? (Math.abs(v) >= 100 ? 0 : 1) });
 }
 
