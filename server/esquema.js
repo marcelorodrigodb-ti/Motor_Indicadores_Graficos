@@ -1,4 +1,4 @@
-// Esquema de la base del sistema en PostgreSQL. Cada migración se aplica una sola vez, en orden, y queda anotada en la
+﻿// Esquema de la base del sistema en PostgreSQL. Cada migración se aplica una sola vez, en orden, y queda anotada en la
 // tabla «migraciones». Para cambiar el esquema más adelante se agrega una migración nueva al final: nunca se edita una ya aplicada.
 export const MIGRACIONES = [
   {
@@ -149,6 +149,7 @@ export const MIGRACIONES = [
       );
       create index alerta_eventos_por_alerta on alerta_eventos (alerta_id, id desc);
 
+
       -- Biblioteca de imágenes subidas desde el sistema (logos, fondos, fotos para los tableros). Los bytes viven aquí, en la base.
       -- «ref» es el nombre secreto con el que se pide la imagen: no se puede adivinar contando desde 1.
       create table imagenes (
@@ -164,6 +165,14 @@ export const MIGRACIONES = [
         creado_por integer references usuarios(id) on delete set null,
         creado text not null default ahora_utc()
       );
+    `,
+  },
+  {
+    version: 2,
+    nombre: 'detalle por panel en las presentaciones',
+    sql: `
+      -- Tiempo propio y pestañas elegidas de cada panel de una presentación: {"<id del panel>": {"seg": 40, "pestanas": ["t1","t3"]}}
+      alter table presentaciones add column detalle text not null default '{}';
     `,
   },
 ];

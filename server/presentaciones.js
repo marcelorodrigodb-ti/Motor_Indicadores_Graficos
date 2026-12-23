@@ -1,4 +1,4 @@
-// Presentaciones públicas: un enlace secreto que muestra una lista de paneles en rotación, sin iniciar
+﻿// Presentaciones públicas: un enlace secreto que muestra una lista de paneles en rotación, sin iniciar
 // sesión. Quien tiene el enlace ve los datos de esos paneles y nada más: nunca se entregan las consultas
 // ni los orígenes. Se puede proteger con contraseña, darle fecha de vencimiento, desactivar o renovar el enlace.
 import crypto from 'node:crypto';
@@ -27,7 +27,7 @@ const aSalida = async (f) => {
   const ids = JSON.parse(f.paneles);
   const nombres = await nombresDe(ids.filter((i) => Number.isInteger(i) && i >= 1 && i <= MAX_ID));
   return {
-    id: f.id, token: f.token, nombre: f.nombre, segundos: f.segundos, expira: f.expira, activo: !!f.activo,
+    id: f.id, token: f.token, nombre: f.nombre, segundos: f.segundos, detalle: detalleDe(f), expira: f.expira, activo: !!f.activo,
     tiene_clave: !!f.clave_hash, listada: !!f.listada, vistas: f.vistas, ultima_vista: f.ultima_vista, creado: f.creado, estado: estado(f),
     paneles: ids.map((id) => ({ id, nombre: nombres.get(id) ?? null })), // null: el panel ya no existe
   };
@@ -44,7 +44,7 @@ async function fila(id) {
   return f;
 }
 
-async function limpiar({ nombre, paneles: lista, segundos, expira }) {
+async function limpiar({ nombre, paneles: lista, segundos, expira, detalle }) {
   const n = texto(nombre, 80);
   if (!n) throw falla(400, 'Escribe un nombre para la presentación.');
   if (!Array.isArray(lista) || !lista.length || lista.length > MAX_PANELES) throw falla(400, `Elige entre 1 y ${MAX_PANELES} paneles.`);
@@ -59,33 +59,53 @@ async function limpiar({ nombre, paneles: lista, segundos, expira }) {
     vence = typeof expira === 'number' ? expira : Date.parse(expira);
     if (!Number.isFinite(vence)) throw falla(400, 'La fecha de vencimiento no es válida.');
   }
-  return { nombre: n, ids, seg, vence };
+  // Detalle por panel: segundos propios y pestañas que se muestran. Lo que no se indica usa el tiempo general y todas las pestañas.
+  const det = {};
+  for (const id of ids) {
+    const d = detalle && typeof detalle === 'object' ? detalle[id] : null;
+    if (!d || typeof d !== 'object') continue;
+    const salida = {};
+    if (d.seg !== undefined && d.seg !== null && d.seg !== '') {
+      const s = Number(d.seg);
+      if (!Number.isInteger(s) || s < 5 || s > 600) throw falla(400, 'El tiempo de cada panel debe estar entre 5 y 600 segundos.');
+      if (s !== seg) salida.seg = s;
+    }
+    if (Array.isArray(d.pestanas) && d.pestanas.length) {
+      const pans = JSON.parse((await db.una('select pestanas from paneles where id = $1', [id]))?.pestanas || '[]').map((p) => p.id);
+      const validas = d.pestanas.filter((p) => pans.includes(p));
+      if (!validas.length) throw falla(400, 'Elige al menos una pestaña de cada panel.');
+      if (validas.length < pans.length) salida.pestanas = pans.filter((p) => validas.includes(p));
+    }
+    if (Object.keys(salida).length) det[id] = salida;
+  }
+  return { nombre: n, ids, seg, vence, det };
 }
+const detalleDe = (f) => { try { const d = JSON.parse(f.detalle || '{}'); return d && typeof d === 'object' ? d : {}; } catch { return {}; } };
 
 function revisarClave(clave) {
   if (typeof clave !== 'string' || clave.length < 6 || clave.length > 200) throw falla(400, 'La contraseña de la presentación debe tener al menos 6 caracteres.');
 }
 
 export async function crear(datos, usuarioId) {
-  const { nombre, ids, seg, vence } = await limpiar(datos);
+  const { nombre, ids, seg, vence, det } = await limpiar(datos);
   if (vence !== null && vence <= Date.now()) throw falla(400, 'El vencimiento debe estar en el futuro.');
   let clave = '';
   if (datos.clave) { revisarClave(datos.clave); clave = hashClave(datos.clave); }
-  return (await db.una('insert into presentaciones (token, nombre, paneles, segundos, clave_hash, expira, listada, creado_por) values ($1, $2, $3, $4, $5, $6, $7, $8) returning id',
-    [nuevoToken(), nombre, JSON.stringify(ids), seg, clave, vence, datos.listada ? 1 : 0, usuarioId])).id;
+  return (await db.una('insert into presentaciones (token, nombre, paneles, segundos, detalle, clave_hash, expira, listada, creado_por) values ($1, $2, $3, $4, $5, $6, $7, $8, $9) returning id',
+    [nuevoToken(), nombre, JSON.stringify(ids), seg, JSON.stringify(det), clave, vence, datos.listada ? 1 : 0, usuarioId])).id;
 }
 
 // «clave»: texto nuevo para cambiarla; «quitar_clave: true» para dejarla sin contraseña; sin ninguno, no se toca.
 export async function actualizar(id, datos) {
   const actual = await fila(id);
-  const { nombre, ids, seg, vence } = await limpiar(datos);
+  const { nombre, ids, seg, vence, det } = await limpiar(datos);
   let clave = actual.clave_hash;
   if (datos.quitar_clave) clave = '';
   else if (datos.clave) { revisarClave(datos.clave); clave = hashClave(datos.clave); }
   const activo = datos.activo === undefined ? actual.activo : datos.activo ? 1 : 0;
   const listada = datos.listada === undefined ? actual.listada : datos.listada ? 1 : 0;
-  await db.ejecutar('update presentaciones set nombre = $1, paneles = $2, segundos = $3, clave_hash = $4, expira = $5, activo = $6, listada = $7 where id = $8',
-    [nombre, JSON.stringify(ids), seg, clave, vence, activo, listada, id]);
+  await db.ejecutar('update presentaciones set nombre = $1, paneles = $2, segundos = $3, detalle = $4, clave_hash = $5, expira = $6, activo = $7, listada = $8 where id = $9',
+    [nombre, JSON.stringify(ids), seg, JSON.stringify(det), clave, vence, activo, listada, id]);
 }
 
 // Un token nuevo deja inservible el enlace anterior (por ejemplo, si se filtró).
@@ -164,7 +184,8 @@ export async function resumenPublico(f, acceso) {
   const ids = JSON.parse(f.paneles);
   const nombres = await nombresDe(ids.filter((i) => Number.isInteger(i) && i >= 1 && i <= MAX_ID));
   // Los paneles borrados desaparecen de la rotación sin avisar.
-  return { ...base, segundos: f.segundos, paneles: ids.filter((i) => nombres.has(i)).map((i) => ({ id: i, nombre: nombres.get(i) })) };
+  const det = detalleDe(f);
+  return { ...base, segundos: f.segundos, paneles: ids.filter((i) => nombres.has(i)).map((i) => ({ id: i, nombre: nombres.get(i), segundos: det[i]?.seg ?? f.segundos })) };
 }
 
 export async function contarVista(f) {
@@ -176,8 +197,11 @@ export async function panelPublico(f, panelId) {
   if (!JSON.parse(f.paneles).includes(panelId)) throw falla(404, 'Ese panel no forma parte de la presentación.');
   const p = await paneles.obtener(panelId);
   const d = await paneles.datos(panelId, { publico: true });
+  const elegidas = detalleDe(f)[panelId]?.pestanas; // pestañas que el administrador eligió mostrar (sin lista: todas)
+  const pestanas = elegidas?.length ? p.pestanas.filter((t) => elegidas.includes(t.id)) : p.pestanas;
+  const visibles = new Set(pestanas.map((t) => t.id));
   return {
-    panel: { id: p.id, nombre: p.nombre, descripcion: p.descripcion, pestanas: p.pestanas, widgets: p.widgets.map(({ id, titulo, tipo, config, pos, pestana }) => ({ id, titulo, tipo, config, pos, pestana })) },
+    panel: { id: p.id, nombre: p.nombre, descripcion: p.descripcion, pestanas, widgets: p.widgets.filter((w) => visibles.has(w.pestana)).map(({ id, titulo, tipo, config, pos, pestana }) => ({ id, titulo, tipo, config, pos, pestana })) },
     minuto: d.minuto,
     proxima: d.proxima,
     actualizar_min: p.ajustes.actualizar_min,

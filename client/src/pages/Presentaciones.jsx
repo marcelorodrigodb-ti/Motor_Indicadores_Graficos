@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+﻿import { useCallback, useEffect, useState } from 'react';
 import { get, post, put, del } from '../lib/api.js';
 import Selector from '../components/Selector.jsx';
 import SelectorFecha from '../components/SelectorFecha.jsx';
@@ -117,12 +117,21 @@ function PresentacionForm({ inicial, paneles, onCerrar, onGuardado }) {
   const [nombre, setNombre] = useState(inicial.nombre || '');
   const [elegidos, setElegidos] = useState((inicial.paneles || []).filter((p) => p.nombre !== null).map((p) => p.id));
   const [segundos, setSegundos] = useState(inicial.segundos || 20);
+  // Por panel: segundos propios (vacío = el general) y pestañas que se muestran (sin lista = todas).
+  const [detalle, setDetalle] = useState(() => Object.fromEntries(Object.entries(inicial.detalle || {}).map(([id, d]) => [id, { seg: d.seg ?? '', pestanas: d.pestanas || null }])));
+  const [pestanasDe, setPestanasDe] = useState({}); // id de panel -> [{id, nombre}]
+  const poner = (id, parte) => setDetalle((d) => ({ ...d, [id]: { seg: '', pestanas: null, ...(d[id] || {}), ...parte } }));
   const [expira, setExpira] = useState(aInputLocal(inicial.expira));
   const [clave, setClave] = useState('');
   const [quitarClave, setQuitarClave] = useState(false);
   const [listada, setListada] = useState(!!inicial.listada);
   const [error, setError] = useState('');
   const [ocupado, setOcupado] = useState(false);
+  useEffect(() => {
+    elegidos.filter((id) => !pestanasDe[id]).forEach((id) => {
+      get(`/paneles/${id}`).then((r) => setPestanasDe((m) => ({ ...m, [id]: r.panel.pestanas || [] }))).catch(() => setPestanasDe((m) => ({ ...m, [id]: [] })));
+    });
+  }, [elegidos, pestanasDe]);
   const nombreDe = (id) => paneles.find((p) => p.id === id)?.nombre ?? '?';
   const libres = paneles.filter((p) => !elegidos.includes(p.id));
 
@@ -136,9 +145,17 @@ function PresentacionForm({ inicial, paneles, onCerrar, onGuardado }) {
     e.preventDefault();
     setError('');
     if (!elegidos.length) { setError('Elige al menos un panel.'); return; }
+    const detalleEnvio = {};
+    for (const id of elegidos) {
+      const d = detalle[id] || {};
+      const salida = {};
+      if (d.seg !== '' && d.seg !== undefined && d.seg !== null) salida.seg = Number(d.seg);
+      if (d.pestanas && d.pestanas.length) salida.pestanas = d.pestanas;
+      if (Object.keys(salida).length) detalleEnvio[id] = salida;
+    }
     setOcupado(true);
     const datos = {
-      nombre, paneles: elegidos, segundos: Number(segundos), expira: expira ? new Date(expira).getTime() : null,
+      nombre, paneles: elegidos, segundos: Number(segundos), detalle: detalleEnvio, expira: expira ? new Date(expira).getTime() : null,
       listada, ...(clave ? { clave } : {}), ...(quitarClave ? { quitar_clave: true } : {}),
     };
     try {
@@ -162,12 +179,32 @@ function PresentacionForm({ inicial, paneles, onCerrar, onGuardado }) {
             {elegidos.length === 0 && <p className="ayuda">Agrega paneles desde la lista de abajo.</p>}
             {elegidos.map((id, i) => (
               <div key={id} className="item-orden">
-                <span>{i + 1}. {nombreDe(id)}</span>
+                <span className="item-orden-nombre">{i + 1}. {nombreDe(id)}</span>
                 <span className="tarjeta-acciones">
                   <button type="button" className="icono" title="Subir" disabled={i === 0} onClick={() => mover(i, -1)}>↑</button>
                   <button type="button" className="icono" title="Bajar" disabled={i === elegidos.length - 1} onClick={() => mover(i, 1)}>↓</button>
                   <button type="button" className="icono peligro" title="Quitar" onClick={() => setElegidos(elegidos.filter((x) => x !== id))}>✕</button>
                 </span>
+                <div className="item-orden-detalle">
+                  <label>Segundos
+                    <input type="number" min={5} max={600} value={detalle[id]?.seg ?? ''} placeholder={String(segundos)} onChange={(e) => poner(id, { seg: e.target.value })} />
+                  </label>
+                  {(pestanasDe[id]?.length || 0) > 1 && (
+                    <div className="item-orden-pestanas" role="group" aria-label="Pestañas que se muestran">
+                      <span className="ayuda">Pestañas:</span>
+                      {pestanasDe[id].map((t) => {
+                        const marcadas = detalle[id]?.pestanas || pestanasDe[id].map((x) => x.id);
+                        const activa = marcadas.includes(t.id);
+                        return (
+                          <label key={t.id} className="casilla">
+                            <input type="checkbox" checked={activa} disabled={activa && marcadas.length === 1}
+                              onChange={() => poner(id, { pestanas: activa ? marcadas.filter((x) => x !== t.id) : pestanasDe[id].map((x) => x.id).filter((x) => x === t.id || marcadas.includes(x)) })} /> {t.nombre}
+                          </label>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
               </div>
             ))}
             {libres.length > 0 && (
@@ -178,7 +215,7 @@ function PresentacionForm({ inicial, paneles, onCerrar, onGuardado }) {
             )}
           </fieldset>
 
-          <label>Segundos por panel
+          <label>Segundos por panel (general)
             <input type="number" min={5} max={600} value={segundos} onChange={(e) => setSegundos(e.target.value)} disabled={elegidos.length < 2} />
             <span className="ayuda">{elegidos.length < 2 ? 'Solo aplica con 2 o más paneles.' : 'Entre 5 y 600.'}</span>
           </label>

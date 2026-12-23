@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+﻿import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { get, post } from '../lib/api.js';
 import { useTema, cambiarTema } from '../lib/tema.js';
@@ -191,7 +191,7 @@ export default function Publico() {
           <button className="icono" title={pantallaCompleta ? 'Salir de pantalla completa (F)' : 'Pantalla completa (F)'} onClick={alternarPantalla}>{pantallaCompleta ? '⤡' : '⤢'}</button>
         </div>
       </header>
-      {rota && <Temporizador segundos={meta.segundos} pausado={pausado} reinicio={`${indice}-${reinicio}-${pestActiva?.id}`} onFin={siguiente} />}
+      {rota && <Temporizador segundos={actual?.segundos ?? meta.segundos} pausado={pausado} reinicio={`${indice}-${reinicio}-${pestActiva?.id}`} onFin={siguiente} />}
       <main className="pub-cuerpo">
         {errorDatos && !vista && <div className="error">{errorDatos}</div>}
         {!vista && !errorDatos && <div className="widget-estado">Cargando…</div>}

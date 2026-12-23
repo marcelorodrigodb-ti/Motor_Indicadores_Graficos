@@ -1108,3 +1108,11 @@ input.interruptor:disabled { opacity: 0.45; cursor: not-allowed; }
 /* Lista pública: el botón de volver es solo el icono del sistema. */
 .pub-volver .pub-volver-texto { display: none; }
 .pub-volver { padding: 8px; }
+
+/* Presentaciones: tiempo propio y pestañas de cada panel. */
+.item-orden { flex-wrap: wrap; }
+.item-orden-nombre { flex: 1 1 auto; min-width: 0; }
+.item-orden-detalle { flex: 1 1 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 4px 0 6px; border-top: 1px dashed var(--borde); }
+.item-orden-detalle label { display: inline-flex; align-items: center; gap: 8px; font-size: 0.85rem; }
+.item-orden-detalle input[type='number'] { width: 90px; padding: 5px 8px; }
+.item-orden-pestanas { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; }

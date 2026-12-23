@@ -1,5 +1,8 @@
 # Cambios
 
+## 1.0.56
+- Presentaciones públicas: cada panel puede tener sus propios segundos (los paneles importantes se quedan más tiempo) y, si el panel tiene varias pestañas, se eligen cuáles se muestran. Lo que no se indica usa el tiempo general y todas las pestañas. Nueva migración de base (columna `detalle`).
+
 ## 1.0.55
 - Actualizador: la comprobación de la versión en marcha usa curl.exe; en equipos con HTTPS propio daba «sin respuesta» aunque el servidor ya estuviera con la versión nueva.
 
