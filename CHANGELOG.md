@@ -1,5 +1,8 @@
 # Cambios
 
+## 1.0.63
+- Presentaciones públicas: en el modo oscuro, «activa» y «pantallas conectadas» usan un verde claro y se distinguen bien (el tema claro conserva el verde profundo).
+
 ## 1.0.62
 - Presentaciones públicas: la etiqueta «activa» lleva un círculo verde, igual que el de pantallas conectadas.
 

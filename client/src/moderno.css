@@ -1141,14 +1141,14 @@ input.interruptor:disabled { opacity: 0.45; cursor: not-allowed; }
 .pantalla-tarjeta { gap: 12px; }
 
 /* Presentaciones: estado «activa» en verde y pantallas conectadas ahora. */
-.etiqueta.etiqueta-viva { background: color-mix(in srgb, #22b573 22%, transparent); color: #16874f; border: 1px solid color-mix(in srgb, #22b573 55%, transparent); font-weight: 600; }
-:root[data-tema='oscuro'] .etiqueta.etiqueta-viva { color: #5fe0a2; }
+.etiqueta.etiqueta-viva { background: color-mix(in srgb, #22b573 22%, transparent); color: #6ee7a8; border: 1px solid color-mix(in srgb, #22b573 60%, transparent); font-weight: 600; }
+:root[data-tema='claro'] .etiqueta.etiqueta-viva { color: #16874f; }
 .pantalla-conectadas { margin: 0; display: flex; align-items: center; gap: 8px; font-size: .85rem; color: var(--suave); }
-.pantalla-conectadas.hay { color: #16874f; font-weight: 600; }
-:root[data-tema='oscuro'] .pantalla-conectadas.hay { color: #5fe0a2; }
+.pantalla-conectadas.hay { color: #6ee7a8; font-weight: 600; }
+:root[data-tema='claro'] .pantalla-conectadas.hay { color: #16874f; }
 .punto-vivo { width: 9px; height: 9px; border-radius: 50%; background: var(--suave); opacity: .5; }
-.pantalla-conectadas.hay .punto-vivo { background: #22b573; opacity: 1; box-shadow: 0 0 0 0 rgba(34, 181, 115, .6); animation: pulso-vivo 2s infinite; }
+.pantalla-conectadas.hay .punto-vivo { background: #3ddc97; opacity: 1; box-shadow: 0 0 0 0 rgba(34, 181, 115, .6); animation: pulso-vivo 2s infinite; }
 @keyframes pulso-vivo { 70% { box-shadow: 0 0 0 7px rgba(34, 181, 115, 0); } 100% { box-shadow: 0 0 0 0 rgba(34, 181, 115, 0); } }
 @media (prefers-reduced-motion: reduce) { .pantalla-conectadas.hay .punto-vivo { animation: none; } }
 .etiqueta.etiqueta-viva { display: inline-flex; align-items: center; gap: 6px; }
-.etiqueta.etiqueta-viva::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: #22b573; flex-shrink: 0; }
+.etiqueta.etiqueta-viva::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: #3ddc97; flex-shrink: 0; }
