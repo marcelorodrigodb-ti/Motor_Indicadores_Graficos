@@ -30,16 +30,22 @@ export const TIPOS = [
   { valor: 'radar', etiqueta: 'Radar', grupo: 'Datos', ayuda: 'Comparar perfiles' },
   { valor: 'texto', etiqueta: 'Texto', grupo: 'Contenido', ayuda: 'Títulos, notas y explicaciones' },
   { valor: 'imagen', etiqueta: 'Imagen', grupo: 'Contenido', ayuda: 'Un logo, un plano o una foto de la biblioteca' },
+  { valor: 'reloj', etiqueta: 'Reloj', grupo: 'Contenido', ayuda: 'Hora y fecha, con la zona horaria que elijas' },
 ];
 export const etiquetaTipo = (t) => TIPOS.find((x) => x.valor === t)?.etiqueta || t;
-export const SIN_CONSULTA = ['texto', 'imagen']; // no leen datos: su contenido es el propio texto o la imagen
+export const ZONAS_RELOJ = [
+  ['', 'La del equipo que mira el panel'], ['America/Santiago', 'Chile (Santiago)'], ['America/Argentina/Buenos_Aires', 'Argentina (Buenos Aires)'], ['America/Lima', 'Perú (Lima)'], ['America/Bogota', 'Colombia (Bogotá)'],
+  ['America/Mexico_City', 'México (Ciudad de México)'], ['America/Sao_Paulo', 'Brasil (São Paulo)'], ['America/New_York', 'Nueva York'], ['America/Los_Angeles', 'Los Ángeles'], ['Europe/London', 'Londres'], ['Europe/Madrid', 'Madrid'],
+  ['Europe/Rome', 'Roma'], ['Asia/Dubai', 'Dubái'], ['Asia/Shanghai', 'Shanghái'], ['Asia/Tokyo', 'Tokio'], ['UTC', 'UTC'],
+];
+export const SIN_CONSULTA = ['texto', 'imagen', 'reloj']; // no leen datos: su contenido es el propio texto o la imagen
 
 // Tamaño inicial (en celdas) de cada tipo cuando se agrega a la rejilla.
 export const TAMANO_INICIAL = {
   barras: { w: 6, h: 7 }, barras_h: { w: 6, h: 7 }, lineas: { w: 6, h: 7 }, area: { w: 6, h: 7 }, tiempo: { w: 8, h: 7 }, dispersion: { w: 6, h: 7 }, histograma: { w: 6, h: 7 },
   torta: { w: 4, h: 7 }, anillo: { w: 4, h: 7 }, embudo: { w: 5, h: 7 }, arbol: { w: 6, h: 7 },
   kpi: { w: 3, h: 4 }, indicador: { w: 4, h: 5 }, kpis: { w: 6, h: 4 }, medidor: { w: 3, h: 6 }, barra_medidor: { w: 5, h: 6 }, estado: { w: 6, h: 5 },
-  tabla: { w: 12, h: 8 }, mapa_calor: { w: 8, h: 7 }, radar: { w: 5, h: 7 }, texto: { w: 4, h: 3 }, imagen: { w: 4, h: 5 },
+  tabla: { w: 12, h: 8 }, mapa_calor: { w: 8, h: 7 }, radar: { w: 5, h: 7 }, texto: { w: 4, h: 3 }, imagen: { w: 4, h: 5 }, reloj: { w: 3, h: 4 },
 };
 
 // ---------------------------------------------------------------- Unidades y formatos

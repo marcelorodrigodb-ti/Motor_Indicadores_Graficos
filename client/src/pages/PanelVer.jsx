@@ -249,6 +249,7 @@ export default function PanelVer() {
                       <button role="menuitem" onClick={() => { setMenuAgregar(false); setFormulario({ tipo: 'kpi' }); }}>Indicador (KPI)</button>
                       <button role="menuitem" onClick={() => { setMenuAgregar(false); setFormulario({ tipo: 'texto' }); }}>Texto</button>
                       <button role="menuitem" onClick={() => { setMenuAgregar(false); setFormulario({ tipo: 'imagen' }); }}>Imagen</button>
+                      <button role="menuitem" onClick={() => { setMenuAgregar(false); setFormulario({ tipo: 'reloj' }); }}>Reloj</button>
                     </div>
                   )}
                 </div>

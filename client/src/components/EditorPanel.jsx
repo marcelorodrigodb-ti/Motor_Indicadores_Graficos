@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { get, post } from '../lib/api.js';
 import {
   TIPOS, GRUPOS_TIPO, TAMANO_INICIAL, UNIDADES, AGREGACIONES, OPCIONES_LEYENDA, UMBRALES_INICIALES, UMBRALES_SEMAFORO,
-  etiquetaTipo, columnasDe, SIN_CONSULTA,
+  etiquetaTipo, columnasDe, SIN_CONSULTA, ZONAS_RELOJ,
 } from '../lib/graficos.js';
 import { PALETAS_GRAFICO } from '../lib/apariencia.js';
 import { CuerpoWidget } from './WidgetCard.jsx';
@@ -247,6 +247,13 @@ export default function EditorPanel({ origenes, inicial, nombreTablero, gruposEx
   op('Panel', 'Alto (filas)', <input type="number" min={2} max={24} value={alto} onChange={(e) => setAlto(Math.min(24, Math.max(2, Number(e.target.value) || 2)))} />);
   if (tipo !== 'imagen') op('Panel', 'Tamaño de letra', sel('tam_letra', TAMANOS_LETRA));
 
+  if (tipo === 'reloj') {
+    op('Reloj', 'Zona horaria', <Selector value={config.reloj_zona || ''} onChange={(ev) => cfg({ reloj_zona: ev.target.value })}>{ZONAS_RELOJ.map(([v, t]) => <option key={v} value={v}>{t}</option>)}</Selector>);
+    op('Reloj', 'Formato de hora', sel('reloj_formato', [['24', '24 horas'], ['12', '12 horas (a. m. / p. m.)']], '24'));
+    op('Reloj', 'Mostrar segundos', interruptor(config.reloj_segundos !== false, (v) => cfg({ reloj_segundos: v })), { linea: true });
+    op('Reloj', 'Mostrar la fecha', interruptor(config.reloj_fecha !== false, (v) => cfg({ reloj_fecha: v })), { linea: true });
+    op('Reloj', 'Etiqueta', <input value={config.reloj_etiqueta || ''} maxLength={40} placeholder="Ej.: Hora planta, Hora Madrid" onChange={(ev) => cfg({ reloj_etiqueta: ev.target.value })} />);
+  }
   if (tipo === 'imagen') {
     op('Imagen', 'Ajuste', sel('ajuste_imagen', [['contener', 'Contener: se ve completa'], ['cubrir', 'Cubrir: llena y recorta los bordes'], ['estirar', 'Estirar: llena y se deforma']], 'contener'));
     op('Imagen', 'Texto alternativo', <input value={config.alt || ''} maxLength={200} placeholder="Describe la imagen" onChange={(e) => cfg({ alt: e.target.value })} />);
@@ -426,7 +433,7 @@ export default function EditorPanel({ origenes, inicial, nombreTablero, gruposEx
 
           <div className="editor-pestanas" role="tablist">
             {sinConsulta
-              ? <button role="tab" aria-selected className="activa">{tipo === 'imagen' ? 'Imagen' : 'Contenido'}</button>
+              ? <button role="tab" aria-selected className="activa">{tipo === 'imagen' ? 'Imagen' : tipo === 'reloj' ? 'Reloj' : 'Contenido'}</button>
               : (
                 <>
                   <button role="tab" aria-selected={pestana === 'consulta'} className={pestana === 'consulta' ? 'activa' : ''} onClick={() => setPestana('consulta')}>Consulta</button>
@@ -449,6 +456,7 @@ export default function EditorPanel({ origenes, inicial, nombreTablero, gruposEx
                 <span className="ayuda">Elige una de la biblioteca o sube una nueva desde la misma ventana. Cada imagen se guarda una vez y se puede usar en todos los paneles que quieras.</span>
               </div>
             )}
+            {tipo === 'reloj' && <div className="pila"><span className="ayuda">El reloj se ve en la vista previa de arriba. Elige la zona horaria, el formato y lo que muestra en el panel de opciones. El tamaño de letra y el ancho también se ajustan ahí.</span></div>}
             {tipo === 'texto' && (
               <div className="pila">
                 <label>Texto (admite Markdown)

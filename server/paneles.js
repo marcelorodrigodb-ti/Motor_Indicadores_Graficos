@@ -8,10 +8,10 @@ import { RANGOS, RANGO_INICIAL, resolverRango, resolver, valorSeguro } from './m
 
 export const TIPOS_WIDGET = [
   'barras', 'barras_h', 'lineas', 'area', 'tiempo', 'dispersion', 'torta', 'anillo', 'medidor', 'barra_medidor', 'kpi', 'estado',
-  'tabla', 'mapa_calor', 'embudo', 'radar', 'arbol', 'histograma', 'texto', 'indicador', 'kpis', 'imagen',
+  'tabla', 'mapa_calor', 'embudo', 'radar', 'arbol', 'histograma', 'texto', 'indicador', 'kpis', 'imagen', 'reloj',
 ];
 // Tipos que no leen datos: el contenido es el propio texto o la imagen del widget.
-export const SIN_CONSULTA = ['texto', 'imagen'];
+export const SIN_CONSULTA = ['texto', 'imagen', 'reloj'];
 const UNIDADES = ['ninguna', 'numero', 'porcentaje', 'porcentaje_unidad', 'moneda_clp', 'moneda_usd', 'moneda_eur', 'kg', 'ton', 'litros', 'unidades', 'bytes', 'segundos', 'milisegundos', 'minutos', 'horas', 'grados', 'personalizada'];
 const PALETAS = ['', 'clasica', 'fria', 'calida', 'vivida', 'pastel', 'daltonico', 'monocromo'];
 const color = (v) => (typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v) ? v.toLowerCase() : '');
@@ -87,6 +87,11 @@ function limpiarVisual(c) {
     contenido: texto(c.contenido, 5000),
     // Widget de imagen: «imagen» es el nombre secreto (ref) de una imagen de la biblioteca; ajuste: cómo se acomoda en el widget.
     imagen: typeof c.imagen === 'string' && /^[\w-]{16,40}$/.test(c.imagen) ? c.imagen : '',
+    reloj_zona: zonaValida(c.reloj_zona),
+    reloj_formato: uno(c.reloj_formato, ['24', '12'], '24'),
+    reloj_segundos: c.reloj_segundos !== false,
+    reloj_fecha: c.reloj_fecha !== false,
+    reloj_etiqueta: texto(c.reloj_etiqueta, 40),
     ajuste_imagen: uno(c.ajuste_imagen, ['contener', 'cubrir', 'estirar'], 'contener'),
     alt: texto(c.alt, 200),
     centro: uno(c.centro, ['', 'total', 'nada'], ''),
@@ -204,6 +209,7 @@ export async function obtenerPara(id, usuario) {
   return { ...p, mi_nivel: nivel, visibilidad: p.visibilidad, propio: p.creado_por === usuario.id };
 }
 
+const zonaValida = (z) => { if (typeof z !== 'string' || !z) return ''; try { new Intl.DateTimeFormat('es', { timeZone: z }); return z.slice(0, 60); } catch { return ''; } };
 const texto = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
 const entero = (v, defecto, min, max) => (Number.isInteger(v) ? Math.min(Math.max(v, min), max) : defecto);
 const numero = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);

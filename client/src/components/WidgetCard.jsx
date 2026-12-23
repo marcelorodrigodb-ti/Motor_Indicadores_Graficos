@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Grafico from './Grafico.jsx';
 import TablaWidget from './TablaWidget.jsx';
 import Texto from './Texto.jsx';
@@ -94,6 +94,7 @@ export function CuerpoWidget({ widget, datos }) {
 
   if (tipo === 'texto') return <Texto contenido={widget.config?.contenido} tam={escalaLetra(widget.config)} />;
   if (tipo === 'imagen') return <ImagenWidget config={widget.config} />;
+  if (tipo === 'reloj') return <RelojWidget config={widget.config} tam={escalaLetra(widget.config)} />;
   if (!datos) return <div className="widget-estado">Cargando…</div>;
   if (datos.ok === false) return <div className="widget-estado error">{datos.error}</div>;
   if (!datos.filas.length) return <div className="widget-estado">La consulta no devolvió filas.</div>;
@@ -132,6 +133,33 @@ function TarjetaPestanas({ widget, datosDe, minuto, onAmpliar }) {
       </header>
       <div className="tarjeta-cuerpo"><CuerpoWidget key={m.id} widget={m} datos={datosDe(m.id)} /></div>
     </section>
+  );
+}
+
+// Hora y fecha en la zona elegida (o la del equipo). Se actualiza sola cada segundo, o cada medio minuto sin segundos.
+function RelojWidget({ config = {}, tam }) {
+  const [ahora, setAhora] = useState(() => new Date());
+  const seg = config.reloj_segundos !== false;
+  useEffect(() => {
+    const t = setInterval(() => setAhora(new Date()), seg ? 1000 : 15000);
+    return () => clearInterval(t);
+  }, [seg]);
+  const zona = config.reloj_zona || undefined;
+  const doce = config.reloj_formato === '12';
+  const opcionesHora = { timeZone: zona, hour: '2-digit', minute: '2-digit', ...(seg ? { second: '2-digit' } : {}), hour12: doce };
+  let hora, fecha;
+  try {
+    hora = new Intl.DateTimeFormat('es-CL', opcionesHora).format(ahora);
+    fecha = new Intl.DateTimeFormat('es-CL', { timeZone: zona, weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(ahora);
+  } catch {
+    hora = ahora.toLocaleTimeString('es-CL'); fecha = ahora.toLocaleDateString('es-CL');
+  }
+  return (
+    <div className="wg-reloj" style={{ '--k': tam }}>
+      <div className="wg-reloj-hora">{hora}</div>
+      {config.reloj_fecha !== false && <div className="wg-reloj-fecha">{fecha}</div>}
+      {config.reloj_etiqueta && <div className="wg-reloj-etiqueta">{config.reloj_etiqueta}</div>}
+    </div>
   );
 }
 

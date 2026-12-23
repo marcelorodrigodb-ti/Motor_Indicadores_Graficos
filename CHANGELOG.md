@@ -1,5 +1,8 @@
 # Cambios
 
+## 1.0.17
+- **Widget Reloj** (menú «Agregar > Reloj»): hora y fecha con la zona horaria que elijas, formato 24 o 12 horas, segundos y fecha opcionales y una etiqueta.
+
 ## 1.0.16
 - 16 iconos nuevos para los paneles, del mundo agroindustrial: cereza, naranja, manzana, uva, cajas, pallet, avión, barco, campo, contenedor, frío, riego, clima, planta, peso y cosecha.
 
