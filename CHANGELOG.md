@@ -1,5 +1,8 @@
 # Cambios
 
+## 1.0.25
+- Login: el fondo ahora tiene varias gráficas en movimiento: barras que suben y bajan, una gráfica de líneas «en vivo», un anillo con porciones que cambian y las ondas con puntos.
+
 ## 1.0.24
 - Login: el fondo de puntos se cambió por ondas que fluyen como una gráfica de líneas, con puntos de datos, y que se levantan donde pasa el mouse.
 

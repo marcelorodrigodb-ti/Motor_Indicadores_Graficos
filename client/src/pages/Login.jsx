@@ -58,6 +58,42 @@ function Constelacion() {
       t += 0.016;
       raton.fuerza += (raton.objetivo - raton.fuerza) * 0.06;
       ctx.clearRect(0, 0, w, h);
+      const ancho = w > 900;
+      // Barras que suben y bajan, repartidas por todo el ancho.
+      const nb = Math.max(14, Math.round(w / 46));
+      const bw = w / nb;
+      for (let i = 0; i < nb; i++) {
+        const alto = (0.3 + 0.28 * Math.sin(t * 0.7 + i * 0.9) + 0.18 * Math.sin(t * 1.3 + i * 2.1)) * h * 0.42;
+        const g = ctx.createLinearGradient(0, h - alto, 0, h);
+        g.addColorStop(0, 'rgba(200,222,255,0.2)'); g.addColorStop(1, 'rgba(200,222,255,0.02)');
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.roundRect(i * bw + bw * 0.18, h - alto, bw * 0.64, alto, [6, 6, 0, 0]); ctx.fill();
+      }
+      if (ancho) {
+        // Gráfica de líneas "en vivo" (arriba a la izquierda): la serie avanza sola.
+        const gx = w * 0.05; const gy = h * 0.07; const gw = w * 0.42; const gh = h * 0.17;
+        ctx.strokeStyle = 'rgba(220,235,255,0.12)'; ctx.lineWidth = 1;
+        for (let k = 0; k <= 3; k++) { ctx.beginPath(); ctx.moveTo(gx, gy + (gh * k) / 3); ctx.lineTo(gx + gw, gy + (gh * k) / 3); ctx.stroke(); }
+        const dato = (x) => 0.5 + 0.22 * Math.sin((x + t * 60) * 0.035) + 0.16 * Math.sin((x + t * 60) * 0.09 + 1.3) + 0.08 * Math.sin((x + t * 60) * 0.21);
+        ctx.beginPath();
+        for (let x = 0; x <= gw; x += 4) (x ? ctx.lineTo(gx + x, gy + gh * (1 - dato(x))) : ctx.moveTo(gx + x, gy + gh * (1 - dato(x))));
+        ctx.strokeStyle = 'rgba(230,242,255,0.8)'; ctx.lineWidth = 2; ctx.stroke();
+        ctx.lineTo(gx + gw, gy + gh); ctx.lineTo(gx, gy + gh); ctx.closePath();
+        const ga = ctx.createLinearGradient(0, gy, 0, gy + gh); ga.addColorStop(0, 'rgba(200,222,255,0.28)'); ga.addColorStop(1, 'rgba(200,222,255,0)');
+        ctx.fillStyle = ga; ctx.fill();
+        ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(gx + gw, gy + gh * (1 - dato(gw)), 4, 0, 6.2832); ctx.fill();
+        // Anillo con porciones que cambian (arriba, entre la gráfica y la tarjeta).
+        const cx = w * 0.5; const cy = h * 0.16; const rr = Math.min(h * 0.1, 62);
+        const partes = [0.4 + 0.12 * Math.sin(t * 0.8), 0.25 + 0.08 * Math.sin(t * 1.1 + 1), 0.2 + 0.06 * Math.sin(t * 0.9 + 2)];
+        partes.push(1 - partes.reduce((u, v) => u + v, 0));
+        let ang = -Math.PI / 2 + t * 0.25;
+        partes.forEach((pt, k) => {
+          const fin = ang + pt * 6.2832 - 0.05;
+          ctx.beginPath(); ctx.arc(cx, cy, rr, ang, fin); ctx.strokeStyle = `rgba(${225 - k * 14},${238 - k * 10},255,${0.85 - k * 0.2})`; ctx.lineWidth = 12; ctx.lineCap = 'round'; ctx.stroke();
+          ang += pt * 6.2832;
+        });
+        ctx.lineCap = 'butt';
+      }
       capas.forEach((e, k) => {
         ctx.beginPath(); ctx.moveTo(0, h);
         for (let x = 0; x <= w + 6; x += 6) ctx.lineTo(x, y(k, x));
