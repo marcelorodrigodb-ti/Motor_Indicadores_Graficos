@@ -1,5 +1,8 @@
 # Cambios
 
+## 1.0.50
+- Corrección: «Fondo transparente» no se veía en el estilo corporativo (la tarjeta seguía blanca); ahora es transparente en todos los estilos.
+
 ## 1.0.49
 - Widgets: nuevas opciones «Color del texto», «Color del título» y «Color de fondo» (junto a «Fondo transparente»), con botón para volver al automático.
 

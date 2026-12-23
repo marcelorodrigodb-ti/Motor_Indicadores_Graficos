@@ -1095,3 +1095,6 @@ input.interruptor:disabled { opacity: 0.45; cursor: not-allowed; }
 .globo-ayuda.derecha { transform: translateY(-50%); white-space: nowrap; }
 
 .tarjeta-cabecera h3 { color: var(--color-titulo, inherit); }
+
+/* El fondo transparente debe ganar también en el estilo corporativo y en los demás estilos. */
+.tarjeta.tarjeta-transparente, [data-estilo] .tarjeta.tarjeta-transparente { background: none; border-color: transparent; box-shadow: none; backdrop-filter: none; }
