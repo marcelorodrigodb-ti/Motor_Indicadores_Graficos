@@ -1,5 +1,8 @@
 # Cambios
 
+## 1.0.28
+- Login más cuidado: brillo verde suave detrás de la tarjeta, borde y sombra refinados, campos y botones redondeados, y el fondo con barras finas y redondeadas con un punto luminoso arriba.
+
 ## 1.0.27
 - Login: las barras del fondo son más tenues, más bajas y se mueven despacio (ya no parecen un medidor de volumen).
 

@@ -1026,3 +1026,14 @@ input.interruptor:disabled { opacity: 0.45; cursor: not-allowed; }
 .login-tarjeta .flotante input:focus { border-color: #3fd496; box-shadow: 0 0 0 3px rgba(63, 212, 150, 0.25); }
 .login-tarjeta .flotante input:focus + label, .login-tarjeta .flotante.con-icono:focus-within .campo-icono { color: #7fe0b0; }
 .login-tarjeta .enlace-ayuda { color: #7fe0b0; }
+
+/* Login más agradable: brillo suave tras la tarjeta, borde con degradado y tipografía más ligera */
+.escena { background: radial-gradient(38vmax circle at 50% 46%, rgb(40 150 105 / 0.2), transparent 70%), radial-gradient(70vmax circle at 50% 115%, rgb(25 90 60 / 0.4), transparent 62%), #040605 !important; }
+.escena-centro .login-tarjeta { border-radius: 24px; border: 1px solid rgba(120, 230, 180, 0.2); background: linear-gradient(180deg, rgb(22 30 27 / 0.82), rgb(11 15 13 / 0.86)) !important; backdrop-filter: blur(18px);
+  box-shadow: 0 40px 90px -30px rgba(0, 0, 0, 0.9), 0 0 80px -30px rgba(60, 220, 150, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.07); padding-bottom: 26px; }
+.escena-centro .login-cabecera h1 { font-weight: 700; letter-spacing: -0.02em; }
+.login-tarjeta .flotante input { border-radius: 12px; background: rgba(255, 255, 255, 0.04); border-color: rgba(140, 220, 180, 0.2); }
+.login-tarjeta .btn-primario { border-radius: 12px; background: linear-gradient(135deg, #52dba0, #25a874); box-shadow: 0 12px 26px -12px rgba(50, 220, 150, 0.7); font-weight: 700; }
+.login-tarjeta .btn-primario:hover:not(:disabled) { filter: brightness(1.08); transform: translateY(-1px); }
+.login-tarjeta .btn-publico { border-radius: 12px; background: rgba(255, 255, 255, 0.05); border-color: rgba(140, 220, 180, 0.2); }
+.login-avatar { box-shadow: 0 0 0 6px rgba(63, 212, 150, 0.1), 0 14px 30px -10px rgba(40, 210, 140, 0.7); }
