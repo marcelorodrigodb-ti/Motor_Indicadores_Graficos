@@ -1,5 +1,8 @@
 # Cambios
 
+## 1.0.38
+- Barras con números dentro (apiladas o no): los segmentos muy chicos ya no escriben su número encima de los demás. Nueva opción «Ocultar números de segmentos chicos (% del eje)», 6 % por defecto; el número sigue saliendo al pasar el mouse.
+
 ## 1.0.37
 - Medidor: nuevo estilo «Anillo con zonas de color por fuera» (arco fino con los umbrales y, por dentro, el relleno hasta el valor, con el mínimo y el máximo en los extremos), como en Grafana.
 

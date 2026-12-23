@@ -333,6 +333,9 @@ function cartesiano(widget, datos, x) {
     : ejeCategoria(x, categorias, esLinea);
   const ejeV = ejeNumero(x);
   const relleno = cfg.relleno ?? (tipo === 'area' ? 22 : 0);
+  // Tope del eje (la barra más alta, o la pila más alta): sirve para no escribir números en segmentos demasiado chicos.
+  const tope = Math.max(0, ...(usaTiempo ? [0] : filas.map((fila) => (cfg.apilado ? valores.reduce((s, k) => s + Math.max(0, num(fila[k]) || 0), 0) : Math.max(0, ...valores.map((k) => num(fila[k]) || 0))))));
+  const minimoEt = (cfg.etiquetas_minimo ?? 6) / 100;
   const series = valores.map((v, i) => {
     const col = colorDe(cfg, v, i, x.paleta);
     const datosS = usaTiempo
@@ -340,7 +343,12 @@ function cartesiano(widget, datos, x) {
       : filas.map((fila) => num(fila[v]));
     // Los números pueden ir fuera de la barra, dentro de ella o aparecer solo al pasar el mouse. Los ceros no se escriben.
     const modoEt = cfg.etiquetas_modo || 'fuera';
-    const fmtEt = (p) => { const v = Array.isArray(p.value) ? p.value[1] : p.value; return v === 0 || v === null || v === undefined ? '' : x.f(v); };
+    const fmtEt = (p) => {
+      const v = Array.isArray(p.value) ? p.value[1] : p.value;
+      if (v === 0 || v === null || v === undefined) return '';
+      if (dentro && tope > 0 && Math.abs(v) / tope < minimoEt) return ''; // el segmento es muy chico: el número no cabe
+      return x.f(v);
+    };
     const tamEt = Math.max(9, x.letra - 2);
     const dentro = !esLinea && (modoEt === 'dentro' || (cfg.apilado && modoEt === 'fuera'));
     const etiquetas = cfg.etiquetas
