@@ -65,11 +65,22 @@ export default function Publico() {
   useEffect(() => {
     if (!meta?.acceso) return undefined;
     const idPantalla = Math.random().toString(36).slice(2, 12) + Date.now().toString(36);
-    const avisar = () => { if (!document.hidden) post(`/publico/${token}/latido`, { id: idPantalla }).catch(() => {}); };
+    // Cada aviso trae la «revisión» de la presentación: si cambió (paneles nuevos, orden, tiempos…) se vuelve a leer sola;
+    // si el administrador pidió recargar o el sistema se actualizó, la página se recarga entera.
+    let rev = null; let recarga = null; let version = null;
+    const avisar = () => {
+      if (document.hidden) return;
+      post(`/publico/${token}/latido`, { id: idPantalla }).then((r) => {
+        if (version !== null && r.version !== version) { location.reload(); return; }
+        if (recarga !== null && r.recarga !== recarga) { location.reload(); return; }
+        if (rev !== null && r.rev !== rev) cargarMeta();
+        rev = r.rev; recarga = r.recarga; version = r.version;
+      }).catch(() => {});
+    };
     avisar();
-    const t = setInterval(avisar, 30000);
+    const t = setInterval(avisar, 20000);
     return () => clearInterval(t);
-  }, [meta?.acceso, token]);
+  }, [meta?.acceso, token, cargarMeta]);
   useEffect(() => { if (meta?.nombre) document.title = meta.nombre; }, [meta?.nombre]);
 
   const paneles = meta?.acceso ? meta.paneles : [];

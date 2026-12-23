@@ -59,6 +59,9 @@ export default function Presentaciones() {
   const alternar = (p) => accion(put(`/presentaciones/${p.id}`, {
     nombre: p.nombre, items: p.items.filter((i) => i.nombre !== null).map((i) => ({ panel: i.panel, pestana: i.pestana, ...(i.seg ? { seg: i.seg } : {}) })), segundos: p.segundos, expira: p.expira, activo: !p.activo,
   }));
+  const recargarPantallas = async (p) => {
+    try { await post(`/presentaciones/${p.id}/recargar`); avisar({ titulo: 'Recarga enviada', mensaje: 'Las pantallas abiertas se recargarán en unos 20 segundos.' }); } catch (e) { setError(e.message); }
+  };
   const renovar = async (p) => {
     if (await confirmar({ titulo: 'Renovar enlace', mensaje: `El enlace actual de «${p.nombre}» dejará de funcionar y se creará uno nuevo. ¿Continuar?`, textoOk: 'Renovar' })) accion(post(`/presentaciones/${p.id}/renovar`));
   };
@@ -92,6 +95,7 @@ export default function Presentaciones() {
                       <div className="pn-menu" role="menu" onMouseLeave={() => setMenuId(null)}>
                         <button role="menuitem" onClick={() => { setMenuId(null); setForm(p); }}>Editar</button>
                         <button role="menuitem" onClick={() => { setMenuId(null); copiar(p); }}>Copiar enlace de este equipo</button>
+                        <button role="menuitem" onClick={() => { setMenuId(null); recargarPantallas(p); }}>Recargar las pantallas</button>
                         <button role="menuitem" onClick={() => { setMenuId(null); alternar(p); }}>{p.activo ? 'Ocultar' : 'Activar'}</button>
                         <button role="menuitem" onClick={() => { setMenuId(null); renovar(p); }}>Renovar enlace</button>
                         <button role="menuitem" className="peligro" onClick={() => { setMenuId(null); eliminar(p); }}>Eliminar</button>

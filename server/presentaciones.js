@@ -226,12 +226,18 @@ export async function resumenPublico(f, acceso) {
     const pestana = t?.has(i.pestana) ? i.pestana : [...(t?.keys() || [])][0];
     return { id: i.panel, nombre: nombres.get(i.panel), pestana, pestana_nombre: t?.get(pestana) ?? '', segundos: i.seg ?? f.segundos };
   });
-  return { ...base, segundos: f.segundos, paneles: diapositivas };
+  return { ...base, segundos: f.segundos, paneles: diapositivas, rev: revisionDe(f, diapositivas) };
 }
 
 // Pantallas conectadas ahora: cada pantalla avisa cada ~30 s con un identificador propio; cuenta si avisó en los últimos 75 s.
 const latidos = new Map(); // id de presentación -> Map(id de pantalla -> última hora)
 const VIGENCIA_LATIDO = 75000;
+// «Revisión» de lo que muestra una presentación: si cambia (se suman paneles, cambia el orden, los tiempos, el nombre…)
+// las pantallas abiertas lo notan en su siguiente aviso y se actualizan solas. «recargar» fuerza además una recarga completa.
+const recargas = new Map(); // id de presentación -> hora de la última orden de recarga
+export const ordenarRecarga = (id) => recargas.set(id, Date.now());
+const revisionDe = (f, diapositivas) => crypto.createHash('sha1').update(JSON.stringify([f.nombre, f.segundos, f.activo, f.expira, !!f.clave_hash, diapositivas])).digest('hex').slice(0, 12);
+export const estadoRefresco = async (f) => ({ rev: (await resumenPublico(f, true)).rev, recarga: recargas.get(f.id) || 0 });
 export function latido(f, idPantalla) {
   const id = typeof idPantalla === 'string' ? idPantalla.replace(/[^\w-]/g, '').slice(0, 40) : '';
   if (!id) return;

@@ -137,7 +137,7 @@ export function crearApp() {
     const f = await presentaciones.porToken(req.params.token);
     if (!presentaciones.tieneAcceso(f, req)) throw falla(401, 'Esta presentación pide contraseña.');
     presentaciones.latido(f, req.body?.id);
-    res.json({ ok: true });
+    res.json({ ok: true, ...(await presentaciones.estadoRefresco(f)), version: versionSistema().version });
   }));
   api.get('/publico/:token/paneles/:panel', asincrono(async (req, res) => {
     const f = await presentaciones.porToken(req.params.token);
@@ -197,6 +197,11 @@ export function crearApp() {
   api.put('/presentaciones/:id', exigirAdmin, asincrono(async (req, res) => {
     await presentaciones.actualizar(id(req), req.body || {});
     await auditar(req, 'presentacion_modificada', `id ${id(req)}`);
+    res.json({ ok: true });
+  }));
+  api.post('/presentaciones/:id/recargar', exigirAdmin, asincrono(async (req, res) => {
+    presentaciones.ordenarRecarga(id(req));
+    await auditar(req, 'presentacion_recarga', `id ${id(req)}`);
     res.json({ ok: true });
   }));
   api.post('/presentaciones/:id/renovar', exigirAdmin, asincrono(async (req, res) => {
