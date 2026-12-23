@@ -1,5 +1,8 @@
 # Cambios
 
+## 1.0.37
+- Medidor: nuevo estilo «Anillo con zonas de color por fuera» (arco fino con los umbrales y, por dentro, el relleno hasta el valor, con el mínimo y el máximo en los extremos), como en Grafana.
+
 ## 1.0.36
 - **Letra de cada widget:** nueva opción «Fuente del texto» (moderna, Apple, redondeada, técnica, editorial o compacta) y «Tamaño de letra» ampliado (mínima a gigante). El tamaño también agranda el título de la tarjeta.
 - **Medidor:** nuevo «Estilo del medidor» (relleno de color hasta el valor, o aguja estilo velocímetro con zonas de color) y «Números de la escala» (sin números, solo mínimo y máximo, o completa). Por defecto ya no muestra los números de 10 en 10.

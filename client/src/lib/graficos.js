@@ -577,6 +577,24 @@ function medidor(widget, datos, x) {
   const aguja = cfg.medidor_estilo === 'aguja';
   const escala = cfg.medidor_escala || 'ninguna'; // ninguna | extremos (solo mínimo y máximo) | completa
   const franjas = bandas || [[0.5, '#4fc9a2'], [0.8, '#f0b266'], [1, '#ee8294']];
+  if (cfg.medidor_estilo === 'zonas') {
+    // Arco fino por fuera con las zonas de color (umbrales) y por dentro el relleno hasta el valor, como en Grafana.
+    const etiquetaEje = escala === 'ninguna' ? { show: false } : { show: true, color: x.c.texto, distance: -46, fontSize: Math.max(9, x.letra - 2), formatter: (n) => x.f(n) };
+    return {
+      ...x.base,
+      series: [
+        { type: 'gauge', min, max, startAngle: 210, endAngle: -30, radius: '94%', center: ['50%', '60%'], silent: true, pointer: { show: false }, progress: { show: false },
+          axisLine: { roundCap: false, lineStyle: { width: 5, color: bandas || [[1, x.c.linea]] } }, axisTick: { show: false }, splitLine: { show: false }, axisLabel: { show: false }, detail: { show: false }, data: [{ value: v }] },
+        { type: 'gauge', min, max, startAngle: 210, endAngle: -30, radius: '80%', center: ['50%', '60%'], splitNumber: 1,
+          progress: { show: true, width: 18, roundCap: true, itemStyle: { color: acento } },
+          axisLine: { roundCap: true, lineStyle: { width: 18, color: [[1, x.c.linea]] } },
+          axisTick: { show: false }, splitLine: { show: false }, axisLabel: etiquetaEje, pointer: { show: false }, anchor: { show: false },
+          title: { show: true, offsetCenter: [0, '48%'], color: x.c.texto, fontSize: x.letra },
+          detail: { valueAnimation: true, offsetCenter: [0, '8%'], fontSize: Math.round(30 * x.esc), fontWeight: 700, color: acento, formatter: (n) => x.f(n) },
+          data: [{ value: v, name: valor }] },
+      ],
+    };
+  }
   return {
     ...x.base,
     series: [{

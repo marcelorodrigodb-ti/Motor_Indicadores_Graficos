@@ -284,7 +284,7 @@ export default function EditorPanel({ origenes, inicial, nombreTablero, gruposEx
       op('Datos', 'Agrupar por', columnas ? columnaSel('grupo', columnas, true) : sinColumnas);
     }
     if (tipo === 'medidor') {
-      op('Gráfico', 'Estilo del medidor', sel('medidor_estilo', [['relleno', 'Relleno de color hasta el valor'], ['aguja', 'Aguja estilo velocímetro']], 'relleno'));
+      op('Gráfico', 'Estilo del medidor', sel('medidor_estilo', [['relleno', 'Relleno de color hasta el valor'], ['zonas', 'Anillo con zonas de color por fuera'], ['aguja', 'Aguja estilo velocímetro']], 'relleno'));
       op('Gráfico', 'Números de la escala', sel('medidor_escala', [['ninguna', 'Sin números'], ['extremos', 'Solo mínimo y máximo'], ['completa', 'Escala completa']], 'ninguna'));
     }
     if (tipo === 'combinado') {
