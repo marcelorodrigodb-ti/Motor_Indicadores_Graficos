@@ -52,6 +52,7 @@ export default function ConfiguracionPanel({ panelId, nombre: nombreInicial, ini
   const [color, setColor] = useState('');
   const [icono, setIcono] = useState('');
   const [etiquetas, setEtiquetas] = useState([]);
+  const [filtrosCompleto, setFiltrosCompleto] = useState(false);
   const [etiquetaNueva, setEtiquetaNueva] = useState('');
   const [grupos, setGrupos] = useState([]); // grupos que ya existen, para sugerirlos
   const [general, setGeneral] = useState({ nombre: nombreInicial || '', descripcion: '', actualizar: 1, grupo: '', aspecto: '' });
@@ -70,8 +71,8 @@ export default function ConfiguracionPanel({ panelId, nombre: nombreInicial, ini
       setNombre(a.nombre);
       setDescripcion(a.descripcion);
       setActualizar(a.actualizar_min ?? 1);
-      setGrupo(a.grupo || ''); setColor(a.color || ''); setIcono(a.icono || ''); setEtiquetas(a.etiquetas || []);
-      setGeneral({ nombre: a.nombre, descripcion: a.descripcion, actualizar: a.actualizar_min ?? 1, grupo: a.grupo || '', aspecto: JSON.stringify([a.color || '', a.icono || '', a.etiquetas || []]) });
+      setGrupo(a.grupo || ''); setColor(a.color || ''); setIcono(a.icono || ''); setEtiquetas(a.etiquetas || []); setFiltrosCompleto(a.filtros_completo === true);
+      setGeneral({ nombre: a.nombre, descripcion: a.descripcion, actualizar: a.actualizar_min ?? 1, grupo: a.grupo || '', aspecto: JSON.stringify([a.color || '', a.icono || '', a.etiquetas || [], a.filtros_completo === true]) });
       get('/paneles').then((r) => setGrupos([...new Set(r.paneles.map((p) => p.grupo).filter(Boolean))].sort((x, y) => x.localeCompare(y, 'es')))).catch(() => {});
       setCargando(false);
     }).catch((err) => { if (vivo) { setError(err.message); setCargando(false); } });
@@ -89,7 +90,7 @@ export default function ConfiguracionPanel({ panelId, nombre: nombreInicial, ini
   const resumen = resumenDe(filas);
 
   const sucioPermisos = !cargando && !!info && firma(visibilidad, elegidos) !== guardados;
-  const sucioGeneral = !cargando && !!info && (nombre !== general.nombre || descripcion !== general.descripcion || actualizar !== general.actualizar || grupo.trim() !== general.grupo || JSON.stringify([color, icono, etiquetas]) !== general.aspecto);
+  const sucioGeneral = !cargando && !!info && (nombre !== general.nombre || descripcion !== general.descripcion || actualizar !== general.actualizar || grupo.trim() !== general.grupo || JSON.stringify([color, icono, etiquetas, filtrosCompleto]) !== general.aspecto);
 
   const poner = (id, nivel) => { setAviso(''); setElegidos((e) => { const n = { ...e }; if (nivel) n[id] = nivel; else delete n[id]; return n; }); };
   const cambiarVisibilidad = (v) => { setAviso(''); setVisibilidad(v); };
@@ -109,11 +110,11 @@ export default function ConfiguracionPanel({ panelId, nombre: nombreInicial, ini
     const d = descripcion.trim();
     setGuardando(true); setError(''); setAviso('');
     try {
-      await patch(`/paneles/${panelId}`, { nombre: n, descripcion: d, actualizar_min: actualizar, grupo: grupo.trim(), color, icono, etiquetas });
+      await patch(`/paneles/${panelId}`, { nombre: n, descripcion: d, actualizar_min: actualizar, grupo: grupo.trim(), color, icono, etiquetas, filtros_completo: filtrosCompleto });
       setNombre(n); setDescripcion(d); setGrupo(grupo.trim());
       setGeneral({ nombre: n, descripcion: d, actualizar, grupo: grupo.trim(), aspecto: JSON.stringify([color, icono, etiquetas]) });
       setInfo((i) => ({ ...i, modificado: new Date().toISOString().slice(0, 19).replace('T', ' ') })); // misma hora (UTC) que guarda el servidor
-      onCambio?.({ nombre: n, descripcion: d, actualizar_min: actualizar, grupo: grupo.trim(), color, icono, etiquetas });
+      onCambio?.({ nombre: n, descripcion: d, actualizar_min: actualizar, grupo: grupo.trim(), color, icono, etiquetas, filtros_completo: filtrosCompleto });
       setAviso('Datos guardados.');
     } catch (e) { setError(e.message); } finally { setGuardando(false); }
   }
@@ -212,6 +213,10 @@ export default function ConfiguracionPanel({ panelId, nombre: nombreInicial, ini
           <input list="grupos-paneles" value={grupo} maxLength={40} placeholder="Ej.: Producción, Calidad, TI (vacío = sin grupo)" onChange={(e) => { setAviso(''); setGrupo(e.target.value); }} />
           <datalist id="grupos-paneles">{[...new Set([...grupos, "Producción", "Stock", "Calidad", "Personal", "Otros"])].map((g) => <option key={g} value={g} />)}</datalist>
           <small className="ayuda">En la lista de Paneles, los tableros se ordenan por sectores según su grupo.</small>
+        </label>
+        <label className="cfg-fila">
+          <input type="checkbox" checked={filtrosCompleto} onChange={(e) => { setAviso(''); setFiltrosCompleto(e.target.checked); }} /> Filtros e historial en tamaño completo
+          <small className="ayuda">La barra del historial y de los filtros ocupa todo el ancho, con controles más grandes.</small>
         </label>
         <div className="cfg-bloque cfg-aspecto">
           <span className="cfg-etiqueta">Color</span>

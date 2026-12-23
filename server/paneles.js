@@ -359,7 +359,7 @@ export function limpiarAjustes(a) {
       defecto: Array.isArray(v.defecto) ? v.defecto.filter((d) => typeof d === 'string').slice(0, 50) : 'todos',
     };
   });
-  return { rejilla: 2, rango: Object.hasOwn(RANGOS, x.rango) ? x.rango : RANGO_INICIAL, variables, actualizar_min: ACTUALIZACIONES.includes(x.actualizar_min) ? x.actualizar_min : 1, grupo: texto(x.grupo, 40),
+  return { rejilla: 2, filtros_completo: x.filtros_completo === true, rango: Object.hasOwn(RANGOS, x.rango) ? x.rango : RANGO_INICIAL, variables, actualizar_min: ACTUALIZACIONES.includes(x.actualizar_min) ? x.actualizar_min : 1, grupo: texto(x.grupo, 40),
     color: COLORES_PANEL.includes(x.color) ? x.color : '', icono: ICONOS_PANEL.includes(x.icono) ? x.icono : '',
     etiquetas: Array.isArray(x.etiquetas) ? [...new Set(x.etiquetas.map((e) => texto(e, 20)).filter(Boolean))].slice(0, 5) : [] };
 }
@@ -382,7 +382,7 @@ export async function guardar(id, { nombre, descripcion, widgets, pestanas: pest
   // Sin «ajustes» (cliente antiguo) se conservan los que ya tiene el panel.
   // La frecuencia de actualización solo se cambia en la configuración del tablero (propietario o administrador), nunca al editar.
   const actuales = (await obtener(id, q)).ajustes;
-  const ajustes = ajustesEntrada === undefined ? actuales : { ...limpiarAjustes(ajustesEntrada), actualizar_min: actuales.actualizar_min, grupo: actuales.grupo, color: actuales.color, icono: actuales.icono, etiquetas: actuales.etiquetas };
+  const ajustes = ajustesEntrada === undefined ? actuales : { ...limpiarAjustes(ajustesEntrada), actualizar_min: actuales.actualizar_min, filtros_completo: actuales.filtros_completo, grupo: actuales.grupo, color: actuales.color, icono: actuales.icono, etiquetas: actuales.etiquetas };
   const r = await q.ejecutar(`update paneles set nombre = $1, descripcion = $2, widgets = $3, pestanas = $4, ajustes = $5, version = version + 1, modificado = ahora_utc()
     where id = $6 and version = $7`, [n, texto(descripcion, 300), JSON.stringify(limpiarWidgets(widgets, pestanas)), JSON.stringify(pestanas), JSON.stringify(ajustes), aId(id), version]);
   if (!r.cambios) {
@@ -408,7 +408,7 @@ export async function acceso(id) {
 
 // Nombre y descripción del tablero sin pasar por el editor. No cambia la versión: no interrumpe a quien lo esté editando.
 // Devuelve un texto corto con lo que cambió, para la auditoría.
-export async function configurar(id, { nombre, descripcion, actualizar_min, grupo, color, icono, etiquetas } = {}) {
+export async function configurar(id, { nombre, descripcion, actualizar_min, grupo, color, icono, etiquetas, filtros_completo } = {}) {
   const actual = await db.una('select nombre, descripcion, ajustes from paneles where id = $1', [aId(id)]);
   if (!actual) throw falla(404, 'El panel no existe.');
   if (nombre !== undefined && typeof nombre !== 'string') throw falla(400, 'El nombre no es válido.');
@@ -425,9 +425,10 @@ export async function configurar(id, { nombre, descripcion, actualizar_min, grup
   const c = color === undefined ? ajustes.color : lim.color;
   const ic = icono === undefined ? ajustes.icono : lim.icono;
   const et = etiquetas === undefined ? ajustes.etiquetas : lim.etiquetas;
+  const fc = filtros_completo === undefined ? ajustes.filtros_completo === true : filtros_completo === true;
   const mismoAspecto = c === ajustes.color && ic === ajustes.icono && JSON.stringify(et) === JSON.stringify(ajustes.etiquetas);
-  if (n === actual.nombre && d === actual.descripcion && m === ajustes.actualizar_min && g === ajustes.grupo && mismoAspecto) return 'sin cambios';
-  await db.ejecutar('update paneles set nombre = $1, descripcion = $2, ajustes = $3, modificado = ahora_utc() where id = $4', [n, d, JSON.stringify({ ...ajustes, actualizar_min: m, grupo: g, color: c, icono: ic, etiquetas: et }), aId(id)]);
+  if (n === actual.nombre && d === actual.descripcion && m === ajustes.actualizar_min && g === ajustes.grupo && fc === (ajustes.filtros_completo === true) && mismoAspecto) return 'sin cambios';
+  await db.ejecutar('update paneles set nombre = $1, descripcion = $2, ajustes = $3, modificado = ahora_utc() where id = $4', [n, d, JSON.stringify({ ...ajustes, actualizar_min: m, filtros_completo: fc, grupo: g, color: c, icono: ic, etiquetas: et }), aId(id)]);
   return [n !== actual.nombre && 'nombre', d !== actual.descripcion && 'descripción', !mismoAspecto && 'aspecto', g !== ajustes.grupo && `grupo «${g || 'ninguno'}»`, m !== ajustes.actualizar_min && `actualización ${m ? `cada ${m} min` : 'manual'}`].filter(Boolean).join(' y ');
 }
 

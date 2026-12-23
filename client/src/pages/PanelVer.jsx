@@ -241,7 +241,7 @@ export default function PanelVer() {
 
   const barraFiltros = (
     <BarraFiltros filtros={filtros} porDefecto={panel.ajustes.rango} variables={variables} onRango={cambiarRango} onVariable={cambiarVariable}
-      onLimpiar={() => aplicarFiltros({})} hayCambios={!!textoFiltros(filtros)} compacta />
+      onLimpiar={() => aplicarFiltros({})} hayCambios={!!textoFiltros(filtros)} completa={panel.ajustes.filtros_completo === true} />
   );
   if (formulario) {
     return (
@@ -318,7 +318,7 @@ export default function PanelVer() {
         )} />
       {configurando && (
         <ConfiguracionPanel panelId={panel.id} nombre={panel.nombre} onCerrar={() => setConfigurando(false)}
-          onCambio={({ nombre, descripcion, actualizar_min, grupo, color, icono, etiquetas }) => setPanel((p) => ({ ...p, nombre, descripcion, ajustes: { ...p.ajustes, actualizar_min, grupo, color, icono, etiquetas } }))} />
+          onCambio={({ nombre, descripcion, actualizar_min, grupo, color, icono, etiquetas, filtros_completo }) => setPanel((p) => ({ ...p, nombre, descripcion, ajustes: { ...p.ajustes, actualizar_min, filtros_completo, grupo, color, icono, etiquetas } }))} />
       )}
       {editorFiltros && (
         <EditorVariables ajustes={panel.ajustes} origenes={origenes} onCancelar={() => setEditorFiltros(false)}

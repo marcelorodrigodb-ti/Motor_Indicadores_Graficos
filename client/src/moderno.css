@@ -1098,3 +1098,9 @@ input.interruptor:disabled { opacity: 0.45; cursor: not-allowed; }
 
 /* El fondo transparente debe ganar también en el estilo corporativo y en los demás estilos. */
 .tarjeta.tarjeta-transparente, [data-estilo] .tarjeta.tarjeta-transparente { background: none; border-color: transparent; box-shadow: none; backdrop-filter: none; }
+
+/* Filtros e historial en tamaño completo (opción de la configuración del panel). */
+.barra-filtros-completa { width: 100%; gap: 14px 18px; padding: 12px 14px; background: var(--superficie); border: 1px solid var(--borde); border-radius: var(--radio); }
+.barra-filtros-completa .desplegable-boton, .barra-filtros-completa .variable select, .barra-filtros-completa .btn { min-height: 44px; padding: 10px 16px; font-size: 1.02rem; }
+.barra-filtros-completa .variable { flex: 1 1 220px; font-size: 1rem; }
+.barra-filtros-completa .variable span { font-size: 0.85rem; }

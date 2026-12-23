@@ -86,9 +86,9 @@ function SelectorVariable({ variable, filtros, onCambiar }) {
   );
 }
 
-export default function BarraFiltros({ filtros, porDefecto, variables, onRango, onVariable, onLimpiar, hayCambios }) {
+export default function BarraFiltros({ filtros, porDefecto, variables, onRango, onVariable, onLimpiar, hayCambios, completa }) {
   return (
-    <div className="barra-filtros" role="group" aria-label="Filtros del tablero">
+    <div className={`barra-filtros${completa ? ' barra-filtros-completa' : ''}`} role="group" aria-label="Filtros del tablero">
       <SelectorTiempo filtros={filtros} porDefecto={porDefecto} onCambiar={onRango} />
       {variables.map((v) => <SelectorVariable key={v.nombre} variable={v} filtros={filtros} onCambiar={onVariable} />)}
       {hayCambios && <button type="button" className="btn btn-secundario btn-chico" onClick={onLimpiar}>Limpiar filtros</button>}

@@ -1,5 +1,8 @@
 # Cambios
 
+## 1.0.51
+- Configuración del panel: nueva opción «Filtros e historial en tamaño completo» (barra a todo el ancho con controles más grandes).
+
 ## 1.0.50
 - Corrección: «Fondo transparente» no se veía en el estilo corporativo (la tarjeta seguía blanca); ahora es transparente en todos los estilos.
 
