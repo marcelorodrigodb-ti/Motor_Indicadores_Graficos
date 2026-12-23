@@ -994,3 +994,23 @@ input.interruptor:disabled { opacity: 0.45; cursor: not-allowed; }
 /* Fondo fijo del login (azul sereno, igual de día y de noche) */
 .escena { --luz: 0 !important; --vidrio: rgb(38 58 104 / 0.62) !important; --vidrio-borde: rgb(170 195 245 / 0.3) !important; --campo: rgb(24 40 78 / 0.7) !important; --borde: rgb(150 178 235 / 0.32) !important; --borde-hover: rgb(170 195 245 / 0.55) !important; --superficie-2: rgb(255 255 255 / 0.07) !important; --hover: rgb(255 255 255 / 0.11) !important; --texto: #eef3fc !important; --suave: #b4c3e0 !important;
   background: radial-gradient(60vmax circle at 18% 28%, rgb(111 140 235 / 0.42), transparent 62%), radial-gradient(70vmax circle at 90% 95%, rgb(52 120 190 / 0.5), transparent 60%), linear-gradient(135deg, #1b2556, #263c78 55%, #2b5a94) !important; }
+
+/* Ajustes del login: más contraste y todo centrado en la altura */
+.escena { padding-top: 0; padding-bottom: 0; align-items: center; }
+.escena-centro { min-height: 100vh; align-content: center; padding: 0; }
+.escena-dividida { align-items: center; }
+.escena-dividida .login-envoltorio { margin-top: 0; align-self: center; }
+.login-izq { gap: 24px; padding-left: 4px; }
+.login-izq h2 { text-shadow: 0 6px 30px rgba(10, 20, 60, 0.45); }
+.login-secciones button { background: rgba(255, 255, 255, 0.14); border-color: rgba(200, 220, 255, 0.4); color: #fff; }
+.login-secciones button.activa { color: #223c78; }
+.login-seccion-texto { background: rgba(20, 36, 90, 0.42); border-color: rgba(200, 220, 255, 0.34); animation: login-texto 0.25s ease-out both; min-height: 122px; }
+.login-seccion-texto h3 { color: #fff; }
+.login-seccion-texto p { color: #eaf1ff; }
+@keyframes login-texto { from { opacity: 0.2; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+/* Paleta del login más cercana a la referencia: violeta arriba a la izquierda, azul intenso y celeste abajo a la derecha */
+.escena { --vidrio: rgb(70 100 190 / 0.5) !important; --vidrio-borde: rgb(190 210 255 / 0.38) !important; --campo: rgb(18 30 95 / 0.55) !important;
+  background: radial-gradient(55vmax circle at 14% 22%, rgb(120 110 245 / 0.75), transparent 62%), radial-gradient(60vmax circle at 96% 100%, rgb(20 170 235 / 0.85), transparent 62%), radial-gradient(50vmax circle at 55% 70%, rgb(30 60 170 / 0.5), transparent 70%), linear-gradient(135deg, #3a3fb8 0%, #2a3a9c 45%, #1f64c0 100%) !important; }
+.login-seccion-texto { background: rgba(60, 70, 190, 0.38); }
+.login-avatar { background: linear-gradient(145deg, #5aa0ff, #2f6fe0); }

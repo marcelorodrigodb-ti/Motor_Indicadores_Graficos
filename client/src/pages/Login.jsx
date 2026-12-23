@@ -35,6 +35,9 @@ function Constelacion() {
     const c = lienzo.current;
     const ctx = c.getContext('2d');
     let w = 0; let h = 0; let raf; let puntos = [];
+    const raton = { x: -9999, y: -9999 };
+    const mover = (e) => { const r = c.getBoundingClientRect(); raton.x = e.clientX - r.left; raton.y = e.clientY - r.top; };
+    const salir = () => { raton.x = -9999; raton.y = -9999; };
     const medir = () => {
       const r = c.parentElement.getBoundingClientRect();
       const d = Math.min(window.devicePixelRatio || 1, 2);
@@ -44,12 +47,21 @@ function Constelacion() {
     };
     const dibujar = () => {
       ctx.clearRect(0, 0, w, h);
-      for (const p of puntos) { p.x += p.vx; p.y += p.vy; if (p.x < 0 || p.x > w) p.vx *= -1; if (p.y < 0 || p.y > h) p.vy *= -1; }
+      for (const p of puntos) {
+        p.x += p.vx; p.y += p.vy; if (p.x < 0 || p.x > w) p.vx *= -1; if (p.y < 0 || p.y > h) p.vy *= -1;
+        // Los puntos cercanos al cursor se acercan a él.
+        const dx = raton.x - p.x; const dy = raton.y - p.y; const dm = Math.hypot(dx, dy);
+        if (dm < 190 && dm > 40) { p.x += (dx / dm) * 1.1; p.y += (dy / dm) * 1.1; }
+      }
       for (let i = 0; i < puntos.length; i++) {
         for (let j = i + 1; j < puntos.length; j++) {
           const a = puntos[i]; const b = puntos[j]; const d = Math.hypot(a.x - b.x, a.y - b.y);
           if (d < 130) { ctx.strokeStyle = `rgba(190,210,255,${(1 - d / 130) * 0.22})`; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); }
         }
+      }
+      for (const p of puntos) {
+        const d = Math.hypot(raton.x - p.x, raton.y - p.y);
+        if (d < 190) { ctx.strokeStyle = `rgba(215,230,255,${(1 - d / 190) * 0.6})`; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(raton.x, raton.y); ctx.stroke(); }
       }
       ctx.fillStyle = 'rgba(220,232,255,0.7)';
       for (const p of puntos) { ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.2832); ctx.fill(); }
@@ -57,7 +69,9 @@ function Constelacion() {
     };
     medir(); dibujar();
     window.addEventListener('resize', medir);
-    return () => { cancelAnimationFrame(raf); window.removeEventListener('resize', medir); };
+    window.addEventListener('mousemove', mover);
+    document.addEventListener('mouseleave', salir);
+    return () => { cancelAnimationFrame(raf); window.removeEventListener('resize', medir); window.removeEventListener('mousemove', mover); document.removeEventListener('mouseleave', salir); };
   }, []);
   return <canvas ref={lienzo} className="constelacion" aria-hidden="true" />;
 }

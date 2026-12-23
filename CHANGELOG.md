@@ -1,5 +1,9 @@
 # Cambios
 
+## 1.0.23
+- Login: colores más cercanos a la referencia (violeta arriba a la izquierda, azul intenso y celeste abajo a la derecha), mejor contraste en el recuadro de descripción y todo centrado en la altura.
+- Los puntos del fondo se acercan al mouse y se unen a él con líneas.
+
 ## 1.0.22
 - Login rediseñado en dos mitades: a la izquierda el título y las secciones del sistema (Paneles, Presentaciones, Orígenes, Alertas, que cambian solas), a la derecha la tarjeta de acceso con icono de usuario.
 - Fondo azul fijo con puntos unidos por líneas en movimiento (constelación), igual de día y de noche.
