@@ -1,5 +1,8 @@
 # Cambios
 
+## 1.0.62
+- Presentaciones públicas: la etiqueta «activa» lleva un círculo verde, igual que el de pantallas conectadas.
+
 ## 1.0.61
 - Presentaciones públicas: el estado «activa» se ve en verde y cada tarjeta indica cuántas pantallas la tienen abierta ahora (cada pantalla avisa cada 30 s; se cuenta si avisó en el último minuto y medio). La lista se actualiza sola cada 20 s.
 

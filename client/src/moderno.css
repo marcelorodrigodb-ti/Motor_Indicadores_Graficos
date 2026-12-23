@@ -1150,3 +1150,5 @@ input.interruptor:disabled { opacity: 0.45; cursor: not-allowed; }
 .pantalla-conectadas.hay .punto-vivo { background: #22b573; opacity: 1; box-shadow: 0 0 0 0 rgba(34, 181, 115, .6); animation: pulso-vivo 2s infinite; }
 @keyframes pulso-vivo { 70% { box-shadow: 0 0 0 7px rgba(34, 181, 115, 0); } 100% { box-shadow: 0 0 0 0 rgba(34, 181, 115, 0); } }
 @media (prefers-reduced-motion: reduce) { .pantalla-conectadas.hay .punto-vivo { animation: none; } }
+.etiqueta.etiqueta-viva { display: inline-flex; align-items: center; gap: 6px; }
+.etiqueta.etiqueta-viva::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: #22b573; flex-shrink: 0; }
