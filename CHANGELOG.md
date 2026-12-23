@@ -1,5 +1,8 @@
 # Cambios
 
+## 1.0.42
+- Diseño del panel: se quitan las líneas horizontales de fondo del modo edición; los widgets siguen encajando en la rejilla fina.
+
 ## 1.0.41
 - Reloj: nueva opción «Incluir número de semana» (semana ISO, según la zona horaria elegida).
 
