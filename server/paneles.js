@@ -172,7 +172,7 @@ export const listar = async (usuario) => (await db.todas(`select p.id, p.nombre,
   const primera = p.pestanas[0].id;
   return [{
     id: p.id, nombre: p.nombre, descripcion: p.descripcion, modificado: p.modificado,
-    n_widgets: p.widgets.length, n_pestanas: p.pestanas.length, n_variables: p.ajustes.variables.length, grupo: p.ajustes.grupo,
+    n_widgets: p.widgets.length, n_pestanas: p.pestanas.length, n_variables: p.ajustes.variables.length, grupo: p.ajustes.grupo, color: p.ajustes.color, icono: p.ajustes.icono, etiquetas: p.ajustes.etiquetas,
     miniatura: p.widgets.filter((w) => w.pestana === primera).map((w) => ({ tipo: w.tipo, x: w.pos.x, y: w.pos.y, w: w.pos.w, h: w.pos.h })),
     mi_nivel, visibilidad: f.visibilidad, propietario: f.propietario || '', n_compartidos: f.n_compartidos,
   }];
@@ -270,6 +270,8 @@ const NOMBRE_VARIABLE = /^[a-z_][a-z0-9_]{0,30}$/;
 // Cada cuántos minutos el servidor vuelve a leer los datos del tablero. Es una sola lectura para todas las personas.
 export const ACTUALIZACIONES = [1, 2, 5, 10, 15, 30, 60];
 
+export const COLORES_PANEL = ['azul', 'violeta', 'verde', 'naranja', 'turquesa', 'rojo', 'rosa', 'dorado'];
+export const ICONOS_PANEL = ['tablero', 'barras', 'linea', 'torta', 'caja', 'camion', 'personas', 'fabrica', 'escudo', 'termometro', 'carpeta', 'dinero', 'reloj', 'globo', 'engranaje', 'hoja'];
 export function limpiarAjustes(a) {
   const x = a && typeof a === 'object' && !Array.isArray(a) ? a : {};
   const entrada = Array.isArray(x.variables) ? x.variables : [];
@@ -293,7 +295,9 @@ export function limpiarAjustes(a) {
       defecto: Array.isArray(v.defecto) ? v.defecto.filter((d) => typeof d === 'string').slice(0, 50) : 'todos',
     };
   });
-  return { rango: Object.hasOwn(RANGOS, x.rango) ? x.rango : RANGO_INICIAL, variables, actualizar_min: ACTUALIZACIONES.includes(x.actualizar_min) ? x.actualizar_min : 1, grupo: texto(x.grupo, 40) };
+  return { rango: Object.hasOwn(RANGOS, x.rango) ? x.rango : RANGO_INICIAL, variables, actualizar_min: ACTUALIZACIONES.includes(x.actualizar_min) ? x.actualizar_min : 1, grupo: texto(x.grupo, 40),
+    color: COLORES_PANEL.includes(x.color) ? x.color : '', icono: ICONOS_PANEL.includes(x.icono) ? x.icono : '',
+    etiquetas: Array.isArray(x.etiquetas) ? [...new Set(x.etiquetas.map((e) => texto(e, 20)).filter(Boolean))].slice(0, 5) : [] };
 }
 
 export async function crear({ nombre, descripcion }, usuarioId, q = db) {
@@ -314,7 +318,7 @@ export async function guardar(id, { nombre, descripcion, widgets, pestanas: pest
   // Sin «ajustes» (cliente antiguo) se conservan los que ya tiene el panel.
   // La frecuencia de actualización solo se cambia en la configuración del tablero (propietario o administrador), nunca al editar.
   const actuales = (await obtener(id, q)).ajustes;
-  const ajustes = ajustesEntrada === undefined ? actuales : { ...limpiarAjustes(ajustesEntrada), actualizar_min: actuales.actualizar_min, grupo: actuales.grupo };
+  const ajustes = ajustesEntrada === undefined ? actuales : { ...limpiarAjustes(ajustesEntrada), actualizar_min: actuales.actualizar_min, grupo: actuales.grupo, color: actuales.color, icono: actuales.icono, etiquetas: actuales.etiquetas };
   const r = await q.ejecutar(`update paneles set nombre = $1, descripcion = $2, widgets = $3, pestanas = $4, ajustes = $5, version = version + 1, modificado = ahora_utc()
     where id = $6 and version = $7`, [n, texto(descripcion, 300), JSON.stringify(limpiarWidgets(widgets, pestanas)), JSON.stringify(pestanas), JSON.stringify(ajustes), aId(id), version]);
   if (!r.cambios) {
@@ -334,13 +338,13 @@ export async function acceso(id) {
   return {
     visibilidad: f.visibilidad, propietario_id: f.creado_por, propietario: f.propietario || '', usuarios,
     nombre: f.nombre, descripcion: f.descripcion, creado: f.creado, modificado: f.modificado,
-    n_widgets: p.widgets.length, n_pestanas: p.pestanas.length, n_variables: p.ajustes.variables.length, actualizar_min: p.ajustes.actualizar_min, grupo: p.ajustes.grupo,
+    n_widgets: p.widgets.length, n_pestanas: p.pestanas.length, n_variables: p.ajustes.variables.length, actualizar_min: p.ajustes.actualizar_min, grupo: p.ajustes.grupo, color: p.ajustes.color, icono: p.ajustes.icono, etiquetas: p.ajustes.etiquetas,
   };
 }
 
 // Nombre y descripción del tablero sin pasar por el editor. No cambia la versión: no interrumpe a quien lo esté editando.
 // Devuelve un texto corto con lo que cambió, para la auditoría.
-export async function configurar(id, { nombre, descripcion, actualizar_min, grupo } = {}) {
+export async function configurar(id, { nombre, descripcion, actualizar_min, grupo, color, icono, etiquetas } = {}) {
   const actual = await db.una('select nombre, descripcion, ajustes from paneles where id = $1', [aId(id)]);
   if (!actual) throw falla(404, 'El panel no existe.');
   if (nombre !== undefined && typeof nombre !== 'string') throw falla(400, 'El nombre no es válido.');
@@ -353,9 +357,14 @@ export async function configurar(id, { nombre, descripcion, actualizar_min, grup
   if (grupo !== undefined && typeof grupo !== 'string') throw falla(400, 'El grupo no es válido.');
   const m = actualizar_min === undefined ? ajustes.actualizar_min : actualizar_min;
   const g = grupo === undefined ? ajustes.grupo : texto(grupo, 40);
-  if (n === actual.nombre && d === actual.descripcion && m === ajustes.actualizar_min && g === ajustes.grupo) return 'sin cambios';
-  await db.ejecutar('update paneles set nombre = $1, descripcion = $2, ajustes = $3, modificado = ahora_utc() where id = $4', [n, d, JSON.stringify({ ...ajustes, actualizar_min: m, grupo: g }), aId(id)]);
-  return [n !== actual.nombre && 'nombre', d !== actual.descripcion && 'descripción', g !== ajustes.grupo && `grupo «${g || 'ninguno'}»`, m !== ajustes.actualizar_min && `actualización ${m ? `cada ${m} min` : 'manual'}`].filter(Boolean).join(' y ');
+  const lim = limpiarAjustes({ color, icono, etiquetas });
+  const c = color === undefined ? ajustes.color : lim.color;
+  const ic = icono === undefined ? ajustes.icono : lim.icono;
+  const et = etiquetas === undefined ? ajustes.etiquetas : lim.etiquetas;
+  const mismoAspecto = c === ajustes.color && ic === ajustes.icono && JSON.stringify(et) === JSON.stringify(ajustes.etiquetas);
+  if (n === actual.nombre && d === actual.descripcion && m === ajustes.actualizar_min && g === ajustes.grupo && mismoAspecto) return 'sin cambios';
+  await db.ejecutar('update paneles set nombre = $1, descripcion = $2, ajustes = $3, modificado = ahora_utc() where id = $4', [n, d, JSON.stringify({ ...ajustes, actualizar_min: m, grupo: g, color: c, icono: ic, etiquetas: et }), aId(id)]);
+  return [n !== actual.nombre && 'nombre', d !== actual.descripcion && 'descripción', !mismoAspecto && 'aspecto', g !== ajustes.grupo && `grupo «${g || 'ninguno'}»`, m !== ajustes.actualizar_min && `actualización ${m ? `cada ${m} min` : 'manual'}`].filter(Boolean).join(' y ');
 }
 
 // Reemplaza la visibilidad y la lista de personas con acceso. Devuelve un texto corto para la auditoría.

@@ -285,7 +285,7 @@ export default function PanelVer() {
         )} />
       {configurando && (
         <ConfiguracionPanel panelId={panel.id} nombre={panel.nombre} onCerrar={() => setConfigurando(false)}
-          onCambio={({ nombre, descripcion, actualizar_min, grupo }) => setPanel((p) => ({ ...p, nombre, descripcion, ajustes: { ...p.ajustes, actualizar_min, grupo } }))} />
+          onCambio={({ nombre, descripcion, actualizar_min, grupo, color, icono, etiquetas }) => setPanel((p) => ({ ...p, nombre, descripcion, ajustes: { ...p.ajustes, actualizar_min, grupo, color, icono, etiquetas } }))} />
       )}
       {editorFiltros && (
         <EditorVariables ajustes={panel.ajustes} origenes={origenes} onCancelar={() => setEditorFiltros(false)}

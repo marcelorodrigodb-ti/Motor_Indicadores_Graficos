@@ -6,6 +6,7 @@ import Miniatura from '../components/Miniatura.jsx';
 import ImportarTablero from '../components/ImportarTablero.jsx';
 import ConfiguracionPanel, { IconoConfig } from '../components/ConfiguracionPanel.jsx';
 import Selector from '../components/Selector.jsx';
+import { colorDe, IconoPanel } from '../lib/aspectoPanel.jsx';
 import { confirmar } from '../components/Dialogos.jsx';
 
 const ORDENES = {
@@ -116,16 +117,15 @@ export default function Paneles() {
 
   const alcance = (p) => (p.visibilidad === 'lectura' ? 'Público' : p.visibilidad === 'edicion' ? 'Público' : p.n_compartidos > 0 ? `Compartido (${p.n_compartidos})` : 'Privado');
   const saludo = () => { const h = new Date().getHours(); return h < 12 ? 'Buenos días' : h < 20 ? 'Buenas tardes' : 'Buenas noches'; };
-  const COLORES = ['#7c5cdb', '#3b6fd8', '#2f9e6b', '#e5890a', '#1fa3b8', '#d6455d'];
 
   const tarjeta = (p) => {
-    const color = COLORES[p.id % COLORES.length];
+    const color = colorDe(p);
     const gestiona = puedeEditar && p.mi_nivel !== 'ver';
     return (
       <article key={p.id} className={`pn-tarjeta pn-${vista}`} style={{ '--pn': color }}>
         {vista === 'previa' && <Link to={`/paneles/${p.id}`} tabIndex={-1} aria-hidden="true"><Miniatura bloques={p.miniatura} titulo={p.nombre} /></Link>}
         <div className="pn-cabeza">
-          <span className="pn-icono" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5" /><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5" /><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5" /><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5" /></svg></span>
+          <span className="pn-icono" aria-hidden="true"><IconoPanel nombre={p.icono} /></span>
           <button type="button" className={`pn-fav${favoritos.has(p.id) ? ' activa' : ''}`} onClick={() => alternarFav(p.id)} aria-pressed={favoritos.has(p.id)} aria-label={favoritos.has(p.id) ? `Quitar ${p.nombre} de favoritos` : `Marcar ${p.nombre} como favorito`} title="Favorito">{favoritos.has(p.id) ? '★' : '☆'}</button>
         </div>
         <div className="pn-texto">
@@ -137,6 +137,7 @@ export default function Paneles() {
             <span className={`pn-chip ${esPublico(p) ? 'pn-publico' : ''}`}>{alcance(p)}</span>
             <span className="pn-chip pn-rol">{p.mi_nivel === 'ver' ? 'Lectura' : 'Editor'}</span>
             {p.grupo && <span className="pn-chip pn-grupo">{p.grupo}</span>}
+            {(p.etiquetas || []).map((t) => <span key={t} className="pn-chip pn-etiqueta">{t}</span>)}
             {p.propietario && p.propietario !== usuario.usuario && <span className="pn-chip">de {p.propietario}</span>}
           </div>
           <div className="pn-acciones">

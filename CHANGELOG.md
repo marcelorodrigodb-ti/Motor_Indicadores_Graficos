@@ -1,5 +1,9 @@
 # Cambios
 
+## 1.0.13
+- Cada panel puede tener **color, icono y etiquetas** propios (Configuración > General). Se ven en su tarjeta de la lista de Paneles.
+- La portada de Paneles es más pequeña.
+
 ## 1.0.12
 - **Paneles rediseñado:** portada con saludo, buscador, filtros (Todos, Favoritos, Públicos, Privados, Puedo editar), grupos, tarjetas con franja de color, estrella de favorito y «Abrir →». Tres formas de verlos: tarjetas, con vista previa y lista. Las acciones (Configuración, Mover a un grupo, Duplicar, Exportar, Eliminar) están en el menú «⋯». Los favoritos se guardan en cada navegador.
 

@@ -878,3 +878,26 @@ input.interruptor:disabled { opacity: 0.45; cursor: not-allowed; }
 .pn-lista-lista .pn-texto p { min-height: 0; -webkit-line-clamp: 1; line-clamp: 1; }
 .pn-lista-lista .pn-pie { flex: 1 1 320px; border-top: 0; padding: 10px 18px; justify-content: flex-end; }
 .pn-lista-lista .mover-grupo { flex-basis: 100%; }
+
+/* Portada más compacta */
+.pn-hero { padding: 14px 24px; margin-bottom: 16px; border-radius: 14px; }
+.pn-hero h1 { font-size: 1.12rem; margin: 1px 0 2px; }
+.pn-saludo { font-size: 0.7rem; }
+.pn-sub { font-size: 0.8rem; }
+.pn-boton-claro { padding: 8px 16px; font-size: 0.84rem; }
+/* Aspecto del panel (Configuración) */
+.cfg-aspecto { display: flex; flex-direction: column; gap: 8px; }
+.cfg-etiqueta { font-size: 0.82rem; font-weight: 600; }
+.cfg-colores, .cfg-iconos, .cfg-chips { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.cfg-color { all: unset; box-sizing: border-box; cursor: pointer; width: 26px; height: 26px; border-radius: 50%; border: 2px solid transparent; box-shadow: 0 0 0 1px var(--borde); }
+.cfg-color-auto { display: grid; place-items: center; font-size: 0.72rem; font-weight: 700; color: var(--suave); background: var(--campo); }
+.cfg-color.activo { border-color: var(--superficie); box-shadow: 0 0 0 2px var(--primario); }
+.cfg-color:focus-visible, .cfg-icono:focus-visible { outline: 2px solid var(--primario); outline-offset: 2px; }
+.cfg-icono { all: unset; box-sizing: border-box; cursor: pointer; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 9px; border: 1px solid var(--borde); color: var(--suave); }
+.cfg-icono:hover { color: var(--texto); border-color: var(--primario); }
+.cfg-icono.activo { color: var(--primario); border-color: var(--primario); background: color-mix(in srgb, var(--primario) 14%, transparent); }
+.cfg-chips input { flex: 1 1 150px; min-width: 120px; }
+.pn-chip-edit { display: inline-flex; align-items: center; gap: 6px; }
+.pn-chip-edit button { all: unset; cursor: pointer; font-size: 0.9rem; line-height: 1; opacity: 0.7; }
+.pn-chip-edit button:hover { opacity: 1; }
+.pn-chip.pn-etiqueta { background: color-mix(in srgb, var(--pn, var(--primario)) 10%, transparent); color: var(--pn, var(--primario)); border: 1px solid color-mix(in srgb, var(--pn, var(--primario)) 30%, transparent); }

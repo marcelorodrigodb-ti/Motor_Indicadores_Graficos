@@ -3,6 +3,7 @@ import { get, patch, put } from '../lib/api.js';
 import { ROLES, VISIBILIDADES, fechaLocal, filaDe, permisoTrasEditar, permisoTrasVer, restringida, resumenDe } from '../lib/permisos.js';
 import { confirmar } from './Dialogos.jsx';
 import Selector from './Selector.jsx';
+import { COLORES_PANEL, ICONOS_PANEL, IconoPanel } from '../lib/aspectoPanel.jsx';
 
 export const ACTUALIZACIONES = [[1, 'Cada minuto'], [2, 'Cada 2 minutos'], [5, 'Cada 5 minutos'], [10, 'Cada 10 minutos'], [15, 'Cada 15 minutos'], [30, 'Cada 30 minutos'], [60, 'Cada hora']];
 
@@ -48,8 +49,12 @@ export default function ConfiguracionPanel({ panelId, nombre: nombreInicial, ini
   const [descripcion, setDescripcion] = useState('');
   const [actualizar, setActualizar] = useState(1);
   const [grupo, setGrupo] = useState('');
+  const [color, setColor] = useState('');
+  const [icono, setIcono] = useState('');
+  const [etiquetas, setEtiquetas] = useState([]);
+  const [etiquetaNueva, setEtiquetaNueva] = useState('');
   const [grupos, setGrupos] = useState([]); // grupos que ya existen, para sugerirlos
-  const [general, setGeneral] = useState({ nombre: nombreInicial || '', descripcion: '', actualizar: 1, grupo: '' });
+  const [general, setGeneral] = useState({ nombre: nombreInicial || '', descripcion: '', actualizar: 1, grupo: '', aspecto: '' });
   const caja = useRef(null);
 
   useEffect(() => {
@@ -65,8 +70,8 @@ export default function ConfiguracionPanel({ panelId, nombre: nombreInicial, ini
       setNombre(a.nombre);
       setDescripcion(a.descripcion);
       setActualizar(a.actualizar_min ?? 1);
-      setGrupo(a.grupo || '');
-      setGeneral({ nombre: a.nombre, descripcion: a.descripcion, actualizar: a.actualizar_min ?? 1, grupo: a.grupo || '' });
+      setGrupo(a.grupo || ''); setColor(a.color || ''); setIcono(a.icono || ''); setEtiquetas(a.etiquetas || []);
+      setGeneral({ nombre: a.nombre, descripcion: a.descripcion, actualizar: a.actualizar_min ?? 1, grupo: a.grupo || '', aspecto: JSON.stringify([a.color || '', a.icono || '', a.etiquetas || []]) });
       get('/paneles').then((r) => setGrupos([...new Set(r.paneles.map((p) => p.grupo).filter(Boolean))].sort((x, y) => x.localeCompare(y, 'es')))).catch(() => {});
       setCargando(false);
     }).catch((err) => { if (vivo) { setError(err.message); setCargando(false); } });
@@ -84,7 +89,7 @@ export default function ConfiguracionPanel({ panelId, nombre: nombreInicial, ini
   const resumen = resumenDe(filas);
 
   const sucioPermisos = !cargando && !!info && firma(visibilidad, elegidos) !== guardados;
-  const sucioGeneral = !cargando && !!info && (nombre !== general.nombre || descripcion !== general.descripcion || actualizar !== general.actualizar || grupo.trim() !== general.grupo);
+  const sucioGeneral = !cargando && !!info && (nombre !== general.nombre || descripcion !== general.descripcion || actualizar !== general.actualizar || grupo.trim() !== general.grupo || JSON.stringify([color, icono, etiquetas]) !== general.aspecto);
 
   const poner = (id, nivel) => { setAviso(''); setElegidos((e) => { const n = { ...e }; if (nivel) n[id] = nivel; else delete n[id]; return n; }); };
   const cambiarVisibilidad = (v) => { setAviso(''); setVisibilidad(v); };
@@ -104,11 +109,11 @@ export default function ConfiguracionPanel({ panelId, nombre: nombreInicial, ini
     const d = descripcion.trim();
     setGuardando(true); setError(''); setAviso('');
     try {
-      await patch(`/paneles/${panelId}`, { nombre: n, descripcion: d, actualizar_min: actualizar, grupo: grupo.trim() });
+      await patch(`/paneles/${panelId}`, { nombre: n, descripcion: d, actualizar_min: actualizar, grupo: grupo.trim(), color, icono, etiquetas });
       setNombre(n); setDescripcion(d); setGrupo(grupo.trim());
-      setGeneral({ nombre: n, descripcion: d, actualizar, grupo: grupo.trim() });
+      setGeneral({ nombre: n, descripcion: d, actualizar, grupo: grupo.trim(), aspecto: JSON.stringify([color, icono, etiquetas]) });
       setInfo((i) => ({ ...i, modificado: new Date().toISOString().slice(0, 19).replace('T', ' ') })); // misma hora (UTC) que guarda el servidor
-      onCambio?.({ nombre: n, descripcion: d, actualizar_min: actualizar, grupo: grupo.trim() });
+      onCambio?.({ nombre: n, descripcion: d, actualizar_min: actualizar, grupo: grupo.trim(), color, icono, etiquetas });
       setAviso('Datos guardados.');
     } catch (e) { setError(e.message); } finally { setGuardando(false); }
   }
@@ -208,6 +213,26 @@ export default function ConfiguracionPanel({ panelId, nombre: nombreInicial, ini
           <datalist id="grupos-paneles">{[...new Set([...grupos, "Producción", "Stock", "Calidad", "Personal", "Otros"])].map((g) => <option key={g} value={g} />)}</datalist>
           <small className="ayuda">En la lista de Paneles, los tableros se ordenan por sectores según su grupo.</small>
         </label>
+        <div className="cfg-bloque cfg-aspecto">
+          <span className="cfg-etiqueta">Color</span>
+          <div className="cfg-colores" role="radiogroup" aria-label="Color del panel">
+            <button type="button" role="radio" aria-checked={!color} className={`cfg-color cfg-color-auto${!color ? ' activo' : ''}`} onClick={() => { setAviso(''); setColor(''); }} title="Automático">A</button>
+            {COLORES_PANEL.map((x) => <button key={x.valor} type="button" role="radio" aria-checked={color === x.valor} title={x.etiqueta} aria-label={x.etiqueta} className={`cfg-color${color === x.valor ? ' activo' : ''}`} style={{ background: x.hex }} onClick={() => { setAviso(''); setColor(x.valor); }} />)}
+          </div>
+          <span className="cfg-etiqueta">Icono</span>
+          <div className="cfg-iconos" role="radiogroup" aria-label="Icono del panel">
+            {ICONOS_PANEL.map(([k, t]) => <button key={k} type="button" role="radio" aria-checked={(icono || 'tablero') === k} title={t} aria-label={t} className={`cfg-icono${(icono || 'tablero') === k ? ' activo' : ''}`} onClick={() => { setAviso(''); setIcono(k === 'tablero' ? '' : k); }}><IconoPanel nombre={k} tam={18} /></button>)}
+          </div>
+          <span className="cfg-etiqueta">Etiquetas <small className="ayuda">(hasta 5)</small></span>
+          <div className="cfg-chips">
+            {etiquetas.map((t) => <span key={t} className="pn-chip pn-chip-edit">{t}<button type="button" aria-label={`Quitar etiqueta ${t}`} onClick={() => { setAviso(''); setEtiquetas(etiquetas.filter((x) => x !== t)); }}>×</button></span>)}
+            {etiquetas.length < 5 && (
+              <input value={etiquetaNueva} maxLength={20} placeholder="Escribe y pulsa Enter" aria-label="Nueva etiqueta"
+                onChange={(e) => setEtiquetaNueva(e.target.value)}
+                onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ',') { e.preventDefault(); const t = etiquetaNueva.trim(); if (t && !etiquetas.includes(t)) { setAviso(''); setEtiquetas([...etiquetas, t]); } setEtiquetaNueva(''); } }} />
+            )}
+          </div>
+        </div>
         <div className="cfg-bloque">
           <label>Actualización de los datos
             <Selector value={actualizar} onChange={(e) => { setAviso(''); setActualizar(Number(e.target.value)); }} sinBuscar>
