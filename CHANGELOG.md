@@ -1,5 +1,8 @@
 # Cambios
 
+## 1.0.32
+- Login: colores suaves en las barras del fondo (turquesa, azul, violeta, ámbar, coral y menta) y en las mini gráficas laterales.
+
 ## 1.0.31
 - Login: cuatro mini gráficas decorativas (líneas, anillo, barras y medidor) que flotan a los lados de la tarjeta.
 

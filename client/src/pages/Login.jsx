@@ -28,6 +28,8 @@ const IOrigenes = () => <Icono tam={22}><ellipse cx="12" cy="6" rx="8" ry="3" />
 const IAlertas = () => <Icono tam={22}><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0" /></Icono>;
 const IEscudo = () => <Icono><path d="M12 3l8 3v6c0 5-3.4 8-8 9-4.6-1-8-4-8-9V6z" /><path d="M9 12l2 2 4-4" /></Icono>;
 
+const PALETA = ['63,208,224', '111,156,242', '169,154,240', '240,178,102', '238,130,148', '79,201,162']; // turquesa, azul, violeta, ámbar, coral, menta (tenues)
+
 // Fondo negro con barras verdes que laten como el volumen de un ecualizador (más fuerte donde pasa el mouse).
 function Constelacion() {
   const lienzo = useRef(null);
@@ -43,7 +45,7 @@ function Constelacion() {
       const d = Math.min(window.devicePixelRatio || 1, 2);
       w = r.width; h = r.height; c.width = w * d; c.height = h * d; ctx.setTransform(d, 0, 0, d, 0, 0);
       const n = Math.max(14, Math.round(w / 64));
-      barras = Array.from({ length: n }, (_, i) => ({ f1: 0.6 + Math.random() * 1.4, f2: 1.5 + Math.random() * 2.5, p: Math.random() * 6.28, q: Math.random() * 6.28, nivel: 0, pico: 0, i }));
+      barras = Array.from({ length: n }, (_, i) => ({ f1: 0.6 + Math.random() * 1.4, f2: 1.5 + Math.random() * 2.5, p: Math.random() * 6.28, q: Math.random() * 6.28, nivel: 0, pico: 0, i, c: PALETA[i % PALETA.length] }));
     };
     const dibujar = () => {
       t += 0.016;
@@ -59,7 +61,7 @@ function Constelacion() {
         b.nivel += (Math.min(1, base + cerca * 0.25) - b.nivel) * 0.05;
         const alto = b.nivel * h * 0.42;
         const g = ctx.createLinearGradient(0, h - alto, 0, h);
-        g.addColorStop(0, 'rgba(63,208,224,0.26)'); g.addColorStop(1, 'rgba(63,208,224,0.03)');
+        g.addColorStop(0, `rgba(${b.c},0.34)`); g.addColorStop(1, `rgba(${b.c},0.03)`);
         ctx.fillStyle = g;
         ctx.beginPath(); ctx.roundRect(x, h - alto, bw * 0.6, alto, [5, 5, 0, 0]); ctx.fill();
       }
@@ -80,19 +82,19 @@ function Decoracion() {
     <div className="login-deco" aria-hidden="true">
       <div className="deco deco-1">
         <small>Producción</small>
-        <svg viewBox="0 0 120 50"><defs><linearGradient id="dg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#5fe3ec" stopOpacity="0.45" /><stop offset="1" stopColor="#5fe3ec" stopOpacity="0" /></linearGradient></defs>
-          <path d="M0 38 L15 30 L30 34 L45 18 L60 24 L75 10 L90 16 L105 6 L120 12 L120 50 L0 50Z" fill="url(#dg1)" /><path d="M0 38 L15 30 L30 34 L45 18 L60 24 L75 10 L90 16 L105 6 L120 12" fill="none" stroke="#7fe9f0" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" /></svg>
+        <svg viewBox="0 0 120 50"><defs><linearGradient id="dg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#f0b266" stopOpacity="0.45" /><stop offset="1" stopColor="#f0b266" stopOpacity="0" /></linearGradient></defs>
+          <path d="M0 38 L15 30 L30 34 L45 18 L60 24 L75 10 L90 16 L105 6 L120 12 L120 50 L0 50Z" fill="url(#dg1)" /><path d="M0 38 L15 30 L30 34 L45 18 L60 24 L75 10 L90 16 L105 6 L120 12" fill="none" stroke="#f5c987" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" /></svg>
       </div>
       <div className="deco deco-2">
-        <svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="20" fill="none" stroke="rgba(255,255,255,0.12)" strokeWidth="9" /><circle cx="30" cy="30" r="20" fill="none" stroke="#5fe3ec" strokeWidth="9" strokeDasharray="78 126" strokeLinecap="round" transform="rotate(-90 30 30)" /><circle cx="30" cy="30" r="20" fill="none" stroke="#6f9cf2" strokeWidth="9" strokeDasharray="30 126" strokeDashoffset="-84" strokeLinecap="round" transform="rotate(-90 30 30)" /></svg>
+        <svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="20" fill="none" stroke="rgba(255,255,255,0.12)" strokeWidth="9" /><circle cx="30" cy="30" r="20" fill="none" stroke="#5fe3ec" strokeWidth="9" strokeDasharray="60 126" strokeLinecap="round" transform="rotate(-90 30 30)" /><circle cx="30" cy="30" r="20" fill="none" stroke="#ee8294" strokeWidth="9" strokeDasharray="20 126" strokeDashoffset="-102" strokeLinecap="round" transform="rotate(-90 30 30)" /><circle cx="30" cy="30" r="20" fill="none" stroke="#a99af0" strokeWidth="9" strokeDasharray="34 126" strokeDashoffset="-64" strokeLinecap="round" transform="rotate(-90 30 30)" /></svg>
         <small>Por servicio</small>
       </div>
       <div className="deco deco-3">
         <small>Recepciones</small>
-        <svg viewBox="0 0 100 50"><g fill="#7fe9f0"><rect x="4" y="26" width="10" height="24" rx="3" opacity="0.5" /><rect x="22" y="14" width="10" height="36" rx="3" opacity="0.7" /><rect x="40" y="22" width="10" height="28" rx="3" opacity="0.55" /><rect x="58" y="6" width="10" height="44" rx="3" /><rect x="76" y="18" width="10" height="32" rx="3" opacity="0.65" /></g></svg>
+        <svg viewBox="0 0 100 50"><g><rect x="4" y="26" width="10" height="24" rx="3" fill="#6f9cf2" /><rect x="22" y="14" width="10" height="36" rx="3" fill="#4fc9a2" /><rect x="40" y="22" width="10" height="28" rx="3" fill="#f0b266" /><rect x="58" y="6" width="10" height="44" rx="3" fill="#ee8294" /><rect x="76" y="18" width="10" height="32" rx="3" fill="#a99af0" /></g></svg>
       </div>
       <div className="deco deco-4">
-        <svg viewBox="0 0 80 48"><path d="M8 44 A32 32 0 0 1 72 44" fill="none" stroke="rgba(255,255,255,0.14)" strokeWidth="8" strokeLinecap="round" /><path d="M8 44 A32 32 0 0 1 58 16" fill="none" stroke="#5fe3ec" strokeWidth="8" strokeLinecap="round" /></svg>
+        <svg viewBox="0 0 80 48"><path d="M8 44 A32 32 0 0 1 72 44" fill="none" stroke="rgba(255,255,255,0.14)" strokeWidth="8" strokeLinecap="round" /><path d="M8 44 A32 32 0 0 1 58 16" fill="none" stroke="#4fc9a2" strokeWidth="8" strokeLinecap="round" /></svg>
         <strong>72%</strong>
       </div>
     </div>
