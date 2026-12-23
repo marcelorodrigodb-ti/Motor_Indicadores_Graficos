@@ -1134,3 +1134,8 @@ input.interruptor:disabled { opacity: 0.45; cursor: not-allowed; }
   .diap-fila > :nth-child(3), .diap-fila > :nth-child(4) { grid-column: 2; }
   .diap-fila > .diap-acciones { grid-column: 3; grid-row: 1; }
 }
+
+/* Tarjetas de presentaciones: acciones secundarias en el menú ⋯. */
+.pantalla-cab-der { display: inline-flex; align-items: center; gap: 6px; }
+.pantalla-tarjeta .pn-menu { bottom: auto; top: calc(100% + 4px); }
+.pantalla-tarjeta { gap: 12px; }

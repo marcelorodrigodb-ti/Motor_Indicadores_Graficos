@@ -1,5 +1,8 @@
 # Cambios
 
+## 1.0.60
+- Presentaciones públicas: tarjetas más limpias. Solo quedan «Abrir» y «Copiar enlace» a la vista, con una sola dirección (la de la red si existe); Editar, Ocultar/Activar, Renovar y Eliminar pasan al menú ⋯.
+
 ## 1.0.59
 - Selector de fecha: ya no se ve como un recuadro alto; tiene la altura de un campo normal.
 

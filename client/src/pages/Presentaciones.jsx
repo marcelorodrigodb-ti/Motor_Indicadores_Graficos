@@ -19,6 +19,7 @@ export default function Presentaciones() {
   const [error, setError] = useState('');
   const [form, setForm] = useState(null); // null | {} (nueva) | presentación
   const [copiado, setCopiado] = useState(null);
+  const [menuId, setMenuId] = useState(null);
   const [red, setRed] = useState(null);
 
   const cargar = useCallback(() => { get('/presentaciones').then((r) => setLista(r.presentaciones)).catch((e) => setError(e.message)); }, []);
@@ -78,7 +79,21 @@ export default function Presentaciones() {
             <article key={p.id} className={`pantalla-tarjeta ${p.activo ? '' : 'inactiva'}`}>
               <header>
                 <h3>{p.nombre}</h3>
-                <span className={`etiqueta ${ETIQUETA[p.estado]}`}>{p.estado}</span>
+                <span className="pantalla-cab-der">
+                  <span className={`etiqueta ${ETIQUETA[p.estado]}`}>{p.estado}</span>
+                  <span className="pn-menu-caja">
+                    <button type="button" className="pn-mas" aria-haspopup="menu" aria-expanded={menuId === p.id} aria-label={`Más acciones de ${p.nombre}`} onClick={() => setMenuId(menuId === p.id ? null : p.id)}>⋯</button>
+                    {menuId === p.id && (
+                      <div className="pn-menu" role="menu" onMouseLeave={() => setMenuId(null)}>
+                        <button role="menuitem" onClick={() => { setMenuId(null); setForm(p); }}>Editar</button>
+                        <button role="menuitem" onClick={() => { setMenuId(null); copiar(p); }}>Copiar enlace de este equipo</button>
+                        <button role="menuitem" onClick={() => { setMenuId(null); alternar(p); }}>{p.activo ? 'Ocultar' : 'Activar'}</button>
+                        <button role="menuitem" onClick={() => { setMenuId(null); renovar(p); }}>Renovar enlace</button>
+                        <button role="menuitem" className="peligro" onClick={() => { setMenuId(null); eliminar(p); }}>Eliminar</button>
+                      </div>
+                    )}
+                  </span>
+                </span>
               </header>
               <ul className="pantalla-paneles">
                 {p.items.map((x, i) => <li key={i}><span>{i + 1}.</span> {x.nombre ?? '(eliminado)'}{x.pestana_nombre && p.items.some((y) => y.panel === x.panel && y.pestana !== x.pestana) ? ` · ${x.pestana_nombre}` : ''} <small className="pantalla-seg">{x.seg || p.segundos} s</small></li>)}
@@ -87,20 +102,12 @@ export default function Presentaciones() {
               <p className="pantalla-meta">
                 {p.tiene_clave ? '🔒 Con contraseña' : 'Solo el enlace'} · {p.expira ? `vence ${fechaCorta(p.expira)}` : 'sin vencimiento'} · {p.vistas} {p.vistas === 1 ? 'vista' : 'vistas'}{p.listada ? ' · en la lista pública' : ''}
               </p>
-              <label className="pantalla-campo">Dirección en este equipo
-                <input readOnly value={enlaceDe(p)} onFocus={(e) => e.target.select()} />
-              </label>
-              <label className="pantalla-campo">Dirección para otros equipos de la red
-                <input readOnly value={ext || 'Sin dirección de red activa'} onFocus={(e) => e.target.select()} />
+              <label className="pantalla-campo">{ext ? 'Dirección para la red (otros equipos)' : 'Dirección en este equipo'}
+                <input readOnly value={ext || enlaceDe(p)} onFocus={(e) => e.target.select()} />
               </label>
               <div className="pantalla-botones">
                 <a className="btn btn-primario btn-chico" href={enlaceDe(p)} target="_blank" rel="noreferrer">▷ Abrir</a>
-                <button className="btn btn-secundario btn-chico" onClick={() => copiar(p)}>{copiado === p.id ? '✓ Copiado' : 'Copiar'}</button>
-                <button className="btn btn-secundario btn-chico" onClick={() => copiarExterno(p)} title="Copia el enlace con la dirección IP de este equipo, para abrirlo desde otros PC de la red">{copiado === `ext${p.id}` ? '✓ Copiado' : 'Copiar enlace externo'}</button>
-                <button className="btn btn-secundario btn-chico" onClick={() => setForm(p)}>Editar</button>
-                <button className="btn btn-secundario btn-chico" onClick={() => alternar(p)}>{p.activo ? 'Ocultar' : 'Activar'}</button>
-                <button className="btn btn-secundario btn-chico" onClick={() => renovar(p)} title="Genera un enlace nuevo; el anterior deja de servir">Renovar</button>
-                <button className="btn btn-peligro btn-chico" onClick={() => eliminar(p)}>Eliminar</button>
+                <button className="btn btn-secundario btn-chico" onClick={() => (ext ? copiarExterno(p) : copiar(p))} title={ext ? 'Copia el enlace con la dirección IP de este equipo, para abrirlo desde otros PC de la red' : 'Copia el enlace'}>{copiado === p.id || copiado === `ext${p.id}` ? '✓ Copiado' : 'Copiar enlace'}</button>
               </div>
             </article>
           );
