@@ -1,5 +1,8 @@
 # Cambios
 
+## 1.0.24
+- Login: el fondo de puntos se cambió por ondas que fluyen como una gráfica de líneas, con puntos de datos, y que se levantan donde pasa el mouse.
+
 ## 1.0.23
 - Login: colores más cercanos a la referencia (violeta arriba a la izquierda, azul intenso y celeste abajo a la derecha), mejor contraste en el recuadro de descripción y todo centrado en la altura.
 - Los puntos del fondo se acercan al mouse y se unen a él con líneas.

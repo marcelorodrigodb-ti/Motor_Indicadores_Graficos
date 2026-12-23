@@ -28,43 +28,50 @@ const IOrigenes = () => <Icono tam={22}><ellipse cx="12" cy="6" rx="8" ry="3" />
 const IAlertas = () => <Icono tam={22}><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0" /></Icono>;
 const IEscudo = () => <Icono><path d="M12 3l8 3v6c0 5-3.4 8-8 9-4.6-1-8-4-8-9V6z" /><path d="M9 12l2 2 4-4" /></Icono>;
 
-// Fondo de puntos unidos por líneas que se mueven despacio.
+// Fondo de ondas (como una gráfica de líneas) que fluyen despacio y se levantan donde pasa el mouse.
 function Constelacion() {
   const lienzo = useRef(null);
   useEffect(() => {
     const c = lienzo.current;
     const ctx = c.getContext('2d');
-    let w = 0; let h = 0; let raf; let puntos = [];
-    const raton = { x: -9999, y: -9999 };
-    const mover = (e) => { const r = c.getBoundingClientRect(); raton.x = e.clientX - r.left; raton.y = e.clientY - r.top; };
-    const salir = () => { raton.x = -9999; raton.y = -9999; };
+    let w = 0; let h = 0; let raf; let t = 0;
+    const raton = { x: -9999, y: 0, fuerza: 0, objetivo: 0 };
+    const mover = (e) => { const r = c.getBoundingClientRect(); raton.x = e.clientX - r.left; raton.y = e.clientY - r.top; raton.objetivo = 1; };
+    const salir = () => { raton.objetivo = 0; };
     const medir = () => {
       const r = c.parentElement.getBoundingClientRect();
       const d = Math.min(window.devicePixelRatio || 1, 2);
       w = r.width; h = r.height; c.width = w * d; c.height = h * d; ctx.setTransform(d, 0, 0, d, 0, 0);
-      const n = Math.round(Math.min(90, Math.max(30, (w * h) / 16000)));
-      puntos = Array.from({ length: n }, () => ({ x: Math.random() * w, y: Math.random() * h, vx: (Math.random() - 0.5) * 0.25, vy: (Math.random() - 0.5) * 0.25, r: 1 + Math.random() * 1.4 }));
+    };
+    // Cada capa: altura base (fracción del alto), amplitud, frecuencia, velocidad, opacidad.
+    const capas = [
+      { b: 0.86, a: 26, f: 0.0042, v: 0.5, o: 0.1 }, { b: 0.78, a: 34, f: 0.0031, v: -0.38, o: 0.1 },
+      { b: 0.7, a: 30, f: 0.0052, v: 0.62, o: 0.09 }, { b: 0.62, a: 24, f: 0.0036, v: -0.5, o: 0.08 }, { b: 0.54, a: 20, f: 0.006, v: 0.42, o: 0.07 },
+    ];
+    const y = (k, x) => {
+      const e = capas[k];
+      const base = e.b * h + e.a * Math.sin(x * e.f + t * e.v) + e.a * 0.5 * Math.sin(x * e.f * 2.3 - t * e.v * 1.3);
+      const dx = (x - raton.x) / 140;
+      return base - raton.fuerza * (60 + k * 8) * Math.exp(-dx * dx);
     };
     const dibujar = () => {
+      t += 0.016;
+      raton.fuerza += (raton.objetivo - raton.fuerza) * 0.06;
       ctx.clearRect(0, 0, w, h);
-      for (const p of puntos) {
-        p.x += p.vx; p.y += p.vy; if (p.x < 0 || p.x > w) p.vx *= -1; if (p.y < 0 || p.y > h) p.vy *= -1;
-        // Los puntos cercanos al cursor se acercan a él.
-        const dx = raton.x - p.x; const dy = raton.y - p.y; const dm = Math.hypot(dx, dy);
-        if (dm < 190 && dm > 40) { p.x += (dx / dm) * 1.1; p.y += (dy / dm) * 1.1; }
-      }
-      for (let i = 0; i < puntos.length; i++) {
-        for (let j = i + 1; j < puntos.length; j++) {
-          const a = puntos[i]; const b = puntos[j]; const d = Math.hypot(a.x - b.x, a.y - b.y);
-          if (d < 130) { ctx.strokeStyle = `rgba(190,210,255,${(1 - d / 130) * 0.22})`; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); }
-        }
-      }
-      for (const p of puntos) {
-        const d = Math.hypot(raton.x - p.x, raton.y - p.y);
-        if (d < 190) { ctx.strokeStyle = `rgba(215,230,255,${(1 - d / 190) * 0.6})`; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(raton.x, raton.y); ctx.stroke(); }
-      }
-      ctx.fillStyle = 'rgba(220,232,255,0.7)';
-      for (const p of puntos) { ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.2832); ctx.fill(); }
+      capas.forEach((e, k) => {
+        ctx.beginPath(); ctx.moveTo(0, h);
+        for (let x = 0; x <= w + 6; x += 6) ctx.lineTo(x, y(k, x));
+        ctx.lineTo(w, h); ctx.closePath();
+        const g = ctx.createLinearGradient(0, e.b * h - 50, 0, h);
+        g.addColorStop(0, `rgba(210,228,255,${e.o * 1.6})`); g.addColorStop(1, 'rgba(210,228,255,0)');
+        ctx.fillStyle = g; ctx.fill();
+        ctx.beginPath();
+        for (let x = 0; x <= w + 6; x += 6) (x ? ctx.lineTo(x, y(k, x)) : ctx.moveTo(x, y(k, x)));
+        ctx.strokeStyle = `rgba(225,238,255,${0.16 + e.o})`; ctx.lineWidth = k === 0 ? 2 : 1.2; ctx.stroke();
+      });
+      // Puntos sobre la línea principal, como los datos de una gráfica.
+      ctx.fillStyle = 'rgba(235,244,255,0.85)';
+      for (let x = 60; x < w; x += 140) { ctx.beginPath(); ctx.arc(x, y(0, x), 3, 0, 6.2832); ctx.fill(); }
       if (!sinMovimiento()) raf = requestAnimationFrame(dibujar);
     };
     medir(); dibujar();
