@@ -243,6 +243,15 @@ export default function EditorPanel({ origenes, inicial, nombreTablero, gruposEx
     <datalist id="grupos-pestanas">{(gruposExistentes || []).map((g) => <option key={g} value={g} />)}</datalist>
   </>);
   if (config.tarjeta_grupo) op('Panel', 'Nombre de la pestaña', <input value={config.tarjeta_pestana || ''} onChange={(e) => cfg({ tarjeta_pestana: e.target.value })} maxLength={40} placeholder={titulo || 'Nombre de esta pestaña'} />);
+  const selectorColor = (clave, def) => (
+    <span style={{ display: 'inline-flex', gap: 8, alignItems: 'center' }}>
+      <input type="color" value={config[clave] || def} onChange={(e) => cfg({ [clave]: e.target.value })} aria-label="Elegir color" />
+      {config[clave] ? <button type="button" className="btn btn-secundario" onClick={() => cfg({ [clave]: '' })}>Quitar</button> : <span className="ayuda">Automático</span>}
+    </span>
+  );
+  op('Panel', 'Color del texto', selectorColor('color_texto', '#e6edf7'));
+  op('Panel', 'Color del título', selectorColor('color_titulo', '#e6edf7'));
+  if (!config.transparente) op('Panel', 'Color de fondo', selectorColor('color_fondo', '#1f2a40'));
   op('Panel', 'Fondo transparente', interruptor(config.transparente, (v) => cfg({ transparente: v })), { linea: true });
   op('Panel', 'Ancho (de 48)', <div className="ed-medida">
     <input type="number" min={8} max={48} value={ancho} onChange={(e) => setAncho(Math.min(48, Math.max(8, Number(e.target.value) || 8)))} />

@@ -1,5 +1,8 @@
 # Cambios
 
+## 1.0.49
+- Widgets: nuevas opciones «Color del texto», «Color del título» y «Color de fondo» (junto a «Fondo transparente»), con botón para volver al automático.
+
 ## 1.0.48
 - Menú lateral reducido: el nombre de cada opción aparece hacia la derecha del icono (antes salía hacia arriba y se cortaba).
 

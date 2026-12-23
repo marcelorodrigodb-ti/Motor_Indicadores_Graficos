@@ -213,7 +213,7 @@ export default function WidgetCard({ widget, datos, datosDe, minuto, editando, o
   if (widget.tipo === 'grupo') return <TarjetaPestanas widget={widget} datosDe={datosDe} minuto={minuto} onAmpliar={onAmpliar} />;
   const cfg = widget.config || {};
   return (
-    <section style={{ ...(fuenteDe(cfg) ? { fontFamily: fuenteDe(cfg) } : {}), '--kt': escalaLetra(cfg) }} className={`tarjeta${cfg.ocultar_titulo && !editando ? ' tarjeta-sin-titulo' : ''}${cfg.transparente ? ' tarjeta-transparente' : ''}${widget.tipo === 'texto' ? ' tarjeta-texto' : ''}${widget.tipo === 'imagen' ? ' tarjeta-imagen' : ''}`}>
+    <section style={{ ...(fuenteDe(cfg) ? { fontFamily: fuenteDe(cfg) } : {}), '--kt': escalaLetra(cfg), ...(cfg.color_texto ? { color: cfg.color_texto, '--texto': cfg.color_texto } : {}), ...(cfg.color_titulo ? { '--color-titulo': cfg.color_titulo } : {}), ...(cfg.color_fondo && !cfg.transparente ? { background: cfg.color_fondo } : {}) }} className={`tarjeta${cfg.ocultar_titulo && !editando ? ' tarjeta-sin-titulo' : ''}${cfg.transparente ? ' tarjeta-transparente' : ''}${widget.tipo === 'texto' ? ' tarjeta-texto' : ''}${widget.tipo === 'imagen' ? ' tarjeta-imagen' : ''}`}>
       <header className="tarjeta-cabecera">
         <h3 title={widget.titulo}>{widget.titulo}</h3>
         {editando && cfg.tarjeta_grupo && <span className="chip-grupo" title="Esta tarjeta se verá con pestañas">▤ {cfg.tarjeta_grupo}</span>}

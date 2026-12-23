@@ -55,6 +55,9 @@ function limpiarVisual(c) {
   return {
     descripcion: texto(c.descripcion, 300),
     transparente: c.transparente === true,
+    color_texto: color(c.color_texto),
+    color_titulo: color(c.color_titulo),
+    color_fondo: color(c.color_fondo),
     tarjeta_grupo: texto(c.tarjeta_grupo, 40),
     tarjeta_pestana: texto(c.tarjeta_pestana, 40),
     unidad: uno(c.unidad, UNIDADES, ''),

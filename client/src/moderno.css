@@ -1093,3 +1093,5 @@ input.interruptor:disabled { opacity: 0.45; cursor: not-allowed; }
 .encabezado-texto { min-width: 0; }
 
 .globo-ayuda.derecha { transform: translateY(-50%); white-space: nowrap; }
+
+.tarjeta-cabecera h3 { color: var(--color-titulo, inherit); }

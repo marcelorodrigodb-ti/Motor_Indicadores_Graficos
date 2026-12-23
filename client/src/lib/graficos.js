@@ -242,8 +242,9 @@ const POS_LEYENDA = {
 };
 
 function ctxDe(widget, tema) {
-  const c = PALETAS[tema] || PALETAS.oscuro;
   const cfg = widget.config || {};
+  const base = PALETAS[tema] || PALETAS.oscuro;
+  const c = cfg.color_texto ? { ...base, texto: cfg.color_texto, textoTip: cfg.color_texto } : base;
   const esc = escalaLetra(cfg);
   const paleta = paletaDe(cfg, tema);
   return {
