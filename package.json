@@ -1,6 +1,6 @@
 {
   "name": "motor-grafico",
-  "version": "1.0.26",
+  "version": "1.0.27",
   "private": true,
   "type": "module",
   "description": "Motor gráfico de tableros en línea (estilo Grafana y Power BI)",

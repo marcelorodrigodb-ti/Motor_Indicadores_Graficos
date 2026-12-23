@@ -42,30 +42,26 @@ function Constelacion() {
       const r = c.parentElement.getBoundingClientRect();
       const d = Math.min(window.devicePixelRatio || 1, 2);
       w = r.width; h = r.height; c.width = w * d; c.height = h * d; ctx.setTransform(d, 0, 0, d, 0, 0);
-      const n = Math.max(24, Math.round(w / 26));
+      const n = Math.max(14, Math.round(w / 64));
       barras = Array.from({ length: n }, (_, i) => ({ f1: 0.6 + Math.random() * 1.4, f2: 1.5 + Math.random() * 2.5, p: Math.random() * 6.28, q: Math.random() * 6.28, nivel: 0, pico: 0, i }));
     };
     const dibujar = () => {
       t += 0.016;
       raton.fuerza += (raton.objetivo - raton.fuerza) * 0.06;
       ctx.clearRect(0, 0, w, h);
-      const n = barras.length; const bw = w / n; const alto = 9; const hueco = 3; const maxFilas = Math.floor((h * 0.62) / (alto + hueco));
+      const n = barras.length; const bw = w / n;
       for (const b of barras) {
-        const x = b.i * bw + bw * 0.14;
-        const dxr = (b.i * bw + bw / 2 - raton.x) / 160;
+        const x = b.i * bw + bw * 0.2;
+        const dxr = (b.i * bw + bw / 2 - raton.x) / 170;
         const cerca = Math.exp(-dxr * dxr) * raton.fuerza;
-        const base = 0.16 + 0.3 * (0.5 + 0.5 * Math.sin(t * b.f1 + b.p)) + 0.28 * (0.5 + 0.5 * Math.sin(t * b.f2 + b.q));
-        const objetivo = Math.min(1, base + cerca * 0.35);
-        b.nivel += (objetivo - b.nivel) * (objetivo > b.nivel ? 0.35 : 0.08); // sube rápido, baja despacio
-        const filas = Math.round(b.nivel * maxFilas);
-        b.pico = Math.max(filas, b.pico - 0.12);
-        for (let k = 0; k < filas; k++) {
-          const f = k / maxFilas; // verde a amarillo-verde arriba
-          ctx.fillStyle = f > 0.82 ? 'rgba(190,235,80,0.92)' : `rgba(${40 + f * 120},${205 - f * 20},${110 - f * 50},${0.5 + f * 0.4})`;
-          ctx.beginPath(); ctx.roundRect(x, h - (k + 1) * (alto + hueco), bw * 0.72, alto, 2); ctx.fill();
-        }
-        ctx.fillStyle = 'rgba(200,245,150,0.9)';
-        ctx.fillRect(x, h - (Math.round(b.pico) + 1) * (alto + hueco) - 1, bw * 0.72, 3);
+        // Movimiento lento y suave, como una gráfica de barras que se actualiza.
+        const base = 0.22 + 0.2 * (0.5 + 0.5 * Math.sin(t * 0.35 * b.f1 + b.p)) + 0.1 * (0.5 + 0.5 * Math.sin(t * 0.6 * b.f2 + b.q));
+        b.nivel += (Math.min(1, base + cerca * 0.25) - b.nivel) * 0.05;
+        const alto = b.nivel * h * 0.42;
+        const g = ctx.createLinearGradient(0, h - alto, 0, h);
+        g.addColorStop(0, 'rgba(63,212,150,0.24)'); g.addColorStop(1, 'rgba(63,212,150,0.03)');
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.roundRect(x, h - alto, bw * 0.6, alto, [5, 5, 0, 0]); ctx.fill();
       }
       if (!sinMovimiento()) raf = requestAnimationFrame(dibujar);
     };

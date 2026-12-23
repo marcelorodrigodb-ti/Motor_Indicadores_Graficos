@@ -1,5 +1,8 @@
 # Cambios
 
+## 1.0.27
+- Login: las barras del fondo son más tenues, más bajas y se mueven despacio (ya no parecen un medidor de volumen).
+
 ## 1.0.26
 - Login: fondo negro, tarjeta de acceso al centro y barras verdes que laten como el volumen de un ecualizador (reaccionan al mouse). Se quitaron las ondas y las demás gráficas.
 
