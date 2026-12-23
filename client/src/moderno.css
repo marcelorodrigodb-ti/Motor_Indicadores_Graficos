@@ -969,3 +969,28 @@ input.interruptor:disabled { opacity: 0.45; cursor: not-allowed; }
 
 /* Login sin cuadriculado de fondo */
 .escena::before { display: none; }
+
+/* Login dividido: presentación a la izquierda, tarjeta a la derecha, fondo de constelación */
+.escena .escena-tarjetas, .escena .olas { display: none; }
+.constelacion { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+.escena-dividida { display: grid; grid-template-columns: minmax(0, 1fr) minmax(340px, 410px); align-items: center; gap: clamp(32px, 8vw, 140px); width: min(1240px, 100%); }
+.escena-dividida .login-envoltorio { justify-self: end; width: 100%; margin-top: 34px; }
+.login-izq { display: flex; flex-direction: column; gap: 26px; min-width: 0; }
+.login-izq h2 { margin: 0; font-size: clamp(2.6rem, 6vw, 4.6rem); font-weight: 800; letter-spacing: -0.035em; line-height: 1; color: #fff; }
+.login-secciones { display: flex; flex-wrap: wrap; gap: 10px; }
+.login-secciones button { display: inline-flex; align-items: center; gap: 9px; padding: 13px 22px; border-radius: 999px; font: inherit; font-size: 1.02rem; font-weight: 600; color: #e6eeff; cursor: pointer;
+  background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(190, 210, 255, 0.28); transition: background 0.2s, color 0.2s, transform 0.2s; }
+.login-secciones button:hover { background: rgba(255, 255, 255, 0.16); transform: translateY(-1px); }
+.login-secciones button.activa { background: #fff; color: #27437e; border-color: #fff; }
+.login-seccion-texto { max-width: 640px; padding: 22px 26px; border-radius: 16px; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(190, 210, 255, 0.22); backdrop-filter: blur(8px); animation: entrada 0.4s ease-out both; }
+.login-seccion-texto h3 { margin: 0 0 6px; display: flex; align-items: center; gap: 10px; font-size: 1.5rem; color: #fff; }
+.login-seccion-texto p { margin: 0; font-size: 1.12rem; line-height: 1.45; color: #d5e1f8; }
+.login-avatar { width: 72px; height: 72px; margin: -64px 0 10px; border-radius: 50%; display: grid; place-items: center; color: #fff; background: linear-gradient(145deg, #6f9cf2, #3f6fd1); border: 3px solid rgba(190, 210, 255, 0.55); box-shadow: 0 12px 28px -10px rgba(40, 80, 200, 0.7); }
+.login-avatar svg { width: 30px; height: 30px; }
+.escena-dividida .login-tarjeta { overflow: visible; padding-top: 0; }
+.escena-dividida .login-cabecera { margin-top: 0; }
+@media (max-width: 900px) { .escena-dividida { grid-template-columns: 1fr; } .login-izq { display: none; } .escena-dividida .login-envoltorio { justify-self: center; max-width: 410px; } }
+
+/* Fondo fijo del login (azul sereno, igual de día y de noche) */
+.escena { --luz: 0 !important; --vidrio: rgb(38 58 104 / 0.62) !important; --vidrio-borde: rgb(170 195 245 / 0.3) !important; --campo: rgb(24 40 78 / 0.7) !important; --borde: rgb(150 178 235 / 0.32) !important; --borde-hover: rgb(170 195 245 / 0.55) !important; --superficie-2: rgb(255 255 255 / 0.07) !important; --hover: rgb(255 255 255 / 0.11) !important; --texto: #eef3fc !important; --suave: #b4c3e0 !important;
+  background: radial-gradient(60vmax circle at 18% 28%, rgb(111 140 235 / 0.42), transparent 62%), radial-gradient(70vmax circle at 90% 95%, rgb(52 120 190 / 0.5), transparent 60%), linear-gradient(135deg, #1b2556, #263c78 55%, #2b5a94) !important; }

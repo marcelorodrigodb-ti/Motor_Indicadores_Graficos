@@ -23,7 +23,79 @@ const IOjo = ({ tachado }) => <Icono><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-1
 const IFlecha = () => <Icono><path d="M5 12h14M13 6l6 6-6 6" /></Icono>;
 const ICalendario = () => <Icono><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M8 3v4M16 3v4M3 10h18M9 16l2 2 4-4" /></Icono>;
 const IPantalla = ({ tam }) => <Icono tam={tam}><rect x="3" y="4" width="18" height="12" rx="2" /><path d="M8 20h8M12 16v4M10 8.5l4 2-4 2z" /></Icono>;
+const IPaneles = () => <Icono tam={22}><rect x="3" y="3" width="8" height="8" rx="2" /><rect x="13" y="3" width="8" height="5" rx="2" /><rect x="13" y="11" width="8" height="10" rx="2" /><rect x="3" y="14" width="8" height="7" rx="2" /></Icono>;
+const IOrigenes = () => <Icono tam={22}><ellipse cx="12" cy="6" rx="8" ry="3" /><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6" /></Icono>;
+const IAlertas = () => <Icono tam={22}><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0" /></Icono>;
 const IEscudo = () => <Icono><path d="M12 3l8 3v6c0 5-3.4 8-8 9-4.6-1-8-4-8-9V6z" /><path d="M9 12l2 2 4-4" /></Icono>;
+
+// Fondo de puntos unidos por líneas que se mueven despacio.
+function Constelacion() {
+  const lienzo = useRef(null);
+  useEffect(() => {
+    const c = lienzo.current;
+    const ctx = c.getContext('2d');
+    let w = 0; let h = 0; let raf; let puntos = [];
+    const medir = () => {
+      const r = c.parentElement.getBoundingClientRect();
+      const d = Math.min(window.devicePixelRatio || 1, 2);
+      w = r.width; h = r.height; c.width = w * d; c.height = h * d; ctx.setTransform(d, 0, 0, d, 0, 0);
+      const n = Math.round(Math.min(90, Math.max(30, (w * h) / 16000)));
+      puntos = Array.from({ length: n }, () => ({ x: Math.random() * w, y: Math.random() * h, vx: (Math.random() - 0.5) * 0.25, vy: (Math.random() - 0.5) * 0.25, r: 1 + Math.random() * 1.4 }));
+    };
+    const dibujar = () => {
+      ctx.clearRect(0, 0, w, h);
+      for (const p of puntos) { p.x += p.vx; p.y += p.vy; if (p.x < 0 || p.x > w) p.vx *= -1; if (p.y < 0 || p.y > h) p.vy *= -1; }
+      for (let i = 0; i < puntos.length; i++) {
+        for (let j = i + 1; j < puntos.length; j++) {
+          const a = puntos[i]; const b = puntos[j]; const d = Math.hypot(a.x - b.x, a.y - b.y);
+          if (d < 130) { ctx.strokeStyle = `rgba(190,210,255,${(1 - d / 130) * 0.22})`; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); }
+        }
+      }
+      ctx.fillStyle = 'rgba(220,232,255,0.7)';
+      for (const p of puntos) { ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.2832); ctx.fill(); }
+      if (!sinMovimiento()) raf = requestAnimationFrame(dibujar);
+    };
+    medir(); dibujar();
+    window.addEventListener('resize', medir);
+    return () => { cancelAnimationFrame(raf); window.removeEventListener('resize', medir); };
+  }, []);
+  return <canvas ref={lienzo} className="constelacion" aria-hidden="true" />;
+}
+
+const SECCIONES = [
+  { clave: 'paneles', nombre: 'Paneles', Icono: IPaneles, texto: 'Tableros con gráficos, indicadores y tablas que se actualizan solos con tus datos.' },
+  { clave: 'presentaciones', nombre: 'Presentaciones', Icono: IPantalla, texto: 'Paneles que rotan en pantallas y televisores, con enlace público o con contraseña.' },
+  { clave: 'origenes', nombre: 'Orígenes', Icono: IOrigenes, texto: 'Conecta bases de datos y archivos, arma consultas y reutilízalas en cada panel.' },
+  { clave: 'alertas', nombre: 'Alertas', Icono: IAlertas, texto: 'Avisos cuando un indicador sale de su rango, para actuar a tiempo.' },
+];
+
+// Presentación a la izquierda del login: título y secciones del sistema (cambian solas cada pocos segundos).
+function Presentacion() {
+  const [i, setI] = useState(0);
+  const [fijo, setFijo] = useState(false);
+  useEffect(() => {
+    if (fijo || sinMovimiento()) return undefined;
+    const id = setInterval(() => setI((n) => (n + 1) % SECCIONES.length), 4500);
+    return () => clearInterval(id);
+  }, [fijo]);
+  const act = SECCIONES[i];
+  return (
+    <section className="login-izq">
+      <h2>Motor Gráfico</h2>
+      <div className="login-secciones" role="tablist" aria-label="Qué puedes hacer">
+        {SECCIONES.map((x, k) => (
+          <button key={x.clave} type="button" role="tab" aria-selected={k === i} className={k === i ? 'activa' : ''} onClick={() => { setI(k); setFijo(true); }}>
+            <x.Icono /> {x.nombre}
+          </button>
+        ))}
+      </div>
+      <div className="login-seccion-texto" key={act.clave}>
+        <h3><act.Icono /> {act.nombre}</h3>
+        <p>{act.texto}</p>
+      </div>
+    </section>
+  );
+}
 
 // Curva suave que pasa por los puntos (Catmull-Rom convertida a Bézier).
 function suave(pts) {
@@ -340,8 +412,10 @@ export default function Login() {
   return (
     <div ref={escenaRef} className={`escena tema-oscuro${bienvenida ? ' escena-saliendo' : ''}${error ? ' escena-alerta' : ''}`}>
       <Escena escenaRef={escenaRef} olasRef={olasRef} reloj={reloj} />
+      <Constelacion />
 
-      <main className="escena-centro">
+      <main className="escena-centro escena-dividida">
+        <Presentacion />
         <div className="login-envoltorio">
 
           {bienvenida ? (
@@ -353,7 +427,7 @@ export default function Login() {
           ) : (
             <form key={sacudir} className={`login login-tarjeta${sacudir ? ' login-error' : ''}`} onSubmit={enviar}>
               <div className="login-cabecera">
-                <Marca tam={50} animada />
+                <span className="login-avatar"><IUsuario /></span>
                 <small className="login-saludo">{saludo(reloj())}</small>
                 <h1>{guardado ? `Hola, ${guardado}` : 'Iniciar sesión'}</h1>
                 <p className="ayuda">Ingresa con tu usuario y contraseña</p>

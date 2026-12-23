@@ -1,5 +1,9 @@
 # Cambios
 
+## 1.0.22
+- Login rediseñado en dos mitades: a la izquierda el título y las secciones del sistema (Paneles, Presentaciones, Orígenes, Alertas, que cambian solas), a la derecha la tarjeta de acceso con icono de usuario.
+- Fondo azul fijo con puntos unidos por líneas en movimiento (constelación), igual de día y de noche.
+
 ## 1.0.21
 - Login: se quitó el icono flotante de pantallas públicas (queda el botón «Ver pantallas públicas» del cuadro central) y el cuadriculado del fondo.
 
