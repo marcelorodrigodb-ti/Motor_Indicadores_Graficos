@@ -1,5 +1,8 @@
 # Cambios
 
+## 1.0.9
+- Tarjetas con pestañas: basta un gráfico para tener su pestaña, cada pestaña tiene nombre propio y el editor sugiere las tarjetas ya creadas.
+
 ## 1.0.8
 - **Estilo «Corporativo»** (Apariencia > Estilo de las tarjetas): tarjetas planas con franja de color en el título, números grandes, tablas con encabezado en mayúsculas y cabecera de presentación con botones redondos. Para pantallas de sala: `/p/<token>?estilo=corporativo&tema=claro`.
 - **Gráficos por pestañas:** en el editor, el campo «Grupo de pestañas» une varios widgets con el mismo nombre en una sola tarjeta, con una pestaña por gráfico (al editar siguen separados).

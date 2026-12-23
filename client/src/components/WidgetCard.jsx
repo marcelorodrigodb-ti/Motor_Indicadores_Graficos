@@ -122,7 +122,7 @@ function TarjetaPestanas({ widget, datosDe, minuto, onAmpliar }) {
       <header className="tarjeta-cabecera">
         <div className="grupo-pestanas" role="tablist" aria-label={widget.titulo}>
           {widget.miembros.map((x) => (
-            <button key={x.id} type="button" role="tab" aria-selected={x.id === m.id} className={`grupo-pestana${x.id === m.id ? ' activa' : ''}`} onClick={() => setActiva(x.id)} title={x.titulo}>{x.titulo}</button>
+            <button key={x.id} type="button" role="tab" aria-selected={x.id === m.id} className={`grupo-pestana${x.id === m.id ? ' activa' : ''}`} onClick={() => setActiva(x.id)} title={x.titulo}>{x.config?.pestana || x.titulo}</button>
           ))}
         </div>
         <div className="tarjeta-acciones">

@@ -1,5 +1,6 @@
 // Gráficos por pestañas: los widgets que comparten el mismo «Grupo de pestañas» se muestran juntos en una sola tarjeta,
 // con una pestaña por widget. Al editar siguen separados (se mueven y editan uno a uno).
+// Basta un widget con grupo para que se vea con su pestaña (así se puede dejar un solo gráfico en una pestaña).
 // El grupo toma el lugar y el tamaño del primero (por posición); cada pestaña usa el título de su widget.
 export function agruparPestanas(widgets) {
   const grupos = new Map();
@@ -15,7 +16,7 @@ export function agruparPestanas(widgets) {
   for (const w of [...widgets].sort(orden)) {
     const g = (w.config?.grupo || '').trim();
     const miembros = g ? grupos.get(g) : null;
-    if (!miembros || miembros.length < 2) { salida.push(w); continue; }
+    if (!miembros) { salida.push(w); continue; }
     if (hechos.has(g)) continue;
     hechos.add(g);
     const ms = [...miembros].sort(orden);

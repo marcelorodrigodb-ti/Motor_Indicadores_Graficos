@@ -215,7 +215,7 @@ export default function PanelVer() {
   );
   if (formulario) {
     return (
-      <EditorPanel key={formulario.id || 'nuevo'} origenes={origenes} inicial={formulario.id ? formulario : { tipo: formulario.tipo }} nombreTablero={panel.nombre}
+      <EditorPanel key={formulario.id || 'nuevo'} origenes={origenes} inicial={formulario.id ? formulario : { tipo: formulario.tipo }} nombreTablero={panel.nombre} gruposExistentes={[...new Set(panel.widgets.map((w) => w.config?.grupo).filter(Boolean))]}
         ajustes={panel.ajustes} contexto={filtros} barraFiltros={barraFiltros} onAplicar={aceptarWidget} onDescartar={() => setFormulario(null)} />
     );
   }
