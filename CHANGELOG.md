@@ -1,5 +1,8 @@
 # Cambios
 
+## 1.0.31
+- Login: cuatro mini gráficas decorativas (líneas, anillo, barras y medidor) que flotan a los lados de la tarjeta.
+
 ## 1.0.30
 - Login: los tonos negro y verde pasan a azul navy y azul turquesa (fondo, tarjeta, barras, icono y botón).
 

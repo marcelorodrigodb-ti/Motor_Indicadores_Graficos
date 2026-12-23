@@ -1026,3 +1026,17 @@ input.interruptor:disabled { opacity: 0.45; cursor: not-allowed; }
 .login-tarjeta .flotante input:focus { border-color: #3fd0e0; box-shadow: 0 0 0 3px rgba(63, 208, 224, 0.25); }
 .login-tarjeta .flotante input:focus + label, .login-tarjeta .flotante.con-icono:focus-within .campo-icono { color: #7fe3ea; }
 .login-tarjeta .enlace-ayuda { color: #7fe3ea; }
+
+/* Mini gráficas decorativas a los lados del login */
+.login-deco { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+.deco { position: absolute; display: flex; flex-direction: column; gap: 8px; align-items: flex-start; padding: 14px 16px; border-radius: 16px; color: #cfe9f5; background: rgba(120, 200, 235, 0.08); border: 1px solid rgba(140, 215, 240, 0.2); backdrop-filter: blur(6px); animation: deco-flota 7s ease-in-out infinite; }
+.deco small { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.04em; color: #a9cde0; }
+.deco strong { font-size: 1.3rem; color: #e8fbff; }
+.deco svg { display: block; }
+.deco-1 { left: 7%; top: 20%; width: 190px; } .deco-1 svg { width: 100%; }
+.deco-2 { left: 14%; bottom: 24%; width: 150px; align-items: center; animation-delay: -2s; } .deco-2 svg { width: 70px; }
+.deco-3 { right: 7%; top: 18%; width: 170px; animation-delay: -4s; } .deco-3 svg { width: 100%; }
+.deco-4 { right: 13%; bottom: 26%; width: 130px; align-items: center; animation-delay: -1s; } .deco-4 svg { width: 90px; }
+@keyframes deco-flota { 50% { transform: translateY(-12px); } }
+@media (max-width: 880px) { .login-deco { display: none; } }
+@media (prefers-reduced-motion: reduce) { .deco { animation: none; } }

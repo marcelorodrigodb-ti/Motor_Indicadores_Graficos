@@ -74,6 +74,31 @@ function Constelacion() {
   return <canvas ref={lienzo} className="constelacion" aria-hidden="true" />;
 }
 
+// Mini gráficas decorativas a los lados de la tarjeta (flotan despacio).
+function Decoracion() {
+  return (
+    <div className="login-deco" aria-hidden="true">
+      <div className="deco deco-1">
+        <small>Producción</small>
+        <svg viewBox="0 0 120 50"><defs><linearGradient id="dg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#5fe3ec" stopOpacity="0.45" /><stop offset="1" stopColor="#5fe3ec" stopOpacity="0" /></linearGradient></defs>
+          <path d="M0 38 L15 30 L30 34 L45 18 L60 24 L75 10 L90 16 L105 6 L120 12 L120 50 L0 50Z" fill="url(#dg1)" /><path d="M0 38 L15 30 L30 34 L45 18 L60 24 L75 10 L90 16 L105 6 L120 12" fill="none" stroke="#7fe9f0" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" /></svg>
+      </div>
+      <div className="deco deco-2">
+        <svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="20" fill="none" stroke="rgba(255,255,255,0.12)" strokeWidth="9" /><circle cx="30" cy="30" r="20" fill="none" stroke="#5fe3ec" strokeWidth="9" strokeDasharray="78 126" strokeLinecap="round" transform="rotate(-90 30 30)" /><circle cx="30" cy="30" r="20" fill="none" stroke="#6f9cf2" strokeWidth="9" strokeDasharray="30 126" strokeDashoffset="-84" strokeLinecap="round" transform="rotate(-90 30 30)" /></svg>
+        <small>Por servicio</small>
+      </div>
+      <div className="deco deco-3">
+        <small>Recepciones</small>
+        <svg viewBox="0 0 100 50"><g fill="#7fe9f0"><rect x="4" y="26" width="10" height="24" rx="3" opacity="0.5" /><rect x="22" y="14" width="10" height="36" rx="3" opacity="0.7" /><rect x="40" y="22" width="10" height="28" rx="3" opacity="0.55" /><rect x="58" y="6" width="10" height="44" rx="3" /><rect x="76" y="18" width="10" height="32" rx="3" opacity="0.65" /></g></svg>
+      </div>
+      <div className="deco deco-4">
+        <svg viewBox="0 0 80 48"><path d="M8 44 A32 32 0 0 1 72 44" fill="none" stroke="rgba(255,255,255,0.14)" strokeWidth="8" strokeLinecap="round" /><path d="M8 44 A32 32 0 0 1 58 16" fill="none" stroke="#5fe3ec" strokeWidth="8" strokeLinecap="round" /></svg>
+        <strong>72%</strong>
+      </div>
+    </div>
+  );
+}
+
 const SECCIONES = [
   { clave: 'paneles', nombre: 'Paneles', Icono: IPaneles, texto: 'Tableros con gráficos, indicadores y tablas que se actualizan solos con tus datos.' },
   { clave: 'presentaciones', nombre: 'Presentaciones', Icono: IPantalla, texto: 'Paneles que rotan en pantallas y televisores, con enlace público o con contraseña.' },
@@ -425,6 +450,7 @@ export default function Login() {
     <div ref={escenaRef} className={`escena tema-oscuro${bienvenida ? ' escena-saliendo' : ''}${error ? ' escena-alerta' : ''}`}>
       <Escena escenaRef={escenaRef} olasRef={olasRef} reloj={reloj} />
       <Constelacion />
+      <Decoracion />
 
       <main className="escena-centro">
         <div className="login-envoltorio">
