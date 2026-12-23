@@ -253,14 +253,16 @@ export default function PanelVer() {
   return (
     <div className="panel-vista">
       <div className="encabezado">
-        <div>
+        <div className="encabezado-titulo">
           <Link to="/" className="boton-salir" title="Salir a Paneles" aria-label="Salir a Paneles"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" /><path d="M10 17l-5-5 5-5" /><path d="M5 12h12" /></svg></Link>
+          <div className="encabezado-texto">
           {editando
             ? <input className="titulo-editable" value={panel.nombre} maxLength={80} onChange={(e) => cambiar({ nombre: e.target.value })} />
             : <h1>{panel.nombre}</h1>}
           <p className="ayuda">{minuto ? `Datos de las ${hora(minuto)} · próxima actualización a las ${hora(proxima)}` : 'Cargando datos…'}
             {panel.mi_nivel === 'ver' && ' · Solo lectura'}
             {!panel.propio && panel.mi_nivel !== 'propietario' && ' · compartido contigo'}</p>
+          </div>
         </div>
         <div className="acciones">
             {editando && puedeEditar ? (

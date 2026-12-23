@@ -1,5 +1,8 @@
 # Cambios
 
+## 1.0.47
+- Cabecera del panel: el icono de salir queda a la izquierda del título, al mismo nivel que los iconos de la derecha.
+
 ## 1.0.46
 - Cabecera del panel: «← Paneles» pasa a ser un icono de salir, y Configuración, Pantalla completa y Editar quedan solo con icono (con su descripción al pasar el mouse).
 
