@@ -1,5 +1,9 @@
 # Cambios
 
+## 1.0.33
+- Login con paleta nueva: índigo oscuro con violeta y rosa suave en todo (fondo, tarjeta, icono, botón y mini gráficas).
+- Las barras de abajo pasan a ser un solo cuerpo continuo, de un solo color, que ondula despacio.
+
 ## 1.0.32
 - Login: colores suaves en las barras del fondo (turquesa, azul, violeta, ámbar, coral y menta) y en las mini gráficas laterales.
 

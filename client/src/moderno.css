@@ -1016,22 +1016,22 @@ input.interruptor:disabled { opacity: 0.45; cursor: not-allowed; }
 .login-avatar { background: linear-gradient(145deg, #5aa0ff, #2f6fe0); }
 
 /* Login centrado, fondo negro y barras verdes tipo volumen */
-.escena { --vidrio: rgb(14 36 78 / 0.72) !important; --vidrio-borde: rgb(110 215 235 / 0.28) !important; --campo: rgb(6 20 48 / 0.7) !important; --borde: rgb(120 200 230 / 0.3) !important; --borde-hover: rgb(120 225 235 / 0.55) !important; --suave: #b0c6dc !important;
-  background: radial-gradient(60vmax circle at 50% 110%, rgb(20 110 150 / 0.5), transparent 65%), #06142f !important; }
+.escena { --vidrio: rgb(40 30 92 / 0.72) !important; --vidrio-borde: rgb(180 160 250 / 0.3) !important; --campo: rgb(20 14 56 / 0.7) !important; --borde: rgb(170 150 240 / 0.32) !important; --borde-hover: rgb(190 170 255 / 0.55) !important; --suave: #c2bce0 !important;
+  background: radial-gradient(60vmax circle at 50% 110%, rgb(150 70 170 / 0.45), transparent 65%), #120d30 !important; }
 .escena-centro { grid-template-columns: none; }
 .escena-centro .login-envoltorio { justify-self: center; }
-.login-avatar { background: linear-gradient(145deg, #2fd0d0, #1a8fb5); border-color: rgba(160, 235, 245, 0.5); box-shadow: 0 12px 28px -10px rgba(30, 190, 215, 0.6); }
-.login-saludo { color: #7fe3ea !important; }
-.login-tarjeta .btn-primario { background: linear-gradient(145deg, #2fd0d0, #1a96c0); border-color: transparent; color: #03162a; }
-.login-tarjeta .flotante input:focus { border-color: #3fd0e0; box-shadow: 0 0 0 3px rgba(63, 208, 224, 0.25); }
-.login-tarjeta .flotante input:focus + label, .login-tarjeta .flotante.con-icono:focus-within .campo-icono { color: #7fe3ea; }
-.login-tarjeta .enlace-ayuda { color: #7fe3ea; }
+.login-avatar { background: linear-gradient(145deg, #9b8cf5, #6a55d8); border-color: rgba(210, 195, 255, 0.5); box-shadow: 0 12px 28px -10px rgba(130, 100, 240, 0.6); }
+.login-saludo { color: #c4b8ff !important; }
+.login-tarjeta .btn-primario { background: linear-gradient(145deg, #9b8cf5, #e58bb6); border-color: transparent; color: #150d33; }
+.login-tarjeta .flotante input:focus { border-color: #a99af0; box-shadow: 0 0 0 3px rgba(169, 154, 240, 0.28); }
+.login-tarjeta .flotante input:focus + label, .login-tarjeta .flotante.con-icono:focus-within .campo-icono { color: #c4b8ff; }
+.login-tarjeta .enlace-ayuda { color: #c4b8ff; }
 
 /* Mini gráficas decorativas a los lados del login */
 .login-deco { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
-.deco { position: absolute; display: flex; flex-direction: column; gap: 8px; align-items: flex-start; padding: 14px 16px; border-radius: 16px; color: #cfe9f5; background: rgba(120, 200, 235, 0.08); border: 1px solid rgba(140, 215, 240, 0.2); backdrop-filter: blur(6px); animation: deco-flota 7s ease-in-out infinite; }
-.deco small { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.04em; color: #a9cde0; }
-.deco strong { font-size: 1.3rem; color: #e8fbff; }
+.deco { position: absolute; display: flex; flex-direction: column; gap: 8px; align-items: flex-start; padding: 14px 16px; border-radius: 16px; color: #e0daf8; background: rgba(170, 150, 240, 0.09); border: 1px solid rgba(190, 170, 250, 0.22); backdrop-filter: blur(6px); animation: deco-flota 7s ease-in-out infinite; }
+.deco small { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.04em; color: #bdb4e6; }
+.deco strong { font-size: 1.3rem; color: #f3efff; }
 .deco svg { display: block; }
 .deco-1 { left: 7%; top: 20%; width: 190px; } .deco-1 svg { width: 100%; }
 .deco-2 { left: 14%; bottom: 24%; width: 150px; align-items: center; animation-delay: -2s; } .deco-2 svg { width: 70px; }
