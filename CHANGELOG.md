@@ -1,5 +1,8 @@
 # Cambios
 
+## 1.0.26
+- Login: fondo negro, tarjeta de acceso al centro y barras verdes que laten como el volumen de un ecualizador (reaccionan al mouse). Se quitaron las ondas y las demás gráficas.
+
 ## 1.0.25
 - Login: el fondo ahora tiene varias gráficas en movimiento: barras que suben y bajan, una gráfica de líneas «en vivo», un anillo con porciones que cambian y las ondas con puntos.
 

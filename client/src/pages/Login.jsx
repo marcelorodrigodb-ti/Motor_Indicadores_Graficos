@@ -28,86 +28,45 @@ const IOrigenes = () => <Icono tam={22}><ellipse cx="12" cy="6" rx="8" ry="3" />
 const IAlertas = () => <Icono tam={22}><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0" /></Icono>;
 const IEscudo = () => <Icono><path d="M12 3l8 3v6c0 5-3.4 8-8 9-4.6-1-8-4-8-9V6z" /><path d="M9 12l2 2 4-4" /></Icono>;
 
-// Fondo de ondas (como una gráfica de líneas) que fluyen despacio y se levantan donde pasa el mouse.
+// Fondo negro con barras verdes que laten como el volumen de un ecualizador (más fuerte donde pasa el mouse).
 function Constelacion() {
   const lienzo = useRef(null);
   useEffect(() => {
     const c = lienzo.current;
     const ctx = c.getContext('2d');
-    let w = 0; let h = 0; let raf; let t = 0;
-    const raton = { x: -9999, y: 0, fuerza: 0, objetivo: 0 };
-    const mover = (e) => { const r = c.getBoundingClientRect(); raton.x = e.clientX - r.left; raton.y = e.clientY - r.top; raton.objetivo = 1; };
+    let w = 0; let h = 0; let raf; let t = 0; let barras = [];
+    const raton = { x: -9999, fuerza: 0, objetivo: 0 };
+    const mover = (e) => { const r = c.getBoundingClientRect(); raton.x = e.clientX - r.left; raton.objetivo = 1; };
     const salir = () => { raton.objetivo = 0; };
     const medir = () => {
       const r = c.parentElement.getBoundingClientRect();
       const d = Math.min(window.devicePixelRatio || 1, 2);
       w = r.width; h = r.height; c.width = w * d; c.height = h * d; ctx.setTransform(d, 0, 0, d, 0, 0);
-    };
-    // Cada capa: altura base (fracción del alto), amplitud, frecuencia, velocidad, opacidad.
-    const capas = [
-      { b: 0.86, a: 26, f: 0.0042, v: 0.5, o: 0.1 }, { b: 0.78, a: 34, f: 0.0031, v: -0.38, o: 0.1 },
-      { b: 0.7, a: 30, f: 0.0052, v: 0.62, o: 0.09 }, { b: 0.62, a: 24, f: 0.0036, v: -0.5, o: 0.08 }, { b: 0.54, a: 20, f: 0.006, v: 0.42, o: 0.07 },
-    ];
-    const y = (k, x) => {
-      const e = capas[k];
-      const base = e.b * h + e.a * Math.sin(x * e.f + t * e.v) + e.a * 0.5 * Math.sin(x * e.f * 2.3 - t * e.v * 1.3);
-      const dx = (x - raton.x) / 140;
-      return base - raton.fuerza * (60 + k * 8) * Math.exp(-dx * dx);
+      const n = Math.max(24, Math.round(w / 26));
+      barras = Array.from({ length: n }, (_, i) => ({ f1: 0.6 + Math.random() * 1.4, f2: 1.5 + Math.random() * 2.5, p: Math.random() * 6.28, q: Math.random() * 6.28, nivel: 0, pico: 0, i }));
     };
     const dibujar = () => {
       t += 0.016;
       raton.fuerza += (raton.objetivo - raton.fuerza) * 0.06;
       ctx.clearRect(0, 0, w, h);
-      const ancho = w > 900;
-      // Barras que suben y bajan, repartidas por todo el ancho.
-      const nb = Math.max(14, Math.round(w / 46));
-      const bw = w / nb;
-      for (let i = 0; i < nb; i++) {
-        const alto = (0.3 + 0.28 * Math.sin(t * 0.7 + i * 0.9) + 0.18 * Math.sin(t * 1.3 + i * 2.1)) * h * 0.42;
-        const g = ctx.createLinearGradient(0, h - alto, 0, h);
-        g.addColorStop(0, 'rgba(200,222,255,0.2)'); g.addColorStop(1, 'rgba(200,222,255,0.02)');
-        ctx.fillStyle = g;
-        ctx.beginPath(); ctx.roundRect(i * bw + bw * 0.18, h - alto, bw * 0.64, alto, [6, 6, 0, 0]); ctx.fill();
+      const n = barras.length; const bw = w / n; const alto = 9; const hueco = 3; const maxFilas = Math.floor((h * 0.62) / (alto + hueco));
+      for (const b of barras) {
+        const x = b.i * bw + bw * 0.14;
+        const dxr = (b.i * bw + bw / 2 - raton.x) / 160;
+        const cerca = Math.exp(-dxr * dxr) * raton.fuerza;
+        const base = 0.16 + 0.3 * (0.5 + 0.5 * Math.sin(t * b.f1 + b.p)) + 0.28 * (0.5 + 0.5 * Math.sin(t * b.f2 + b.q));
+        const objetivo = Math.min(1, base + cerca * 0.35);
+        b.nivel += (objetivo - b.nivel) * (objetivo > b.nivel ? 0.35 : 0.08); // sube rápido, baja despacio
+        const filas = Math.round(b.nivel * maxFilas);
+        b.pico = Math.max(filas, b.pico - 0.12);
+        for (let k = 0; k < filas; k++) {
+          const f = k / maxFilas; // verde a amarillo-verde arriba
+          ctx.fillStyle = f > 0.82 ? 'rgba(190,235,80,0.92)' : `rgba(${40 + f * 120},${205 - f * 20},${110 - f * 50},${0.5 + f * 0.4})`;
+          ctx.beginPath(); ctx.roundRect(x, h - (k + 1) * (alto + hueco), bw * 0.72, alto, 2); ctx.fill();
+        }
+        ctx.fillStyle = 'rgba(200,245,150,0.9)';
+        ctx.fillRect(x, h - (Math.round(b.pico) + 1) * (alto + hueco) - 1, bw * 0.72, 3);
       }
-      if (ancho) {
-        // Gráfica de líneas "en vivo" (arriba a la izquierda): la serie avanza sola.
-        const gx = w * 0.05; const gy = h * 0.07; const gw = w * 0.42; const gh = h * 0.17;
-        ctx.strokeStyle = 'rgba(220,235,255,0.12)'; ctx.lineWidth = 1;
-        for (let k = 0; k <= 3; k++) { ctx.beginPath(); ctx.moveTo(gx, gy + (gh * k) / 3); ctx.lineTo(gx + gw, gy + (gh * k) / 3); ctx.stroke(); }
-        const dato = (x) => 0.5 + 0.22 * Math.sin((x + t * 60) * 0.035) + 0.16 * Math.sin((x + t * 60) * 0.09 + 1.3) + 0.08 * Math.sin((x + t * 60) * 0.21);
-        ctx.beginPath();
-        for (let x = 0; x <= gw; x += 4) (x ? ctx.lineTo(gx + x, gy + gh * (1 - dato(x))) : ctx.moveTo(gx + x, gy + gh * (1 - dato(x))));
-        ctx.strokeStyle = 'rgba(230,242,255,0.8)'; ctx.lineWidth = 2; ctx.stroke();
-        ctx.lineTo(gx + gw, gy + gh); ctx.lineTo(gx, gy + gh); ctx.closePath();
-        const ga = ctx.createLinearGradient(0, gy, 0, gy + gh); ga.addColorStop(0, 'rgba(200,222,255,0.28)'); ga.addColorStop(1, 'rgba(200,222,255,0)');
-        ctx.fillStyle = ga; ctx.fill();
-        ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(gx + gw, gy + gh * (1 - dato(gw)), 4, 0, 6.2832); ctx.fill();
-        // Anillo con porciones que cambian (arriba, entre la gráfica y la tarjeta).
-        const cx = w * 0.5; const cy = h * 0.16; const rr = Math.min(h * 0.1, 62);
-        const partes = [0.4 + 0.12 * Math.sin(t * 0.8), 0.25 + 0.08 * Math.sin(t * 1.1 + 1), 0.2 + 0.06 * Math.sin(t * 0.9 + 2)];
-        partes.push(1 - partes.reduce((u, v) => u + v, 0));
-        let ang = -Math.PI / 2 + t * 0.25;
-        partes.forEach((pt, k) => {
-          const fin = ang + pt * 6.2832 - 0.05;
-          ctx.beginPath(); ctx.arc(cx, cy, rr, ang, fin); ctx.strokeStyle = `rgba(${225 - k * 14},${238 - k * 10},255,${0.85 - k * 0.2})`; ctx.lineWidth = 12; ctx.lineCap = 'round'; ctx.stroke();
-          ang += pt * 6.2832;
-        });
-        ctx.lineCap = 'butt';
-      }
-      capas.forEach((e, k) => {
-        ctx.beginPath(); ctx.moveTo(0, h);
-        for (let x = 0; x <= w + 6; x += 6) ctx.lineTo(x, y(k, x));
-        ctx.lineTo(w, h); ctx.closePath();
-        const g = ctx.createLinearGradient(0, e.b * h - 50, 0, h);
-        g.addColorStop(0, `rgba(210,228,255,${e.o * 1.6})`); g.addColorStop(1, 'rgba(210,228,255,0)');
-        ctx.fillStyle = g; ctx.fill();
-        ctx.beginPath();
-        for (let x = 0; x <= w + 6; x += 6) (x ? ctx.lineTo(x, y(k, x)) : ctx.moveTo(x, y(k, x)));
-        ctx.strokeStyle = `rgba(225,238,255,${0.16 + e.o})`; ctx.lineWidth = k === 0 ? 2 : 1.2; ctx.stroke();
-      });
-      // Puntos sobre la línea principal, como los datos de una gráfica.
-      ctx.fillStyle = 'rgba(235,244,255,0.85)';
-      for (let x = 60; x < w; x += 140) { ctx.beginPath(); ctx.arc(x, y(0, x), 3, 0, 6.2832); ctx.fill(); }
       if (!sinMovimiento()) raf = requestAnimationFrame(dibujar);
     };
     medir(); dibujar();
@@ -471,8 +430,7 @@ export default function Login() {
       <Escena escenaRef={escenaRef} olasRef={olasRef} reloj={reloj} />
       <Constelacion />
 
-      <main className="escena-centro escena-dividida">
-        <Presentacion />
+      <main className="escena-centro">
         <div className="login-envoltorio">
 
           {bienvenida ? (

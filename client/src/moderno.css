@@ -1014,3 +1014,15 @@ input.interruptor:disabled { opacity: 0.45; cursor: not-allowed; }
   background: radial-gradient(55vmax circle at 14% 22%, rgb(120 110 245 / 0.75), transparent 62%), radial-gradient(60vmax circle at 96% 100%, rgb(20 170 235 / 0.85), transparent 62%), radial-gradient(50vmax circle at 55% 70%, rgb(30 60 170 / 0.5), transparent 70%), linear-gradient(135deg, #3a3fb8 0%, #2a3a9c 45%, #1f64c0 100%) !important; }
 .login-seccion-texto { background: rgba(60, 70, 190, 0.38); }
 .login-avatar { background: linear-gradient(145deg, #5aa0ff, #2f6fe0); }
+
+/* Login centrado, fondo negro y barras verdes tipo volumen */
+.escena { --vidrio: rgb(18 22 20 / 0.78) !important; --vidrio-borde: rgb(110 220 160 / 0.22) !important; --campo: rgb(8 12 10 / 0.8) !important; --borde: rgb(120 200 160 / 0.26) !important; --borde-hover: rgb(120 220 170 / 0.5) !important; --suave: #a9bdb2 !important;
+  background: radial-gradient(60vmax circle at 50% 110%, rgb(20 70 45 / 0.45), transparent 65%), #050706 !important; }
+.escena-centro { grid-template-columns: none; }
+.escena-centro .login-envoltorio { justify-self: center; }
+.login-avatar { background: linear-gradient(145deg, #2fc98a, #178a5c); border-color: rgba(150, 240, 190, 0.5); box-shadow: 0 12px 28px -10px rgba(30, 200, 130, 0.6); }
+.login-saludo { color: #7fe0b0 !important; }
+.login-tarjeta .btn-primario { background: linear-gradient(145deg, #2fc98a, #1a9a68); border-color: transparent; color: #04140d; }
+.login-tarjeta .flotante input:focus { border-color: #3fd496; box-shadow: 0 0 0 3px rgba(63, 212, 150, 0.25); }
+.login-tarjeta .flotante input:focus + label, .login-tarjeta .flotante.con-icono:focus-within .campo-icono { color: #7fe0b0; }
+.login-tarjeta .enlace-ayuda { color: #7fe0b0; }
