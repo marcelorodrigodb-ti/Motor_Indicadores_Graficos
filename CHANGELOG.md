@@ -1,5 +1,8 @@
 # Cambios
 
+## 1.0.54
+- Corrección: en las pantallas públicas el botón de volver quedó vacío (se ocultaba también el logo); ahora muestra el icono del sistema.
+
 ## 1.0.53
 - Pantallas públicas: el botón de volver a Presentaciones muestra solo el icono del sistema (con la descripción al pasar el mouse).
 

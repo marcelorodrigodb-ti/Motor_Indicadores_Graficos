@@ -173,7 +173,7 @@ export default function Publico() {
       <header className="pub-barra">
         <Link className="pub-volver" to="/p" title="Volver a las presentaciones" aria-label="Volver a las presentaciones">
           <Marca tam={20} />
-          <span>Presentaciones</span>
+          <span className="pub-volver-texto">Presentaciones</span>
         </Link>
         <div className="pub-titulos">
           <span className="pub-presentacion">{meta.nombre}</span>

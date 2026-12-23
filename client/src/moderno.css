@@ -939,7 +939,7 @@ input.interruptor:disabled { opacity: 0.45; cursor: not-allowed; }
 /* Volver desde una presentación pública */
 .pub-volver { display: inline-flex; align-items: center; gap: 7px; flex: none; padding: 8px 14px 8px 11px; border-radius: 999px; border: 1px solid var(--borde); background: var(--superficie); color: var(--texto); font-size: 0.85rem; font-weight: 600; text-decoration: none; transition: background 0.15s, border-color 0.15s; }
 .pub-volver:hover { border-color: var(--acento); background: var(--campo); }
-@media (max-width: 700px) { .pub-volver span { display: none; } .pub-volver { padding: 8px; } }
+@media (max-width: 700px) { .pub-volver .pub-volver-texto { display: none; } .pub-volver { padding: 8px; } }
 
 /* Tarjetas de la lista pública: mismo aspecto que las de Paneles (franja de color arriba, icono, "Abrir") */
 .pub-carta { aspect-ratio: auto; width: clamp(240px, 20vw, 310px); min-height: 190px; border-radius: 14px; border-top: 4px solid var(--primario); background: var(--superficie); box-shadow: var(--sombra); }
@@ -1106,5 +1106,5 @@ input.interruptor:disabled { opacity: 0.45; cursor: not-allowed; }
 .barra-filtros-completa .variable span { font-size: 0.85rem; }
 
 /* Lista pública: el botón de volver es solo el icono del sistema. */
-.pub-volver span { display: none; }
+.pub-volver .pub-volver-texto { display: none; }
 .pub-volver { padding: 8px; }
