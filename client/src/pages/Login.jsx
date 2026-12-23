@@ -59,7 +59,7 @@ function Constelacion() {
         b.nivel += (Math.min(1, base + cerca * 0.25) - b.nivel) * 0.05;
         const alto = b.nivel * h * 0.42;
         const g = ctx.createLinearGradient(0, h - alto, 0, h);
-        g.addColorStop(0, 'rgba(63,212,150,0.24)'); g.addColorStop(1, 'rgba(63,212,150,0.03)');
+        g.addColorStop(0, 'rgba(63,208,224,0.26)'); g.addColorStop(1, 'rgba(63,208,224,0.03)');
         ctx.fillStyle = g;
         ctx.beginPath(); ctx.roundRect(x, h - alto, bw * 0.6, alto, [5, 5, 0, 0]); ctx.fill();
       }

@@ -1,5 +1,8 @@
 # Cambios
 
+## 1.0.30
+- Login: los tonos negro y verde pasan a azul navy y azul turquesa (fondo, tarjeta, barras, icono y botón).
+
 ## 1.0.29
 - Login: se vuelve al aspecto de la 1.0.27 (barras suaves y tarjeta sin los retoques de la 1.0.28).
 
