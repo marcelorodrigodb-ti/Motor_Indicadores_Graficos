@@ -1,5 +1,8 @@
 # Cambios
 
+## 1.0.14
+- Tarjetas de Paneles: la franja de color sigue la curva del borde, todas las de una fila tienen la misma altura y las etiquetas usan el color del panel con tonos más suaves.
+
 ## 1.0.13
 - Cada panel puede tener **color, icono y etiquetas** propios (Configuración > General). Se ven en su tarjeta de la lista de Paneles.
 - La portada de Paneles es más pequeña.

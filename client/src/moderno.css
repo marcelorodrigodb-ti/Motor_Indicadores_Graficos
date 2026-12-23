@@ -901,3 +901,14 @@ input.interruptor:disabled { opacity: 0.45; cursor: not-allowed; }
 .pn-chip-edit button { all: unset; cursor: pointer; font-size: 0.9rem; line-height: 1; opacity: 0.7; }
 .pn-chip-edit button:hover { opacity: 1; }
 .pn-chip.pn-etiqueta { background: color-mix(in srgb, var(--pn, var(--primario)) 10%, transparent); color: var(--pn, var(--primario)); border: 1px solid color-mix(in srgb, var(--pn, var(--primario)) 30%, transparent); }
+/* Tarjetas de Paneles: franja de color que sigue la curva del borde, misma altura y chips más suaves */
+.pn-lista { align-items: stretch; }
+.pn-tarjeta { border-top: 4px solid var(--pn); border-radius: 14px; }
+.pn-tarjeta::before { display: none; }
+.pn-previa > a:first-child { border-radius: 10px 10px 0 0; }
+.pn-lista-lista .pn-tarjeta { border-top-width: 1px; border-left: 4px solid var(--pn); }
+.pn-chip { background: color-mix(in srgb, var(--suave) 14%, transparent); }
+.pn-chip.pn-publico { background: color-mix(in srgb, #2f9e6b 18%, transparent); color: #3fb982; }
+.pn-chip.pn-rol { background: color-mix(in srgb, var(--pn) 16%, transparent); color: var(--pn); }
+.pn-chip.pn-grupo { background: transparent; border: 1px solid color-mix(in srgb, var(--pn) 45%, transparent); color: var(--pn); }
+.pn-icono { background: color-mix(in srgb, var(--pn) 16%, transparent); }
