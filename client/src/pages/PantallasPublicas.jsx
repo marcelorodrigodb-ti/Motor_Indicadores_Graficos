@@ -20,7 +20,9 @@ function Carta({ p, i }) {
   return (
     <Link to={`/p/${p.token}`} className="pub-carta" style={{ '--i': i }}>
       <div className="pub-carta-vista" aria-hidden="true">
-        <span className="pub-carta-icono">{p.protegida ? <Candado tam={30} /> : <Pantalla />}</span>
+        <span className="pub-carta-icono">{p.protegida ? <Candado tam={26} /> : <Pantalla />}</span>
+        <span className="pub-carta-estado"><i /> {p.protegida ? 'Protegida' : 'En vivo'}</span>
+        <span className="pub-carta-marca"><Marca tam={74} /></span>
       </div>
       <div className="pub-carta-pie">
         <span className="pub-carta-nombre">{conSaltos(p.nombre)}</span>

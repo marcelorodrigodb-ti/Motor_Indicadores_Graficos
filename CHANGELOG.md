@@ -1,5 +1,9 @@
 # Cambios
 
+## 1.0.20
+- Lista pública: tarjetas más completas (banda con degradado, icono, estado «En vivo», cantidad de paneles y botón «Abrir»).
+- El botón de volver usa el logo del sistema.
+
 ## 1.0.19
 - Pantallas públicas: al abrir una presentación hay un botón «Presentaciones» para volver a la lista.
 - Las tarjetas de la lista pública usan el mismo estilo que las de Paneles (franja de color, icono y «Abrir»).
