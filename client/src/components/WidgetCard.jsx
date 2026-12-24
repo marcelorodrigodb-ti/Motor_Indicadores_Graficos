@@ -230,7 +230,7 @@ function RelojWidget({ config = {}, tam }) {
   );
 }
 
-export default function WidgetCard({ widget, datos, datosDe, minuto, editando, onEditar, onEliminar, onDuplicar, onPestana, onAmpliar }) {
+export default function WidgetCard({ widget, datos, datosDe, minuto, editando, onEditar, onEliminar, onDuplicar, onCopiar, onPestana, onAmpliar }) {
   if (widget.tipo === 'grupo') return <TarjetaPestanas widget={widget} datosDe={datosDe} minuto={minuto} onAmpliar={onAmpliar} />;
   const cfg = widget.config || {};
   return (
@@ -245,7 +245,8 @@ export default function WidgetCard({ widget, datos, datosDe, minuto, editando, o
             <>
               {onPestana && widget.tipo !== 'texto' && widget.tipo !== 'imagen' && <button className="icono icono-pestana" title="Agregar una pestaña con otro gráfico a esta tarjeta" onClick={onPestana}>＋ Pestaña</button>}
               <button className="icono" title="Editar" onClick={onEditar}>✎</button>
-              <button className="icono" title="Duplicar" onClick={onDuplicar}>⧉</button>
+              <button className="icono" title="Duplicar en este panel" onClick={onDuplicar}>⧉</button>
+              {onCopiar && <button className="icono" title="Copiar (para pegarlo en otro panel)" onClick={onCopiar}>⎘</button>}
               <button className="icono peligro" title="Quitar" onClick={onEliminar}>✕</button>
             </>
           ) : onAmpliar && <button className="icono icono-ampliar" title="Ampliar" aria-label={`Ampliar ${widget.titulo}`} onClick={onAmpliar}>⤢</button>}

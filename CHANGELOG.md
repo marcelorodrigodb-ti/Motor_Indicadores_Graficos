@@ -1,5 +1,8 @@
 # Cambios
 
+## 1.0.67
+- Paneles: se puede copiar un widget (botón ⎘ de la tarjeta, en modo edición) y pegarlo en otro panel o pestaña con el botón «Pegar» de la barra de edición. La copia lleva toda su configuración.
+
 ## 1.0.66
 - Presentaciones públicas: las pantallas abiertas se actualizan solas (en unos 20 s) cuando cambia la presentación (paneles nuevos, orden, tiempos, nombre) y se recargan completas cuando el sistema se actualiza de versión. Nuevo «Recargar las pantallas» en el menú ⋯ de cada presentación para forzar la recarga.
 

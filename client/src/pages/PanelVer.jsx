@@ -193,6 +193,29 @@ export default function PanelVer() {
     const copia = { ...w, id: nuevoId(), titulo: `${w.titulo} (copia)`.slice(0, 80), pos: { ...w.pos, ...lugarLibre(aqui, w.pos.w, w.pos.h) } };
     cambiar({ widgets: [...panel.widgets, copia] });
   }
+  // Copiar y pegar un widget entre paneles: la copia vive en el navegador (localStorage), así sirve para pasar de un panel a otro.
+  const CLAVE_COPIA = 'mg_widget_copiado';
+  const leerCopia = () => { try { const c = JSON.parse(localStorage.getItem(CLAVE_COPIA) || 'null'); return c?.widget ? c : null; } catch { return null; } };
+  const [copiado, setCopiado] = useState(leerCopia);
+  useEffect(() => {
+    const alCambiar = (e) => { if (e.key === CLAVE_COPIA) setCopiado(leerCopia()); };
+    window.addEventListener('storage', alCambiar);
+    return () => window.removeEventListener('storage', alCambiar);
+  }, []);
+  function copiar(w) {
+    const { id: _id, pestana: _pestana, ...resto } = w;
+    const c = { widget: JSON.parse(JSON.stringify(resto)), de: panel.nombre };
+    try { localStorage.setItem(CLAVE_COPIA, JSON.stringify(c)); setCopiado(c); } catch { setError('No se pudo copiar el widget en este navegador.'); }
+  }
+  function pegar() {
+    const c = leerCopia();
+    if (!c) return;
+    const w = c.widget;
+    const aqui = panel.widgets.filter((x) => x.pestana === pestana).map(rect);
+    const ancho = w.pos?.w || 16; const alto = w.pos?.h || 15;
+    const nuevo = { ...w, id: nuevoId(), pestana: pestana, pos: { ...(w.pos || {}), w: ancho, h: alto, ...lugarLibre(aqui, ancho, alto) } };
+    cambiar({ widgets: [...panel.widgets, nuevo] });
+  }
   // Posiciones nuevas tras arrastrar o redimensionar: { id: {x,y,w,h} }.
   const mover = useCallback((cambio) => {
     setPanel((p) => ({ ...p, widgets: p.widgets.map((w) => (cambio[w.id] ? { ...w, pos: { ...w.pos, ...cambio[w.id] } } : w)) }));
@@ -279,6 +302,7 @@ export default function PanelVer() {
                     </div>
                   )}
                 </div>
+                {copiado && <button className="btn btn-secundario" onClick={pegar} title={`Pega aquí una copia de «${copiado.widget.titulo}»${copiado.de ? ` (de ${copiado.de})` : ''}`}>Pegar «{String(copiado.widget.titulo || 'widget').slice(0, 22)}»</button>}
                 <button className="btn btn-secundario" onClick={() => setEditorFiltros(true)}>Filtros…</button>
                 <button className="btn btn-secundario" onClick={descartar}>Cancelar</button>
                 <button className="btn btn-primario" disabled={guardando || !sucio} onClick={guardar}>{guardando ? 'Guardando…' : 'Guardar'}</button>
@@ -314,7 +338,7 @@ export default function PanelVer() {
       <Rejilla widgets={editando ? delPestana : agruparPestanas(delPestana)} editando={editando} onCambio={mover}
         dibujar={(w) => (
           <WidgetCard widget={w} datos={datos[w.id]} datosDe={(id) => datos[id]} minuto={minuto} editando={editando}
-            onEditar={() => setFormulario(w)} onEliminar={() => quitar(w)} onDuplicar={() => duplicar(w)} onPestana={() => agregarPestana(w)} onAmpliar={(m) => setAmpliado(m?.tipo ? m : w)} />
+            onEditar={() => setFormulario(w)} onEliminar={() => quitar(w)} onDuplicar={() => duplicar(w)} onCopiar={() => copiar(w)} onPestana={() => agregarPestana(w)} onAmpliar={(m) => setAmpliado(m?.tipo ? m : w)} />
         )} />
       {configurando && (
         <ConfiguracionPanel panelId={panel.id} nombre={panel.nombre} onCerrar={() => setConfigurando(false)}

@@ -2,7 +2,7 @@
 
 Tableros en línea con gráficos alimentados por orígenes de datos: PostgreSQL, MySQL, MariaDB, SQL Server, Oracle, MongoDB y APIs HTTP/JSON (los archivos Excel/CSV vienen en la siguiente fase). Se sirve por el **puerto 3502**. Los datos del propio sistema (usuarios, permisos, tableros, textos, imágenes, alertas…) viven en **PostgreSQL**.
 
-**Versión 1.0.66** · [Cambios](CHANGELOG.md)
+**Versión 1.0.67** · [Cambios](CHANGELOG.md)
 
 ## Instalación en otro equipo (Windows)
 
