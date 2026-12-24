@@ -1,5 +1,8 @@
 # Cambios
 
+## 1.0.70
+- Paneles: un widget se puede descargar como archivo JSON (botón ⭳ de la tarjeta, en modo edición) y subir a otro panel con «+ Agregar → Importar widget (JSON)…». El archivo no lleva claves ni direcciones; el origen se reconoce por nombre y tipo.
+
 ## 1.0.69
 - Widget de texto: la letra se adapta al tamaño del widget. «Automático» y «Gigante» llenan el ancho y el alto disponibles; Muy grande, Grande, Normal, Chica y Mínima son proporciones de ese tamaño. Se reajusta sola al cambiar el tamaño del widget o el texto.
 

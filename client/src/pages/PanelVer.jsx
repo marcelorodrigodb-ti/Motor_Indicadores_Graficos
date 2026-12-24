@@ -216,6 +216,38 @@ export default function PanelVer() {
     const nuevo = { ...w, id: nuevoId(), pestana: pestana, pos: { ...(w.pos || {}), w: ancho, h: alto, ...lugarLibre(aqui, ancho, alto) } };
     cambiar({ widgets: [...panel.widgets, nuevo] });
   }
+  // Un solo widget como archivo JSON: sin claves ni direcciones; del origen solo van su nombre y tipo.
+  function descargarWidget(w) {
+    const { id: _id, pestana: _pestana, origen_id, ...resto } = w;
+    const o = origenes.find((x) => x.id === origen_id);
+    const archivo = { formato: 'motor-grafico/widget', version: 1, exportado: new Date().toISOString(), widget: { ...resto, origen_ref: o ? 'o1' : null }, origenes: o ? [{ ref: 'o1', nombre: o.nombre, tipo: o.tipo }] : [] };
+    const nombre = String(w.titulo || w.tipo || 'widget').replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '').toLowerCase() || 'widget';
+    const url = URL.createObjectURL(new Blob([JSON.stringify(archivo, null, 2)], { type: 'application/json' }));
+    const a = document.createElement('a');
+    a.href = url; a.download = `widget-${nombre}.json`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+  const entradaArchivo = useRef(null);
+  async function subirWidget(e) {
+    const f = e.target.files?.[0];
+    e.target.value = '';
+    if (!f) return;
+    try {
+      if (f.size > 1024 * 1024) throw new Error('El archivo es demasiado grande para ser un widget.');
+      const d = JSON.parse(await f.text());
+      if (d?.formato !== 'motor-grafico/widget' || d.version !== 1 || !d.widget || typeof d.widget !== 'object') throw new Error('El archivo no es un widget exportado por Motor Gráfico.');
+      const { origen_ref, id: _i, pestana: _p, origen_id: _o, ...w } = d.widget;
+      // El origen se busca en esta instalación por nombre y tipo; si no existe, queda sin origen para elegirlo en el editor.
+      const pedido = (d.origenes || []).find((x) => x.ref === origen_ref);
+      const local = pedido && origenes.find((x) => x.nombre === pedido.nombre && x.tipo === pedido.tipo);
+      const aqui = panel.widgets.filter((x) => x.pestana === pestana).map(rect);
+      const ancho = Number(w.pos?.w) || 16; const alto = Number(w.pos?.h) || 15;
+      const nuevo = { ...w, id: nuevoId(), pestana, origen_id: local ? local.id : null, pos: { ...(w.pos || {}), w: ancho, h: alto, ...lugarLibre(aqui, ancho, alto) } };
+      cambiar({ widgets: [...panel.widgets, nuevo] });
+      setError(pedido && !local ? `Se agregó el widget, pero no hay un origen «${pedido.nombre}» (${pedido.tipo}) en esta instalación: edítalo y elige el origen.` : '');
+    } catch (err) { setError(err instanceof SyntaxError ? 'El archivo no es un JSON válido.' : err.message); }
+  }
   // Posiciones nuevas tras arrastrar o redimensionar: { id: {x,y,w,h} }.
   const mover = useCallback((cambio) => {
     setPanel((p) => ({ ...p, widgets: p.widgets.map((w) => (cambio[w.id] ? { ...w, pos: { ...w.pos, ...cambio[w.id] } } : w)) }));
@@ -299,9 +331,11 @@ export default function PanelVer() {
                       <button role="menuitem" onClick={() => { setMenuAgregar(false); setFormulario({ tipo: 'texto' }); }}>Texto</button>
                       <button role="menuitem" onClick={() => { setMenuAgregar(false); setFormulario({ tipo: 'imagen' }); }}>Imagen</button>
                       <button role="menuitem" onClick={() => { setMenuAgregar(false); setFormulario({ tipo: 'reloj' }); }}>Reloj</button>
+                      <button role="menuitem" onClick={() => { setMenuAgregar(false); entradaArchivo.current?.click(); }}>Importar widget (JSON)…</button>
                     </div>
                   )}
                 </div>
+                <input ref={entradaArchivo} type="file" accept=".json,application/json" hidden onChange={subirWidget} />
                 {copiado && <button className="btn btn-secundario" onClick={pegar} title={`Pega aquí una copia de «${copiado.widget.titulo}»${copiado.de ? ` (de ${copiado.de})` : ''}`}>Pegar «{String(copiado.widget.titulo || 'widget').slice(0, 22)}»</button>}
                 <button className="btn btn-secundario" onClick={() => setEditorFiltros(true)}>Filtros…</button>
                 <button className="btn btn-secundario" onClick={descartar}>Cancelar</button>
@@ -338,7 +372,7 @@ export default function PanelVer() {
       <Rejilla widgets={editando ? delPestana : agruparPestanas(delPestana)} editando={editando} onCambio={mover}
         dibujar={(w) => (
           <WidgetCard widget={w} datos={datos[w.id]} datosDe={(id) => datos[id]} minuto={minuto} editando={editando}
-            onEditar={() => setFormulario(w)} onEliminar={() => quitar(w)} onDuplicar={() => duplicar(w)} onCopiar={() => copiar(w)} onPestana={() => agregarPestana(w)} onAmpliar={(m) => setAmpliado(m?.tipo ? m : w)} />
+            onEditar={() => setFormulario(w)} onEliminar={() => quitar(w)} onDuplicar={() => duplicar(w)} onCopiar={() => copiar(w)} onDescargar={() => descargarWidget(w)} onPestana={() => agregarPestana(w)} onAmpliar={(m) => setAmpliado(m?.tipo ? m : w)} />
         )} />
       {configurando && (
         <ConfiguracionPanel panelId={panel.id} nombre={panel.nombre} onCerrar={() => setConfigurando(false)}
