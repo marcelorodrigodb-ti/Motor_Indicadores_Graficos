@@ -1,5 +1,8 @@
 # Cambios
 
+## 1.0.71
+- Barras con números dentro: el número solo se escribe si cabe en la barra; si el texto es más ancho que la barra se oculta y aparece cuando la barra tiene espacio (por ejemplo, al agrandar el widget). Antes se veía encimado en las barras cortas.
+
 ## 1.0.70
 - Paneles: un widget se puede descargar como archivo JSON (botón ⭳ de la tarjeta, en modo edición) y subir a otro panel con «+ Agregar → Importar widget (JSON)…». El archivo no lleva claves ni direcciones; el origen se reconoce por nombre y tipo.
 

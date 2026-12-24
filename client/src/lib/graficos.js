@@ -368,7 +368,12 @@ function cartesiano(widget, datos, x) {
         ...(relleno > 0 ? { areaStyle: { opacity: relleno / 100, ...(umbrales ? {} : { color: col }) } } : {}),
       };
     }
-    return { ...comun, type: 'bar', barMaxWidth: horizontal ? 30 : 48, itemStyle: { borderRadius: horizontal ? [0, 4, 4, 0] : [4, 4, 0, 0], ...(umbrales ? {} : { color: col }) } };
+    // Un número dentro de la barra solo se escribe si cabe: si el texto es más ancho (o más alto) que la barra, se oculta
+    // y aparece cuando la barra crece lo bastante (por ejemplo al agrandar el widget).
+    const cabe = dentro && cfg.etiquetas && modoEt !== 'hover'
+      ? { label: { ...etiquetas, overflow: 'truncate', ellipsis: '' }, labelLayout: (p) => ((horizontal ? p.labelRect.width + 8 > p.rect.width : p.labelRect.width + 4 > p.rect.width || p.labelRect.height + 4 > p.rect.height) ? { width: 1 } : {}) }
+      : undefined;
+    return { ...comun, ...(cabe || {}), type: 'bar', barMaxWidth: horizontal ? 30 : 48, itemStyle: { borderRadius: horizontal ? [0, 4, 4, 0] : [4, 4, 0, 0], ...(umbrales ? {} : { color: col }) } };
   });
   const g = margen(x, hayLeyenda);
   return {
