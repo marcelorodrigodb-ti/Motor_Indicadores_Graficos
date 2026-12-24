@@ -1,5 +1,8 @@
 # Cambios
 
+## 1.0.72
+- Tablas: el widget ahora respeta «Tamaño de letra» (Mínima a Gigante); antes lo ignoraba y siempre se veía igual.
+
 ## 1.0.71
 - Barras con números dentro: el número solo se escribe si cabe en la barra; si el texto es más ancho que la barra se oculta y aparece cuando la barra tiene espacio (por ejemplo, al agrandar el widget). Antes se veía encimado en las barras cortas.
 

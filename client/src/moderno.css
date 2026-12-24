@@ -168,7 +168,7 @@ input.interruptor:checked::after { transform: translateX(16px); }
 .tarjeta-transparente { background: none; border-color: transparent; box-shadow: none; }
 .tarjeta-texto .tarjeta-cuerpo { overflow: auto; }
 .tarjeta-cuerpo { padding: 8px 14px 14px; }
-.tabla th { text-transform: uppercase; font-size: 0.7rem; letter-spacing: 0.06em; }
+.tabla th { text-transform: uppercase; font-size: var(--cab, 0.7rem); letter-spacing: 0.06em; }
 .tabla tbody tr:hover td { background: var(--hover); }
 .modal { border-radius: 18px; border: 1px solid var(--borde); box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.7); background: var(--superficie); }
 .modal-fondo { backdrop-filter: blur(4px); }

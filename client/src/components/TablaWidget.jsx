@@ -2,6 +2,9 @@ import { useEffect, useMemo, useState } from 'react';
 import { etiqueta, formatear, colorUmbral } from '../lib/graficos.js';
 
 // Tabla con orden por columna, paginación y fila de totales opcional.
+// Tamaño de letra de la tabla (rem); sin elegir, el de siempre.
+const TAM_TABLA = { minima: 0.7, chica: 0.8, normal: 0.9, grande: 1.2, enorme: 1.7, gigante: 2.3 };
+
 export default function TablaWidget({ widget, datos }) {
   const cfg = widget.config || {};
   const porPagina = cfg.por_pagina || 10;
@@ -44,7 +47,7 @@ export default function TablaWidget({ widget, datos }) {
   return (
     <div className="tabla-widget">
       <div className="tabla-widget-cuerpo">
-        <table className="tabla">
+        <table className="tabla" style={TAM_TABLA[cfg.tam_letra] ? { fontSize: `${TAM_TABLA[cfg.tam_letra]}rem`, '--cab': `${TAM_TABLA[cfg.tam_letra] * 0.7}rem` } : undefined}>
           <thead>
             <tr>
               {columnas.map((c) => (
