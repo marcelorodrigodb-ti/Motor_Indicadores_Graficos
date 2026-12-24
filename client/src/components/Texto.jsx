@@ -1,4 +1,4 @@
-import { Fragment } from 'react';
+import { Fragment, useLayoutEffect, useRef } from 'react';
 
 // Markdown sencillo y seguro (sin HTML): # títulos, **negrita**, *cursiva*, `código`, [texto](https://…), listas con «-» y 1., citas con «>» y líneas «---».
 function enLinea(texto, clave) {
@@ -21,7 +21,31 @@ function enLinea(texto, clave) {
   return partes;
 }
 
-export default function Texto({ contenido, tam = 1 }) {
+// Tamaño de letra como fracción del mayor tamaño que cabe en el widget (1 = llena el espacio). Sin elegir (Automático) se llena el widget.
+const FRACCION = { minima: 0.22, chica: 0.32, normal: 0.45, grande: 0.6, enorme: 0.8, gigante: 1 };
+
+export default function Texto({ contenido, tam = 'auto' }) {
+  const caja = useRef(null);
+  const fr = FRACCION[tam] ?? 1;
+  // Busca el mayor tamaño de letra con el que todo el texto cabe en el widget y aplica la fracción elegida.
+  useLayoutEffect(() => {
+    const el = caja.current;
+    if (!el) return undefined;
+    const ajustar = () => {
+      if (!el.clientWidth || !el.clientHeight) return;
+      let bajo = 8; let alto = 400;
+      for (let i = 0; i < 11; i++) {
+        const medio = (bajo + alto) / 2;
+        el.style.fontSize = `${medio}px`;
+        if (el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1) alto = medio; else bajo = medio;
+      }
+      el.style.fontSize = `${Math.max(9, bajo * fr)}px`;
+    };
+    ajustar();
+    const ro = new ResizeObserver(ajustar);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [contenido, fr]);
   const lineas = String(contenido || '').split('\n');
   const bloques = [];
   let lista = null;
@@ -39,7 +63,7 @@ export default function Texto({ contenido, tam = 1 }) {
   });
   cerrar();
   return (
-    <div className="texto-widget" style={{ fontSize: `${tam}em` }}>
+    <div ref={caja} className="texto-widget">
       {bloques.map((b) => {
         if (b.tipo === 'hr') return <hr key={b.n} />;
         if (b.tipo === 'ul' || b.tipo === 'ol') {

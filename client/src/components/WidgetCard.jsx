@@ -127,7 +127,7 @@ export function CuerpoWidget({ widget: original, datos }) {
     [dibuja, tipo, widget, datos, tema, apariencia],
   );
 
-  if (tipo === 'texto') return <Texto contenido={widget.config?.contenido} tam={escalaLetra(widget.config)} />;
+  if (tipo === 'texto') return <Texto contenido={widget.config?.contenido} tam={widget.config?.tam_letra || 'auto'} />;
   if (tipo === 'imagen') return <ImagenWidget config={widget.config} />;
   if (tipo === 'reloj') return <RelojWidget config={widget.config} tam={escalaLetra(widget.config)} />;
   if (!datos) return <div className="widget-estado">Cargando…</div>;

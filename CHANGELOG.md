@@ -1,5 +1,8 @@
 # Cambios
 
+## 1.0.69
+- Widget de texto: la letra se adapta al tamaño del widget. «Automático» y «Gigante» llenan el ancho y el alto disponibles; Muy grande, Grande, Normal, Chica y Mínima son proporciones de ese tamaño. Se reajusta sola al cambiar el tamaño del widget o el texto.
+
 ## 1.0.68
 - Reloj: el texto se adapta al ancho y alto del widget. «Gigante» llena el espacio disponible, y el resto de tamaños son proporciones de él; sin elegir, ocupa cerca de las tres cuartas partes. Vale para la hora, la fecha y la semana.
 
