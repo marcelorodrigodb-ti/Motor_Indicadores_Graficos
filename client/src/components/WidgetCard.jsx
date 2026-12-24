@@ -197,6 +197,10 @@ function formatoFecha(ahora, zona, formato = 'larga') {
   return f({ weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(ahora);
 }
 
+// Tamaño de letra como fracción del espacio disponible (1 = lo llena): Gigante 1, Muy grande 0,76 … Mínima 0,32; sin elegir, 0,75.
+const FRACCION_LETRA = { minima: 0.32, chica: 0.4, normal: 0.52, grande: 0.6, enorme: 0.76, gigante: 1 };
+const fraccion = (t) => FRACCION_LETRA[t] ?? 0.75;
+
 function RelojWidget({ config = {}, tam }) {
   const [ahora, setAhora] = useState(() => new Date());
   const seg = config.reloj_segundos !== false;
@@ -216,9 +220,13 @@ function RelojWidget({ config = {}, tam }) {
   }
   return (
     <div className="wg-reloj" style={{
-      '--k': config.reloj_tam_hora ? escalaLetra({ tam_letra: config.reloj_tam_hora }) : tam,
-      '--kf': config.reloj_tam_fecha ? escalaLetra({ tam_letra: config.reloj_tam_fecha }) : tam,
-      '--ks': config.reloj_tam_semana ? escalaLetra({ tam_letra: config.reloj_tam_semana }) : tam,
+      // El texto se adapta al ancho y alto del widget: «Gigante» lo llena; «Automático» ocupa cerca de las tres cuartas partes.
+      '--k': fraccion(config.reloj_tam_hora || config.tam_letra),
+      '--kf': fraccion(config.reloj_tam_fecha || config.tam_letra),
+      '--ks': fraccion(config.reloj_tam_semana || config.tam_letra),
+      '--ajuste-hora': `${(94 / (Math.max(hora.length, 4) * 0.6)).toFixed(2)}cqw`,
+      '--ajuste-fecha': `${(94 / (Math.max(fecha.length, 4) * 0.5)).toFixed(2)}cqw`,
+      '--ajuste-semana': `${(94 / (Math.max(String(`Semana ${semanaIso(ahora, zona)}`).length, 4) * 0.5)).toFixed(2)}cqw`,
       ...((config.reloj_color || config.color_texto) ? { '--reloj-color': config.reloj_color || config.color_texto } : {}),
       ...((config.reloj_color_fecha || config.color_texto) ? { '--reloj-color-fecha': config.reloj_color_fecha || config.color_texto } : {}),
     }}>

@@ -1,5 +1,8 @@
 # Cambios
 
+## 1.0.68
+- Reloj: el texto se adapta al ancho y alto del widget. «Gigante» llena el espacio disponible, y el resto de tamaños son proporciones de él; sin elegir, ocupa cerca de las tres cuartas partes. Vale para la hora, la fecha y la semana.
+
 ## 1.0.67
 - Paneles: se puede copiar un widget (botón ⎘ de la tarjeta, en modo edición) y pegarlo en otro panel o pestaña con el botón «Pegar» de la barra de edición. La copia lleva toda su configuración.
 
